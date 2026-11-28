@@ -30,3 +30,6 @@ arms:
     vllm: {method: dflash, model: "{drafter_path}", num_speculative_tokens: 15}
     sglang: ["--speculative-algorithm", "DFLASH", "--speculative-draft-model-path", "{drafter_path}",
              "--speculative-num-draft-tokens", "16", "--speculative-draft-attention-backend", "triton"]
+  A6:  # vLLM's built-in GPU suffix-decoding drafter (D-031, P1); within-request matching only, so no
+       # cross-request memory inflates repeated prompts (cf. C58)
+    vllm: {method: suffix, num_speculative_tokens: 16, suffix_decoding_max_cached_requests: 0}
