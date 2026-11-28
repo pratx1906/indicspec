@@ -418,3 +418,26 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   (needs 1.28 GiB, 0.78 GiB free), so the server refused to start. The 4B fp32 remainder (A5, A0b) runs with
   `--max-model-len 2048`. The longest test prompt is 993 tokens, so this cap changes capacity only, not the
   numerics or the samples; A0 and A1 (collected at 4,096) are kept.
+- **Amendment after an independent audit (2026-11-29 00:20), before the remaining follow-up data exists.**
+  Data already collected at this point: 4B fp32 A0 and A1; 8B no-cache A0 (A3 in progress). Not yet
+  collected: 4B fp32 A5 and A0b; 8B no-cache A3 (partial), A4, A5, A0b. The audit found three faults in the
+  original rule: (1) the global test sums 192 chi-squares from positions of the *same* sequences as if
+  independent; a permutation check on the A0/A0b data shows it rejects a correct arm ~13% of the time
+  instead of 1%; (2) one discrepancy at an early position reappears at every later position, so rejection
+  counts overstate evidence; (3) the brief (§9) asks for the *joint* distribution of 2–3-token
+  continuations, not per-position marginals. Also, the "TV ≥ 0.1 resolution" sentence above was wrong: the
+  first run's own A0 vs A0b difference was TV 0.12, and the shared object under prefix caching is the
+  cached prompt KV, not one set of logits.
+- **Amended primary rule (applies to the follow-up runs):** per prompt, a chi-square of homogeneity on the
+  joint outcome of the first 3 tokens (outcomes seen < 10 times pooled; a pooled group with < 10 merged into
+  the rarest kept outcome), with its p-value from 2,000 permutations of the arm/baseline labels of whole
+  sequences. Prompts are independent, so the global statistic is the sum over the 24 prompts, with a
+  permutation null from independent per-prompt permutations. An arm passes if no prompt is rejected after
+  Holm (family-wise α = 0.05 over 24 prompts) and the global permutation p ≥ 0.01; the run is valid only if
+  A0b passes. The original per-position rule is still computed and reported (`original_rule`) for every
+  run. Interpretation fixed in advance: if a valid run's arm fails, the failure counts as a numerics effect
+  only if every rejected prompt's divergence sits at positions where A0's top-2 log-prob gap is ≤ 1.0
+  (Amendment 2's near-tie bound); otherwise it is a suspected sampler bug.
+- **Planned decisive check (numerics-free):** feed known target and draft distributions directly to vLLM's
+  rejection sampler and compare millions of draws with the target distribution. This removes model
+  numerics entirely and is the strongest evidence of correct speculative sampling.

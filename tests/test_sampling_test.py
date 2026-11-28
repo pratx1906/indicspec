@@ -81,3 +81,39 @@ def test_with_numerics_swaps_dtype_and_disables_prefix_cache():
     out = with_numerics(plan, "float32", prefix_cache=False)
     assert out.cmd == ["vllm", "serve", "m", "--dtype", "float32", "--no-enable-prefix-caching"]
     assert plan.cmd[-1] == "bfloat16"
+
+
+def test_compare_joint_null_rate_and_power():
+    np = pytest.importorskip("numpy")
+    from indicspec.harness.sampling_test import compare_joint
+
+    rng = np.random.default_rng(0)
+
+    def draw(p):
+        return [[int(x) for x in rng.choice([1, 2, 3], size=3, p=p)] for _ in range(400)]
+
+    def pair(pa, pb):
+        return {"x": draw(pa), "y": draw([0.6, 0.2, 0.2])}, {
+            "x": draw(pb),
+            "y": draw([0.6, 0.2, 0.2]),
+        }
+
+    null_pass = [
+        compare_joint(*pair([0.5, 0.3, 0.2], [0.5, 0.3, 0.2]), n_perm=200, seed=i)["pass"]
+        for i in range(20)
+    ]
+    assert sum(null_pass) >= 16  # nominal family-wise error about 5-6%
+    shifted = compare_joint(*pair([0.5, 0.3, 0.2], [0.3, 0.3, 0.4]), n_perm=200)
+    assert not shifted["pass"]
+    assert shifted["n_holm_rejected"] >= 1
+
+
+def test_joint_codes_pools_rare_outcomes():
+    pytest.importorskip("numpy")
+    from indicspec.harness.sampling_test import _joint_codes
+
+    a = [[1, 2]] * 20 + [[9]]
+    b = [[1, 2]] * 20 + [[8, 8]]
+    xa, xb = _joint_codes(a, b, k=2, min_count=10)
+    # two rare outcomes (2 sequences) are too few to stand alone and merge into the kept outcome
+    assert set(xa.tolist()) | set(xb.tolist()) == {0}

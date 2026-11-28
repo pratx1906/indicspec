@@ -279,19 +279,122 @@ def load_samples(path: Path) -> dict[str, list[list[int]]]:
     return out
 
 
+def _joint_codes(
+    a: Sequence[Sequence[int]], b: Sequence[Sequence[int]], k: int, min_count: int
+) -> tuple[Any, Any]:
+    """Integer category per sequence for its first-k-token outcome (rare outcomes pooled)."""
+    import numpy as np
+
+    def key(s: Sequence[int]) -> tuple[int, ...]:
+        return tuple(s[j] if j < len(s) else END for j in range(k))
+
+    ka, kb = [key(s) for s in a], [key(s) for s in b]
+    counts = Counter(ka) + Counter(kb)
+    kept = sorted(o for o, v in counts.items() if v >= min_count)
+    rest = sum(v for o, v in counts.items() if counts[o] < min_count)
+    code = {o: i for i, o in enumerate(kept)}
+    rest_code = len(kept)
+    if (
+        0 < rest < min_count and kept
+    ):  # too small to stand alone: merge into the rarest kept outcome
+        rest_code = min(range(len(kept)), key=lambda i: counts[kept[i]])
+    xa = np.array([code.get(o, rest_code) for o in ka])
+    xb = np.array([code.get(o, rest_code) for o in kb])
+    return xa, xb
+
+
+def _chi2_rows(labels: Any, codes: Any, n_cat: int) -> Any:
+    """Chi-square of homogeneity for each row of a (perm, n) boolean label matrix (True = arm)."""
+    import numpy as np
+
+    col = np.bincount(codes, minlength=n_cat).astype(np.float64)
+    n = codes.size
+    n1 = labels.sum(axis=1, keepdims=True).astype(np.float64)
+    a = np.stack([np.bincount(codes[r], minlength=n_cat) for r in labels]).astype(np.float64)
+    keep = col > 0
+    ea = n1 * col / n
+    eb = (n - n1) * col / n
+    b = col - a
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = np.where(keep, (a - ea) ** 2 / ea + (b - eb) ** 2 / eb, 0.0)
+    return t.sum(axis=1)
+
+
+def compare_joint(
+    base: Mapping[str, Sequence[Sequence[int]]],
+    arm: Mapping[str, Sequence[Sequence[int]]],
+    k: int = 3,
+    n_perm: int = 2000,
+    seed: int = 1234,
+    min_count: int = MIN_COUNT,
+) -> dict[str, Any]:
+    """D-029 amended rule: joint first-k-token distribution per prompt, permutation p-values.
+
+    Per prompt: chi-square of homogeneity on the joint outcome of the first ``k`` tokens, with a
+    p-value from permuting the arm/baseline labels of whole sequences. Prompts are independent, so
+    the global statistic is the sum over prompts, with a permutation null built from independent
+    per-prompt permutations. Pass: no prompt rejected after Holm (alpha 0.05) and global p >= 0.01.
+    """
+    import numpy as np
+
+    rng = np.random.default_rng(seed)
+    obs_tot = 0.0
+    null_tot = np.zeros(n_perm)
+    tests: list[dict[str, Any]] = []
+    for pid in sorted(set(base) & set(arm)):
+        xa, xb = _joint_codes(arm[pid], base[pid], k, min_count)
+        codes = np.concatenate([xa, xb])
+        n_cat = int(codes.max()) + 1
+        lab = np.zeros((1, codes.size), dtype=bool)
+        lab[0, : xa.size] = True
+        obs = float(_chi2_rows(lab, codes, n_cat)[0])
+        perms = np.argsort(rng.random((n_perm, codes.size)), axis=1) < xa.size
+        null = _chi2_rows(perms, codes, n_cat)
+        p = float((1 + (null >= obs - 1e-9).sum()) / (1 + n_perm))
+        ca = Counter(xa.tolist())
+        cb = Counter(xb.tolist())
+        tests.append(
+            {"prompt": pid, "chi2": obs, "categories": n_cat, "p": p, "tv": tv_distance(ca, cb)}
+        )
+        obs_tot += obs
+        null_tot += null
+    rej = holm([t["p"] for t in tests])
+    for t, r in zip(tests, rej, strict=True):
+        t["holm_rejected"] = r
+    g_p = float((1 + (null_tot >= obs_tot - 1e-9).sum()) / (1 + n_perm))
+    worst = max(tests, key=lambda t: t["tv"]) if tests else None
+    return {
+        "k": k,
+        "n_tests": len(tests),
+        "n_holm_rejected": sum(rej),
+        "min_p": min((t["p"] for t in tests), default=1.0),
+        "global_chi2": obs_tot,
+        "global_perm_p": g_p,
+        "max_tv": worst["tv"] if worst else 0.0,
+        "max_tv_at": worst["prompt"] if worst else None,
+        "pass": sum(rej) == 0 and g_p >= GLOBAL_ALPHA,
+        "tests": tests,
+    }
+
+
 def analyse(out_dir: Path, max_tokens: int) -> dict[str, Any]:
     base = load_samples(out_dir / "A0.jsonl")
     summary: dict[str, Any] = {
-        "rule": "Holm FWER 0.05 over (prompt, position) and global p >= 0.01"
+        "rule": "amended (D-029): joint first-3-token outcome per prompt, permutation p-values, "
+        "Holm FWER 0.05 over prompts and global permutation p >= 0.01; the original per-position "
+        "rule is reported as original_rule",
     }
     for f in sorted(out_dir.glob("*.jsonl")):
         arm = f.stem
         if arm == "A0":
             continue
-        res = compare(base, load_samples(f), max_tokens)
-        tests = res.pop("tests")
+        samples = load_samples(f)
+        res = compare_joint(base, samples)
+        orig = compare(base, samples, max_tokens)
+        tests = {"joint": res.pop("tests"), "original": orig.pop("tests")}
         with open(out_dir / f"tests-{arm}.json", "w", encoding="utf-8") as fh:
             json.dump(tests, fh)
+        res["original_rule"] = orig
         summary[arm] = res
     summary["valid"] = bool(summary.get("A0b", {}).get("pass"))
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
