@@ -69,3 +69,15 @@ def test_compare_passes_same_distribution_and_flags_shifted():
     shifted = compare(base, {"x": draw([0.3, 0.3, 0.4])}, 4)
     assert not shifted["pass"]
     assert shifted["max_tv"] > 0.1
+
+
+def test_with_numerics_swaps_dtype_and_disables_prefix_cache():
+    from indicspec.harness.sampling_test import with_numerics
+    from indicspec.harness.server import LaunchPlan
+
+    plan = LaunchPlan(
+        "vllm", "A0", ["vllm", "serve", "m", "--dtype", "bfloat16"], {}, 8100, "m", None
+    )
+    out = with_numerics(plan, "float32", prefix_cache=False)
+    assert out.cmd == ["vllm", "serve", "m", "--dtype", "float32", "--no-enable-prefix-caching"]
+    assert plan.cmd[-1] == "bfloat16"

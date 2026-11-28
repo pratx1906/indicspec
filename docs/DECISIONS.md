@@ -398,3 +398,19 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   must pass, otherwise the test is invalid. The largest total-variation distance is reported as effect size.
   With 800 samples per prompt the test detects per-position distribution shifts of roughly TV ≥ 0.1; smaller
   bf16-level differences (D-021) are below its resolution and are not claimed either way.
+- **Outcome of the first run (2026-11-28 23:11): invalid by its own rule.** The calibration control A0b failed
+  on both models (4B: 7 Holm rejections, global p < 1e-10, largest TV 0.12 at output position 1; 8B: 8
+  rejections). Position 1 comes from prefill alone, so speculation cannot cause this. Diagnosis: within a
+  launch the samples are independent (lag-1 agreement equals its independence value, 0.881 vs 0.881) and
+  stable (both halves agree), but between launches the first-token probabilities differ (one Kannada
+  prompt: 0.73 vs 0.61). With prefix caching, every sample of a prompt reuses one bf16 prefill whose logits
+  depend on the batch it happened to run in (the same bf16 effect as D-021, gaps up to 1.0), so each launch
+  samples from its own slightly different distribution. The arm-vs-A0 failures (4B A1 5, A5 0; 8B A3 9, A4
+  19, A5 3 rejections) are not interpretable as drafter errors. Raw data kept in
+  `results/raw/sampling_qwen3-{4b,8b}/`.
+- **Follow-up design, fixed before its data:** same prompts, sample sizes, tests and decision rule, with the
+  numerical noise removed or averaged out: (a) Qwen3-4B in **float32** (`--dtype float32 --tag fp32`;
+  prefix caching kept, since fp32 rounding is ~65,000× finer than bf16), arms A1 k8 and A5 k15;
+  (b) Qwen3-8B in bf16 with **prefix caching off** (`--no-prefix-cache --tag nocache`; fp32 8B does not fit in
+  24 GB), so each sample gets its own prefill and both baselines average over the same batch noise; arms
+  A3 k3, A4 k3, A5 k15. Each run is valid only if its own A0b passes.

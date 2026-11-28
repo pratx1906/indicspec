@@ -146,6 +146,24 @@ def compare(
     }
 
 
+def with_numerics(plan: Any, dtype: str, prefix_cache: bool) -> Any:
+    """Copy of a vLLM launch plan with another --dtype and, optionally, prefix caching off.
+
+    D-029 outcome: with prefix caching, all samples of a prompt reuse one bf16 prefill whose logits
+    depend on the batch it ran in, so two launches sample from slightly different distributions.
+    """
+    import dataclasses
+
+    cmd = list(plan.cmd)
+    if "--dtype" in cmd:
+        cmd[cmd.index("--dtype") + 1] = dtype
+    else:
+        cmd += ["--dtype", dtype]
+    if not prefix_cache:
+        cmd.append("--no-enable-prefix-caching")
+    return dataclasses.replace(plan, cmd=cmd)
+
+
 def _arm_spec(s: str) -> tuple[str, dict[str, Any] | None]:
     """'A5:15' -> ('A5', {'num_speculative_tokens': 15}); 'A0' / 'A0b' -> (name, None)."""
     name, _, k = s.partition(":")
@@ -189,6 +207,8 @@ def _run_arm(
     max_tokens: int,
     out_dir: Path,
     seed: int,
+    dtype: str = "bfloat16",
+    prefix_cache: bool = True,
 ) -> dict[str, list[list[int]]]:
     from indicspec.harness import gpu_guard
     from indicspec.harness.server import Server, build_plan, load_configs
@@ -220,6 +240,7 @@ def _run_arm(
         seed=seed,
         overrides=override,
     )
+    plan = with_numerics(plan, dtype, prefix_cache)
     stamp = time.strftime("%Y%m%dT%H%M%S")
     t0 = time.time()
     with Server(plan, out_dir / f"server-{arm}-{stamp}.log") as srv:
@@ -235,6 +256,8 @@ def _run_arm(
             "time": stamp,
             "seconds": round(time.time() - t0, 1),
             "spec_config": plan.spec_config,
+            "dtype": dtype,
+            "prefix_cache": prefix_cache,
         }
         fh.write(json.dumps({"meta": meta}) + "\n")
         for pid, samples in res.items():
@@ -281,8 +304,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-tokens", type=int, default=8)
     ap.add_argument("--seed", type=int, default=1234)
     ap.add_argument("--analyse-only", action="store_true")
+    ap.add_argument("--dtype", default="bfloat16")
+    ap.add_argument("--no-prefix-cache", action="store_true")
+    ap.add_argument("--tag", default="", help="output folder suffix, e.g. fp32")
     a = ap.parse_args(argv)
-    out_dir = REPO / "results/raw" / f"sampling_{a.model}"
+    out_dir = REPO / "results/raw" / f"sampling_{a.model}{'_' + a.tag if a.tag else ''}"
     out_dir.mkdir(parents=True, exist_ok=True)
     if not a.analyse_only:
         from indicspec.harness.sweep import load_prompts
@@ -313,6 +339,8 @@ def main(argv: list[str] | None = None) -> int:
                 a.max_tokens,
                 out_dir,
                 a.seed + (1 if name == "A0b" else 0),
+                a.dtype,
+                not a.no_prefix_cache,
             )
     summary = analyse(out_dir, a.max_tokens)
     print(json.dumps(summary, indent=1))
