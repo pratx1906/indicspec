@@ -45,8 +45,8 @@ smoke: ## [GPU] short generation per working arm (WS1)
 sweep: ## [GPU] run a sweep config: make sweep CONFIG=configs/<name>.yaml
 	$(PY) -m indicspec.harness.sweep --config $(CONFIG)
 
-analyze: sync ## regenerate tables/figures from results/raw
-	$(PY) -m indicspec.analysis.report
+analyze: ## [WSL] regenerate tables from results/raw and diff against the committed copies
+	bash scripts/reproduce.sh
 
 reproduce: data analyze ## rebuild every released table/figure from raw logs
 

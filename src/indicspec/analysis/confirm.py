@@ -305,6 +305,11 @@ def combine_pairs(verdicts: Sequence[str]) -> str:
     return "inconclusive" if verdicts else "not tested"
 
 
+# PREREG §3: H3 and H4 are pre-registered for A1/A5 on Qwen3-4B only. Pairs on other models are
+# still computed and reported (prereg_scope = False) but do not enter the overall verdict (D-030).
+PREREG_SCOPE_H3_H4 = frozenset({"qwen3-4b"})
+
+
 def _pairs(keys: Iterable[Key], bases: set[str], engine: str = "vllm") -> list[tuple[str, str]]:
     """(arm, model) pairs present for the given arm bases; one variant per (base, model)."""
     found: dict[tuple[str, str], set[str]] = defaultdict(set)
@@ -450,12 +455,15 @@ def h4(tps: Mapping[Key, dict[str, float]]) -> dict[str, Any]:
             d = abs(idx[lang] - idx["en"])
             per_lang[lang] = "confirmed" if d >= 2 else "falsified" if d <= 1 else "inconclusive"
         v = overall(per_lang)
-        pair_verdicts.append(v)
+        in_scope = model in PREREG_SCOPE_H3_H4
+        if in_scope:
+            pair_verdicts.append(v)
         res["pairs"][f"{arm}@{model}"] = {
             "grid": grid,
             "crossover": cstar,
             "per_language": per_lang,
             "verdict": v,
+            "prereg_scope": in_scope,
         }
     res["verdict"] = combine_pairs(pair_verdicts)
     return res
@@ -540,8 +548,16 @@ def h3(
         diff = b_ct[:k] - b_en[:k]
         lo, hi = ci(diff)
         v = "confirmed" if lo >= -0.05 else "falsified" if hi < -0.05 else "inconclusive"
-        entry.update(rate_cont_dravidian=r_ct, rate_en_all=r_en, diff_ci=[lo, hi], verdict=v)
-        pair_verdicts.append(v)
+        in_scope = model in PREREG_SCOPE_H3_H4
+        entry.update(
+            rate_cont_dravidian=r_ct,
+            rate_en_all=r_en,
+            diff_ci=[lo, hi],
+            verdict=v,
+            prereg_scope=in_scope,
+        )
+        if in_scope:
+            pair_verdicts.append(v)
         res["pairs"][f"{arm}@{model}"] = entry
     res["verdict"] = combine_pairs(pair_verdicts)
     return res

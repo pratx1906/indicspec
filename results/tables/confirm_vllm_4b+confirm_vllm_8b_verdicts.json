@@ -352,7 +352,8 @@
           "kn": "confirmed",
           "ml": "confirmed"
         },
-        "verdict": "confirmed"
+        "verdict": "confirmed",
+        "prereg_scope": true
       },
       "A5.k15@qwen3-4b": {
         "grid": [
@@ -376,7 +377,8 @@
           "kn": "confirmed",
           "ml": "confirmed"
         },
-        "verdict": "confirmed"
+        "verdict": "confirmed",
+        "prereg_scope": true
       },
       "A5.k15@qwen3-8b": {
         "grid": [
@@ -398,10 +400,11 @@
           "kn": "falsified",
           "ml": "confirmed"
         },
-        "verdict": "inconclusive"
+        "verdict": "inconclusive",
+        "prereg_scope": false
       }
     },
-    "verdict": "inconclusive"
+    "verdict": "confirmed"
   },
   "G1": {
     "pairs": {
@@ -498,7 +501,8 @@
           0.43187048486965957,
           0.4909219085973196
         ],
-        "verdict": "confirmed"
+        "verdict": "confirmed",
+        "prereg_scope": true
       },
       "A5.k15@qwen3-4b": {
         "aligned_fraction": 1.0,
@@ -509,7 +513,8 @@
           -0.24907742403437505,
           -0.21573734602025477
         ],
-        "verdict": "falsified"
+        "verdict": "falsified",
+        "prereg_scope": true
       },
       "A5.k15@qwen3-8b": {
         "aligned_fraction": 1.0,
@@ -520,7 +525,8 @@
           -0.34068990381640907,
           -0.3116735543120866
         ],
-        "verdict": "falsified"
+        "verdict": "falsified",
+        "prereg_scope": false
       }
     },
     "verdict": "inconclusive"

@@ -7,7 +7,8 @@ pre-registered.*
 
 ## Summary
 
-Speculative decoding is the standard way to speed up LLM serving without changing the output. A cheap
+Speculative decoding is the standard way to speed up LLM serving without changing the output (up to rare
+numerical near-ties, Section 7). A cheap
 *drafter* guesses several tokens, and the large model checks them all in one step. Published speed-ups are
 measured almost entirely on English. We measured the drafters people actually deploy, in production engines
 under real load, on Tamil, Telugu, Kannada, Malayalam, Hindi and English.
@@ -21,14 +22,17 @@ Main findings:
    EAGLE-3 heads give 0.97–1.12× on Dravidian languages, because their vocabularies cannot express the tokens
    that start a Dravidian character (C64, C65, C39).
 3. **Load makes it worse.** DFlash stops helping at 8 users on Telugu, Kannada and Malayalam but only at 32 on
-   English (C54). On Qwen3-8B, Malayalam is already slower with DFlash at one user (C67).
+   English (C54). On Qwen3-8B, DFlash gives Malayalam no gain even at one user (0.96×; a small effect, see
+   Section 4) (C67).
 4. **The cause is the tokenizer.** Qwen3 needs 4.5–7.3× more tokens than English for the same content, and
-   64–81% of Dravidian tokens are fragments of one character (C19, C22). Across 17 other open models the
-   n-gram copier's unusual Dravidian advantage shrinks as the tokenizer gets cheaper, from 2.05 (Qwen3) to
-   1.03 (Sarvam-1) (C60, C72).
-5. **Thinking mode changes the picture.** Qwen3 reasons in English even for Indian-language prompts, so
-   about half of the output carries no token tax. The copier's Dravidian advantage falls by a third and
-   DFlash gains 8–21% on Indian languages (C70, C71).
+   64–81% of Dravidian tokens are fragments of one character (C19, C22). In an exploratory test, among the
+   three other models that answer reliably, the n-gram copier's unusual Dravidian advantage falls as the
+   tokenizer gets cheaper: 2.05 (Qwen3-4B), 1.40 (Navarasa), 1.12 (Gemma 4) (C60, C72).
+5. **Thinking mode changes the picture** (exploratory). Qwen3 reasons in English even for Indian-language
+   prompts, so about half of the output carries no token tax. With thinking on, the copier's Dravidian
+   advantage falls by a third and DFlash gains 8–21% on Indian languages. These runs also differ in sampling
+   and answer length from the reference run, so the size of the effect is not due to thinking alone
+   (C70, C71).
 
 ## 1. Setup
 
@@ -41,11 +45,14 @@ Main findings:
 | Prompts | 100 held-out parallel prompts per language: QA, summarisation, chat, translation |
 | Load | 1–32 concurrent users (4B), 1–8 (8B), closed loop |
 | Decoding | Greedy, thinking off, up to 256 new tokens (exploratory runs vary each of these) |
-| Measure | Tokens per second relative to no speculation, paired by prompt; 95% bootstrap CIs; Holm correction across the pre-registered tests |
+| Measure | Speed-up: tokens per second relative to no speculation, ratio of per-prompt means, paired by prompt; 95% bootstrap CIs over prompts; Holm correction across the pre-registered tests |
+| Acceptance length τ | Tokens produced per verification step, (accepted + steps) / steps, computed per request and averaged over prompts. Pooling all requests first gives lower values (e.g. n-gram Tamil 2.78 instead of 3.71), so compare τ only within one table |
 
-Before the report data was collected, every drafter was checked against its authors' English numbers (DFlash
-acceptance 5.51 on both engines vs 4.9 reported; English EAGLE-3 head 2.68 vs 2.13–2.48), and outputs were
-checked for equality with plain decoding (Section 7).
+Before the report data was collected, each drafter was checked on English prompts to confirm it was set up
+correctly (C40, C41). DFlash reached τ = 5.51 on Qwen3-8B on both engines; its authors report a 4.9× average
+speed-up on H200 GPUs, a different measure, so this shows the drafter works rather than matching their number.
+The English EAGLE-3 head reached τ = 2.68 against 2.13–2.48 on its model card. Outputs were also checked
+against plain decoding (Section 7).
 
 ## 2. Qwen3-4B (confirmatory)
 
@@ -63,7 +70,8 @@ long runs of the prompt's tokens, which is exactly what a copier predicts.
 ![DFlash under load](../assets/confirm-load-light.svg)
 
 Speculation spends spare GPU capacity, and with more users there is less to spare. DFlash becomes a net loss at
-8 users on Telugu, Kannada and Malayalam, 16 on Tamil and 32 on English (C54). The copier still helps every
+8 users on Telugu, Kannada and Malayalam, 16 on Tamil and 32 on English (C54; the crossover is the smallest load
+whose one-sided Bonferroni-corrected upper bound is below 1, per Amendment 1). The copier still helps every
 Dravidian language at 32 users (1.19–1.52×) but slows English from 8 users.
 
 Exploratory breakdowns of the same logs (C56, C59):
@@ -86,31 +94,50 @@ Exploratory breakdowns of the same logs (C56, C59):
 288 cells; 7 baseline cells were excluded by the pre-registered VRAM rule, each keeping at least 2 of 3
 repeats (C64). Both EAGLE-3 heads accept only 1.10–1.25 tokens per step on Dravidian text, below the
 pre-registered collapse threshold of 1.5 (C65). That is under the ceiling computed from their vocabularies
-alone (Section 5). Each head helps the language it was trained for and nothing else; at 8 users both make
-every Dravidian language slower (0.85–0.96×). DFlash repeats its 4B pattern (C66, C67).
+alone (Section 5). Each head helps mainly the language it was trained for (the Hindi/Gujarati head also gives
+English 1.34×) and gives Dravidian languages essentially nothing; at 8 users both make every Dravidian
+language slower (0.85–0.96×). DFlash repeats its 4B pattern (C66, C67).
 
 ## 4. Verdicts against the pre-registration
 
-| | Claim | Verdict over both models |
-|---|---|---|
-| H1 | Pruned-vocabulary EAGLE-3 drafters collapse on Dravidian text | **Confirmed** |
-| H2 | Acceptance is lower on Dravidian languages than English | **Inconclusive**: true for DFlash on both sizes, the opposite for n-gram |
-| H3 | Acceptance is lowest at character-fragment tokens | **Inconclusive**: true for DFlash, false for n-gram |
-| H4 | Speculation stops paying at lower load on Dravidian languages | **Inconclusive**: confirmed on 4B, mixed on 8B (Malayalam loses already at 1 user) |
-| G1 | Is there a real language gap? | **Yes** |
-| G2 | Is the gap explained by the token-class mix? | **No** under the strict joint rule |
+Hypotheses as worded in [PREREG](../PREREG.md) §3, with the computed verdicts:
 
-"Inconclusive" does not mean the data is weak; every confidence interval is tight. The drafters move in
-opposite directions, and the pre-registered rules asked for one answer covering both.
+| | Pre-registered hypothesis (scope) | Verdict | In plain words |
+|---|---|---|---|
+| H1 | Pruned-vocabulary EAGLE-3 heads collapse on Dravidian text (A3, A4 on 8B) | **Confirmed** | Both heads accept 1.10–1.25 tokens per step on Dravidian text |
+| H2 | Full-vocabulary drafters do not collapse (A5 on 4B and 8B, A1 on 4B) | **Inconclusive**: confirmed for n-gram, falsified for DFlash on both sizes | The copier keeps (and exceeds) its English acceptance; DFlash keeps only 40–66% of it |
+| H3 | Byte-fragment tokens are predictable (A1, A5 on 4B) | **Inconclusive**: confirmed for n-gram, falsified for DFlash | The copier accepts fragment-continuation tokens far more often than English tokens; DFlash much less often |
+| H4 | The load at which speculation stops paying differs by language (A1, A5 on 4B) | **Confirmed** | DFlash stops paying much earlier on Dravidian languages; the copier much later |
+| G1 | Is there a real language gap? | **Yes** | |
+| G2 | Is the gap explained by the token-class mix? | **No** under the strict joint rule | See below |
+
+Two notes on these verdicts:
+
+- **H4 scope correction.** The first published combined verdict for H4 was "inconclusive" because the
+  analysis code also counted the 8B DFlash pair, which the pre-registration does not cover. Restricted to the
+  pre-registered scope, H4 is confirmed (D-030). The 8B DFlash crossovers are reported as an extra check: en
+  above 8 users, ta 8, te 4, kn 8, ml 1.
+- **Precision.** The CIs cover variation between prompts, not between server launches. Repeated baselines on
+  8B moved 2–3% between sessions, so effects within about 5% of 1.0 (the 8B EAGLE-3 heads on Dravidian text,
+  DFlash on Malayalam at one user) should be read as "no gain" rather than as a measured slowdown.
+- **G2.** Re-weighting Dravidian positions to the English token-class mix is not informative here: English
+  positions are 97% Latin letters and punctuation, which make up only 3–4% of Dravidian positions, so the two
+  mixes barely overlap.
+
+"Inconclusive" for H2 and H3 does not mean weak data: the two drafters move clearly in opposite directions,
+and the pre-registered rule asked for one answer covering both.
 
 ## 5. Why: the tokenizer
 
 - **Token tax.** For the same content Qwen3 needs 4.46× (Hindi), 6.18× (Tamil), 6.95× (Kannada), 7.02×
   (Telugu) and 7.31× (Malayalam) as many tokens as English (C22). Qwen3 uses exactly the Qwen2.5 tokenizer.
 - **Fragments.** Qwen3's 151k vocabulary has 14 whole Telugu characters and no multi-character Dravidian
-  tokens, so 64–81% of Dravidian tokens are partial UTF-8 sequences (C19).
-- **Ceiling for pruned drafters.** Reading the id maps from the checkpoints, both EAGLE-3 heads can propose
-  about 0% of the tokens that start a Dravidian character. Even a perfect drafter is then capped at 1.46–1.75
+  tokens, so 64–81% of Dravidian tokens are partial UTF-8 sequences (C19). Part of this is structural:
+  GPT-2-style pre-tokenizers split abugida words at every vowel sign, so BPE can never merge across them
+  (Regmi et al., arXiv 2608.26449).
+- **Ceiling for pruned drafters.** Reading the id maps from the checkpoints, the two EAGLE-3 heads can
+  propose almost none of the tokens that start a Dravidian character (0% for the English head; at most 12.6%,
+  Tamil, for the Hindi/Gujarati head; C35). Even a perfect drafter is then capped at 1.46–1.75
   tokens per step, and drafting more tokens does not help, because every character boundary ends the run
   (C39). A full-vocabulary drafter's ceiling is about 7.9 in every language.
 
@@ -131,17 +158,23 @@ DFlash 2.58× on English and 1.18× on Malayalam. The gap stays.
 Only 5–7% of the reasoning is in the prompt's script, and reasoning is about half of every Indian-language
 output. The copier's Dravidian speed-up falls from about 3.0× to 2.0×; DFlash gains on every Indian language
 (Malayalam 1.11× → 1.34×). The copier's Dravidian/English contrast shrinks to 0.65 [0.59, 0.72] of its
-thinking-off size, while DFlash's grows to 1.29 [1.19, 1.40] times its thinking-off size.
+thinking-off size, while DFlash's grows to 1.29 [1.19, 1.40] times its thinking-off size. Caveat: the
+thinking runs use sampling (temperature 0.6) and up to 2,048 tokens, while the thinking-off reference is greedy
+with 256 tokens. Longer answers alone raise gains (above), so these sizes mix thinking with length and
+sampling; the per-segment acceptance (high on the Indian-language answer, low on the English reasoning) is the
+cleaner evidence for the mechanism.
 
 **Cross-engine** (C57, C58). On SGLang 0.5.23 DFlash's acceptance matches vLLM's within 0.04 in every language.
 SGLang's n-gram drafter keeps a server-wide memory of earlier requests; without flushing it, a repeated-prompt
 benchmark read 3.8× on English instead of 0.97×.
 
-**Cross-model** (C60–C63, C72; 17 models). Tokens per Dravidian word range from 2.3 (FrontiersMind Lumma) and
-2.5 (Sarvam-1) through 3.0 (Gemma 4) to 11.7 (Qwen3). With 40 items per language, the copier's
-Dravidian/English gain is 2.05 [1.85, 2.26] on Qwen3-4B, 1.40 [1.26, 1.55] on Navarasa, 1.12 [1.04, 1.21] on
-Gemma 4 and 1.03 [0.88, 1.21] on Sarvam-1. Cheap tokens do not guarantee good answers: Lumma left 60% of
-Indian-language translations in English (C63).
+**Cross-model** (C60–C63, C72; 17 models ran, including Qwen3-4B and Qwen3-0.6B). Tokens per Dravidian word
+range from 2.3 (FrontiersMind Lumma) and 2.5 (Sarvam-1) through 3.0 (Gemma 4) and 11.7 (Qwen3) to 15.7
+(OpenHathi). With 40 items per language, the copier's Dravidian/English gain is 2.05 [1.85, 2.26] on Qwen3-4B,
+1.40 [1.26, 1.55] on Navarasa and 1.12 [1.04, 1.21] on Gemma 4, the three models that answer reliably; Sarvam-1,
+a base model, gives 1.03 [0.88, 1.21]. The trend is not monotone across every model: Lumma (2.3 tokens per word)
+shows 1.46 and OpenHathi (15.7) 1.97, both from 10 items. Cheap tokens do not guarantee good answers: Lumma
+left 60% of Indian-language translations in English (C63).
 
 **Convergence audit** (D-028). Every language contrast in the confirmatory and exploratory runs has a CI that
 excludes 1. Many single cells, especially n-gram cells, do not reach ±5% precision, because the copier's gain
@@ -151,8 +184,9 @@ varies a lot between items.
 
 **Greedy equality.** Every drafter's greedy output diverged from plain decoding on 36–48% of prompts, and so did
 the plain model itself with 16 requests in flight (47–48 of 120). All 241 divergences picked the model's 2nd-
-or 3rd-ranked token at a near-tie. This is bf16 rounding in batched computation, not a drafter bug. The
-near-tie rule was amended before report data existed (Amendment 2, C49–C51).
+or 3rd-ranked token at a near-tie. This is consistent with bf16 rounding in batched computation rather than a
+drafter bug. The near-tie rule was amended before report data existed (Amendment 2, C49–C51); its threshold
+was set at the largest gap observed, which Amendment 2 discloses.
 
 **Sampling distribution** (D-029). *Running; result added here when complete.*
 
@@ -161,7 +195,10 @@ near-tie rule was amended before report data existed (Amendment 2, C49–C51).
 - One consumer GPU under WSL2; absolute speeds will differ on data-centre GPUs, and transfer of the ratios is
   untested.
 - Confirmatory tests cover one model family (Qwen3). The cross-model test is exploratory.
-- Closed-loop load only; no Poisson arrivals. SGLang is a cross-check, not a confirmatory sweep.
+- Closed-loop load only; no Poisson arrivals. SGLang is a cross-check, not a confirmatory sweep, and the
+  English EAGLE-3 head could not run on SGLang 0.5.23 (unsupported variant).
+- CIs cover prompt-to-prompt variation only, not launch-to-launch variation (Section 4).
+- No profiling-backed cost model of where verification time goes.
 - Answer quality is not measured in the confirmatory tests; the cross-model quality check uses automatic proxies.
 - Energy is GPU-board energy only.
 - Chat prompts are machine-translated and have not had native-speaker review.
@@ -177,5 +214,7 @@ near-tie rule was amended before report data existed (Amendment 2, C49–C51).
 
 ## Reproduce
 
-Code, configs and raw logs are in this repository. `bash scripts/reproduce.sh` regenerates every confirmatory
-table from the raw logs; `make figures` regenerates the charts.
+Code, configs and raw logs are in this repository. `bash scripts/reproduce.sh` (WSL or Linux) regenerates the
+confirmatory tables, including the combined 4B+8B verdicts, and the exploratory sampled, long, thinking,
+convergence and cross-model tables from the raw logs, then diffs them against the committed copies.
+`make figures` regenerates the charts.

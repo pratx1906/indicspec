@@ -22,7 +22,7 @@ if pgrep -f "indicspec.harness.sweep" > /dev/null; then echo "a sweep is still r
 uv sync -q --extra analysis --extra data
 NAME="confirm_vllm_4b+confirm_vllm_8b"
 echo "--- confirmatory analysis ($NAME)"
-uv run python -m indicspec.analysis.confirm --run confirm_vllm_4b --run confirm_vllm_8b --name "$NAME"
+uv run python -m indicspec.analysis.confirm --run confirm_vllm_4b --run confirm_vllm_8b --name "$NAME" --telemetry-utc-offset 5.5
 echo "--- breakdowns (8B)"
 uv run python -m indicspec.analysis.breakdown --run confirm_vllm_8b
 echo "--- figures"

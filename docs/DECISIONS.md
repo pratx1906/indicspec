@@ -441,3 +441,28 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
 - **Planned decisive check (numerics-free):** feed known target and draft distributions directly to vLLM's
   rejection sampler and compare millions of draws with the target distribution. This removes model
   numerics entirely and is the strongest evidence of correct speculative sampling.
+
+### D-030 (2026-11-29) Corrections from an independent audit
+- **Context:** an independent audit agent re-traced ~90 published numbers (all matched except one rounding
+  slip), re-ran the confirmatory analysis from the raw logs (verdicts and all 204 rows reproduced), and
+  reviewed methods and docs. Report kept outside the repo; findings acted on here.
+- **H3/H4 scope (code fix, verdict change):** PREREG §3 pre-registers H3 and H4 for A1/A5 on Qwen3-4B only.
+  `confirm.py` also counted the A5 pair on Qwen3-8B, which turned the combined H4 verdict into
+  "inconclusive". The code now computes and reports out-of-scope pairs (`prereg_scope: false`) without
+  counting them. Combined H4 = **confirmed** (as on 4B alone); H3 unchanged (inconclusive). Test:
+  `tests/test_confirm_scope.py`. README, final report, C67 updated; the earlier published wording is
+  disclosed as corrected.
+- **Time zone of exclusions:** telemetry timestamps are IST wall time. Without `--telemetry-utc-offset`, the
+  VRAM exclusions depended on the analysing machine's time zone (in UTC the 7 exclusions vanish and, e.g., the
+  English head's Malayalam speed-up reads 1.00 instead of 0.97). The committed numbers were computed in IST
+  and are correct for this data. `reproduce.sh` and `finish_8b.sh` now pass `--telemetry-utc-offset 5.5`.
+- **Reproduction:** `reproduce.sh` now also regenerates the combined 4B+8B tables and the exploratory
+  tables; `make analyze` called a missing module and now runs `reproduce.sh`.
+- **Wording:** G2's re-weighting test is reported as not informative (no overlap between class mixes); the
+  DFlash configuration check is no longer compared with the authors' speed-up as if it were τ; cross-model
+  claims are limited to the three reliable models; thinking-mode effects are flagged as confounded with
+  sampling and answer length; CIs are described as covering prompt variation only; small effects near 1.0 are
+  read as "no gain"; crossover definition states the Bonferroni bound; "lossless" is qualified by near-ties.
+- **Not changed (noted for later):** H3/G2 cluster bootstrap resamples requests rather than prompts (CIs too
+  narrow by about √3; verdict margins are large except 8B G2(a), which is borderline); coverage CIs bootstrap a
+  different statistic from the point estimate; tests for convergence/thinking/xengine code.

@@ -132,7 +132,8 @@
           "kn": "confirmed",
           "ml": "confirmed"
         },
-        "verdict": "confirmed"
+        "verdict": "confirmed",
+        "prereg_scope": true
       },
       "A5.k15@qwen3-4b": {
         "grid": [
@@ -156,7 +157,8 @@
           "kn": "confirmed",
           "ml": "confirmed"
         },
-        "verdict": "confirmed"
+        "verdict": "confirmed",
+        "prereg_scope": true
       }
     },
     "verdict": "confirmed"
@@ -210,7 +212,8 @@
           0.43187048486965957,
           0.4909219085973196
         ],
-        "verdict": "confirmed"
+        "verdict": "confirmed",
+        "prereg_scope": true
       },
       "A5.k15@qwen3-4b": {
         "aligned_fraction": 1.0,
@@ -221,7 +224,8 @@
           -0.24907742403437505,
           -0.21573734602025477
         ],
-        "verdict": "falsified"
+        "verdict": "falsified",
+        "prereg_scope": true
       }
     },
     "verdict": "inconclusive"
