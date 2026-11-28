@@ -466,3 +466,38 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
 - **Not changed (noted for later):** H3/G2 cluster bootstrap resamples requests rather than prompts (CIs too
   narrow by about √3; verdict margins are large except 8B G2(a), which is borderline); coverage CIs bootstrap a
   different statistic from the point estimate; tests for convergence/thinking/xengine code.
+
+### D-031 (2026-11-29) Step 3 approved: fix programme P0–P3, and the P1 offline replay rule (before its data)
+- **Approved by the owner (2026-11-29):** the plan in `docs/research/fix-plan.md`, order P0 (numerics-free
+  rejection-sampler check) → P1 (lookup drafters) → P2 go/no-go (Indic-vocabulary in-family drafter) → P3
+  (EAGLE-3 script-start-token patch). All exploratory; each later step gets its own dated rule before data.
+- **P1 offline replay (CPU, existing logs):** under greedy decoding the tokens a lookup drafter would get
+  accepted at a step equal the longest prefix match between its draft and the logged continuation, so any
+  lookup rule can be scored exactly on `confirm_vllm_4b` A1 requests at concurrency 1, repeat 0 (600 requests,
+  their own logged output ids; bf16 near-ties aside).
+  - **Calibration (validity):** a replica of vLLM 0.34's n-gram rule (longest suffix match of 2–5 tokens,
+    rightmost earlier occurrence, draft the next k=8 tokens, too-short drafts padded with the last token) must
+    reproduce the measured per-request τ within 5% in every language; otherwise the replay is invalid.
+  - **Variants (fixed now):** V0 replica (min 2, max 5, k 8); V1 longer windows (max 8, 16, 32; k 8); V2
+    word-keyed (key = tokens from the start of the last 1 or 2 words, word starts = tokens whose text begins
+    with a space; falls back to V0 when no match; k 8); V3 longest suffix match up to 64 tokens (k 8); and the
+    same V1–V3 at k 16 as information only.
+  - **Go rule (to build an engine plug-in):** a k-8 variant goes forward if its replay τ on Dravidian prompts
+    (mean of per-request τ over ta/te/kn/ml) is ≥ 1.10 × V0's, with the paired bootstrap 95% CI of the ratio
+    above 1.0, and its English τ is not more than 2% below V0's. The engine run (speed at 1/8/32 users) then
+    decides, with the pass rule in fix-plan P1. vLLM's built-in `suffix` method is also run in the engine as a
+    free comparison.
+- **P1 offline outcome (2026-11-29 01:00):** replay valid (vLLM-rule replica reproduces measured A1 τ within
+  0.1–1.1% in every language; 600 requests). **No k-8 variant meets the go rule**: longer match windows give at
+  most +5.2% Dravidian τ (2–32 / suffix ≤ 64: ×1.052 [1.046, 1.059]); word-keyed matching gives +4.1% (two
+  words) and −3.2% (one word). So the word-keyed drafter is **not built**. The binding limit is the draft
+  length: at k = 16 Dravidian τ rises 33–35% (e.g. 2–32 window ×1.353 [1.324, 1.380]) while English rises
+  2.8%. Dravidian copy runs are longer than 8 tokens. Tuning (D-020) only tried k ∈ {2, 4, 8}.
+  Table: `results/tables/replay_lookup_confirm_vllm_4b{.csv,_go.json}`.
+- **P1 engine run (rule fixed before data):** Qwen3-4B, vLLM, report split items as confirm_vllm_4b (first
+  50 per language), arms A0, A1 k8 (current), n-gram k16 and k24 (window 2–5 and 2–16), and vLLM's built-in
+  `suffix` method (adaptive length, default settings), concurrency 1, 8, 32, 1 repeat. A setting passes if
+  its Dravidian speed-up at 1 user (mean over ta/te/kn/ml of the paired speed-up) is ≥ 1.10 × A1 k8's with
+  the paired bootstrap CI of the ratio above 1, it is not slower than A1 k8 at 8 and 32 users (CI of the
+  ratio not entirely below 1), and English is not more than 2% below A1 k8. Then repeated on SGLang
+  (`--speculative-num-draft-tokens`) and on Qwen3-8B.

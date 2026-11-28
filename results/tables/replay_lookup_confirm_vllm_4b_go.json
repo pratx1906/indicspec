@@ -1,0 +1,145 @@
+{
+  "calibration": {
+    "en": 0.9987657487204169,
+    "hi": 0.9958058839181185,
+    "ta": 0.9903001311129488,
+    "te": 0.9902414631009225,
+    "kn": 0.9892831740453881,
+    "ml": 0.9900419831931069
+  },
+  "valid": true,
+  "go": {
+    "V1 ngram 2-8 k8": {
+      "dravidian_ratio": 1.0330383031376038,
+      "ci": [
+        1.0278483560837874,
+        1.0381662225673902
+      ],
+      "english_ratio": 1.0009940293409894,
+      "drafted_per_step": 8.0,
+      "counts_for_go": true,
+      "go": false
+    },
+    "V1 ngram 2-16 k8": {
+      "dravidian_ratio": 1.0493101499120323,
+      "ci": [
+        1.0429386144431467,
+        1.0557451185015418
+      ],
+      "english_ratio": 1.0016216208535806,
+      "drafted_per_step": 8.0,
+      "counts_for_go": true,
+      "go": false
+    },
+    "V1 ngram 2-32 k8": {
+      "dravidian_ratio": 1.052090815804493,
+      "ci": [
+        1.045581634093772,
+        1.058576287795102
+      ],
+      "english_ratio": 1.0016216208535806,
+      "drafted_per_step": 8.0,
+      "counts_for_go": true,
+      "go": false
+    },
+    "V2 word1 k8": {
+      "dravidian_ratio": 0.9684520829175701,
+      "ci": [
+        0.9625707963630147,
+        0.974103712215041
+      ],
+      "english_ratio": 0.9989857112684105,
+      "drafted_per_step": 8.0,
+      "counts_for_go": true,
+      "go": false
+    },
+    "V2 word2 k8": {
+      "dravidian_ratio": 1.0412692800331929,
+      "ci": [
+        1.0354065173490388,
+        1.0470412414697516
+      ],
+      "english_ratio": 0.999650930335425,
+      "drafted_per_step": 8.0,
+      "counts_for_go": true,
+      "go": false
+    },
+    "V3 suffix<=64 k8": {
+      "dravidian_ratio": 1.0520633657683258,
+      "ci": [
+        1.0454459415810098,
+        1.0586610475086813
+      ],
+      "english_ratio": 1.0016216208535806,
+      "drafted_per_step": 8.0,
+      "counts_for_go": true,
+      "go": false
+    },
+    "V1 ngram 2-8 k16": {
+      "dravidian_ratio": 1.3276318081786924,
+      "ci": [
+        1.3011842807848382,
+        1.3514718960427998
+      ],
+      "english_ratio": 1.0280863427658267,
+      "drafted_per_step": 16.0,
+      "counts_for_go": false,
+      "go": false
+    },
+    "V1 ngram 2-16 k16": {
+      "dravidian_ratio": 1.3470772116446115,
+      "ci": [
+        1.3188289396478579,
+        1.3740921374197645
+      ],
+      "english_ratio": 1.0280863427658267,
+      "drafted_per_step": 16.0,
+      "counts_for_go": false,
+      "go": false
+    },
+    "V1 ngram 2-32 k16": {
+      "dravidian_ratio": 1.3532584996234496,
+      "ci": [
+        1.3242883106219432,
+        1.3801701073743757
+      ],
+      "english_ratio": 1.0280863427658267,
+      "drafted_per_step": 16.0,
+      "counts_for_go": false,
+      "go": false
+    },
+    "V2 word1 k16": {
+      "dravidian_ratio": 1.2409052859065894,
+      "ci": [
+        1.222049747518097,
+        1.2600170872977228
+      ],
+      "english_ratio": 1.0271983877189448,
+      "drafted_per_step": 16.0,
+      "counts_for_go": false,
+      "go": false
+    },
+    "V2 word2 k16": {
+      "dravidian_ratio": 1.3405002252314298,
+      "ci": [
+        1.3125858349048896,
+        1.3661200957783208
+      ],
+      "english_ratio": 1.026029548557646,
+      "drafted_per_step": 16.0,
+      "counts_for_go": false,
+      "go": false
+    },
+    "V3 suffix<=64 k16": {
+      "dravidian_ratio": 1.3534464010887608,
+      "ci": [
+        1.324694325945064,
+        1.3804928068358902
+      ],
+      "english_ratio": 1.0280863427658267,
+      "drafted_per_step": 16.0,
+      "counts_for_go": false,
+      "go": false
+    }
+  }
+}
