@@ -1,0 +1,92 @@
+{
+  "rule": "amended (D-029): joint first-3-token outcome per prompt, permutation p-values, Holm FWER 0.05 over prompts and global permutation p >= 0.01; the original per-position rule is reported as original_rule",
+  "A0b": {
+    "k": 3,
+    "n_tests": 24,
+    "n_holm_rejected": 1,
+    "min_p": 0.0004997501249375312,
+    "global_chi2": 34.64168930842826,
+    "global_perm_p": 0.0004997501249375312,
+    "max_tv": 0.03125,
+    "max_tv_at": "te|chat:dolly_mt:146",
+    "pass": false,
+    "original_rule": {
+      "n_tests": 192,
+      "n_holm_rejected": 6,
+      "min_p": 6.784115251813448e-06,
+      "global_chi2": 235.73371064839716,
+      "global_df": 86,
+      "global_p": 7.081907820812997e-16,
+      "max_tv": 0.03875000000000001,
+      "max_tv_at": "te|chat:dolly_mt:146@8",
+      "pass": false
+    }
+  },
+  "A3": {
+    "k": 3,
+    "n_tests": 24,
+    "n_holm_rejected": 2,
+    "min_p": 0.0004997501249375312,
+    "global_chi2": 40.0647687567958,
+    "global_perm_p": 0.0004997501249375312,
+    "max_tv": 0.10125000000000003,
+    "max_tv_at": "ta|chat:dolly_mt:146",
+    "pass": false,
+    "original_rule": {
+      "n_tests": 192,
+      "n_holm_rejected": 9,
+      "min_p": 1.7621053235131775e-39,
+      "global_chi2": 487.77246239420424,
+      "global_df": 86,
+      "global_p": 1.894007790068424e-57,
+      "max_tv": 0.19499999999999998,
+      "max_tv_at": "en|summarisation:belebele:f8169c29e517@7",
+      "pass": false
+    }
+  },
+  "A4": {
+    "k": 3,
+    "n_tests": 24,
+    "n_holm_rejected": 4,
+    "min_p": 0.0004997501249375312,
+    "global_chi2": 337.75986473431277,
+    "global_perm_p": 0.0004997501249375312,
+    "max_tv": 0.16000000000000003,
+    "max_tv_at": "ml|summarisation:belebele:0b4f5cf76c35",
+    "pass": false,
+    "original_rule": {
+      "n_tests": 192,
+      "n_holm_rejected": 31,
+      "min_p": 4.124503246262245e-32,
+      "global_chi2": 2462.087704699906,
+      "global_df": 86,
+      "global_p": 0.0,
+      "max_tv": 0.16000000000000003,
+      "max_tv_at": "ml|summarisation:belebele:0b4f5cf76c35@1",
+      "pass": false
+    }
+  },
+  "A5": {
+    "k": 3,
+    "n_tests": 24,
+    "n_holm_rejected": 3,
+    "min_p": 0.0004997501249375312,
+    "global_chi2": 174.57369710067022,
+    "global_perm_p": 0.0004997501249375312,
+    "max_tv": 0.15875000000000003,
+    "max_tv_at": "ml|summarisation:belebele:0b4f5cf76c35",
+    "pass": false,
+    "original_rule": {
+      "n_tests": 192,
+      "n_holm_rejected": 12,
+      "min_p": 1.999672790487589e-31,
+      "global_chi2": 1376.0381827494707,
+      "global_df": 88,
+      "global_p": 2.8891010186810863e-230,
+      "max_tv": 0.15875000000000003,
+      "max_tv_at": "ml|summarisation:belebele:0b4f5cf76c35@1",
+      "pass": false
+    }
+  },
+  "valid": false
+}

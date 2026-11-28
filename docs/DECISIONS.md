@@ -441,6 +441,20 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
 - **Planned decisive check (numerics-free):** feed known target and draft distributions directly to vLLM's
   rejection sampler and compare millions of draws with the target distribution. This removes model
   numerics entirely and is the strongest evidence of correct speculative sampling.
+- **Outcome of the follow-up (2026-11-29 03:00), amended rule.**
+  (a) **Qwen3-4B float32: valid, both arms pass.** A0b passes (0/24 prompts rejected, global permutation
+  p 0.93, largest TV 0.038). A1 n-gram k8: 0/24, global p 0.40, largest TV 0.039. A5 DFlash k15: 0/24,
+  global p 0.76, largest TV 0.049. The original per-position rule also passes A1 and A5 (0 rejections) but
+  rejects the A0b control twice, as the audit predicted for that rule.
+  (b) **Qwen3-8B bf16, prefix caching off: invalid by its own rule.** A0b fails on one prompt
+  (en chat:dolly_mt:146, TV 0.025; global permutation p 0.0005), so plain bf16 decoding of 8B is not
+  reproducible between launches even without prefix caching, and the arm results are not interpretable
+  under the rule. Descriptively, the arms reject 2 (A3 EAGLE-3), 4 (A4 pruned EAGLE-3) and 3 (A5 DFlash)
+  of 24 prompts, with largest TV 0.10, 0.16 and 0.16, almost all on two prompts: chat:dolly_mt:146 (in
+  several languages; the prompt where the control also drifted) and ml summarisation:belebele:0b4f5cf76c35.
+  The pre-fixed near-tie interpretation applies only to a valid run, so it is not used to rescue (b); the
+  top-2 gaps at those two prompts will be measured and reported descriptively, and P0 (D-031) is the
+  numerics-free check. Raw data: `results/raw/sampling_qwen3-4b_fp32/`, `results/raw/sampling_qwen3-8b_nocache/`.
 
 ### D-030 (2026-11-29) Corrections from an independent audit
 - **Context:** an independent audit agent re-traced ~90 published numbers (all matched except one rounding

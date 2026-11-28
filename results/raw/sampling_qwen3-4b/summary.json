@@ -1,0 +1,37 @@
+{
+  "rule": "Holm FWER 0.05 over (prompt, position) and global p >= 0.01",
+  "A0b": {
+    "n_tests": 192,
+    "n_holm_rejected": 7,
+    "min_p": 1.8338021596406291e-07,
+    "global_chi2": 469.5857182677806,
+    "global_df": 116,
+    "global_p": 4.699494847300781e-44,
+    "max_tv": 0.12250000000000003,
+    "max_tv_at": "kn|summarisation:belebele:f8169c29e517@1",
+    "pass": false
+  },
+  "A1": {
+    "n_tests": 192,
+    "n_holm_rejected": 5,
+    "min_p": 3.3008839752878935e-05,
+    "global_chi2": 293.0376675380386,
+    "global_df": 111,
+    "global_p": 2.3750932730007334e-18,
+    "max_tv": 0.05999999999999997,
+    "max_tv_at": "en|chat:dolly_mt:146@7",
+    "pass": false
+  },
+  "A5": {
+    "n_tests": 192,
+    "n_holm_rejected": 0,
+    "min_p": 0.0002754689784735983,
+    "global_chi2": 187.75006210899335,
+    "global_df": 114,
+    "global_p": 1.6626728077663077e-05,
+    "max_tv": 0.06249999999999997,
+    "max_tv_at": "ml|summarisation:belebele:779e9f6e16eb@7",
+    "pass": false
+  },
+  "valid": false
+}

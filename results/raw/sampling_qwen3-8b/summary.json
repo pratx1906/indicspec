@@ -1,0 +1,48 @@
+{
+  "rule": "Holm FWER 0.05 over (prompt, position) and global p >= 0.01",
+  "A0b": {
+    "n_tests": 192,
+    "n_holm_rejected": 8,
+    "min_p": 1.3237415647123045e-13,
+    "global_chi2": 600.8265685437995,
+    "global_df": 93,
+    "global_p": 2.700248317634956e-75,
+    "max_tv": 0.06874999999999999,
+    "max_tv_at": "en|chat:dolly_mt:146@5",
+    "pass": false
+  },
+  "A3": {
+    "n_tests": 192,
+    "n_holm_rejected": 9,
+    "min_p": 1.8536699273882965e-16,
+    "global_chi2": 665.7383358662026,
+    "global_df": 85,
+    "global_p": 6.822894557726829e-91,
+    "max_tv": 0.08125000000000002,
+    "max_tv_at": "ml|summarisation:belebele:0b4f5cf76c35@1",
+    "pass": false
+  },
+  "A4": {
+    "n_tests": 192,
+    "n_holm_rejected": 19,
+    "min_p": 2.9653680399431725e-25,
+    "global_chi2": 1556.5016471300364,
+    "global_df": 93,
+    "global_p": 4.720837070934606e-264,
+    "max_tv": 0.12624999999999997,
+    "max_tv_at": "en|chat:dolly_mt:146@1",
+    "pass": false
+  },
+  "A5": {
+    "n_tests": 192,
+    "n_holm_rejected": 3,
+    "min_p": 5.036635834188198e-15,
+    "global_chi2": 376.14395843560146,
+    "global_df": 88,
+    "global_p": 2.80566703513238e-37,
+    "max_tv": 0.08374999999999999,
+    "max_tv_at": "en|summarisation:belebele:f8169c29e517@7",
+    "pass": false
+  },
+  "valid": false
+}

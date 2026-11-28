@@ -188,7 +188,21 @@ or 3rd-ranked token at a near-tie. This is consistent with bf16 rounding in batc
 drafter bug. The near-tie rule was amended before report data existed (Amendment 2, C49–C51); its threshold
 was set at the largest gap observed, which Amendment 2 discloses.
 
-**Sampling distribution** (D-029). *Running; result added here when complete.*
+**Sampling distribution** (D-029, C73). The brief asks whether drafters leave the *sampled* output
+distribution unchanged (temperature 0.7, top_p 0.8, top_k 20). For 24 prompts (4 per language), 800 samples
+of the first 8 tokens were drawn per arm and per prompt, and the joint distribution of the first 3 tokens was
+compared with plain decoding (permutation chi-square, Holm over prompts). A second plain run (A0b) is the
+control: if plain decoding does not match itself, the test cannot judge a drafter.
+
+| Run | Control (A0b) | n-gram | EAGLE-3 | pruned EAGLE-3 | DFlash |
+|---|---|---|---|---|---|
+| Qwen3-4B, float32 | pass (TV ≤ 0.04) | **pass** (0/24, TV ≤ 0.04) | – | – | **pass** (0/24, TV ≤ 0.05) |
+| Qwen3-8B, bf16, no prefix cache | **fail** (1/24) → run invalid | – | 2/24 rejected | 4/24 | 3/24 |
+
+In float32, where rounding noise is negligible, neither the n-gram copier nor DFlash changes the sampled
+distribution at this test's resolution. The 8B run cannot be judged: plain bf16 decoding differed between two
+launches. Its drafter differences (TV up to 0.16) sit almost entirely on two prompts, one of which also
+drifted in the control. A first run with bf16 and prefix caching was invalid for the same reason (D-029).
 
 ## 8. Limitations
 

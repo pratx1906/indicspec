@@ -23,7 +23,7 @@ EAGLE-3 · DFlash · n-gram drafters &nbsp;·&nbsp; vLLM · SGLang &nbsp;·&nbsp
 ---
 
 > [!NOTE]
-> **Status, 29 November 2026: the main experiments are finished;** a sampling-correctness check is running.
+> **Status, 29 November 2026: the main experiments and the sampling-correctness check are finished;** follow-up fix experiments are running.
 > Two pre-registered (confirmatory) studies on Qwen3-4B and Qwen3-8B, plus four smaller exploratory checks. *Confirmatory* means the test and its pass/fail
 > rule were [written down and frozen](docs/PREREG.md) before the data existed; *exploratory* means they were not,
 > so treat those results as strong hints rather than proof. Every number traces to a raw log through the
@@ -531,7 +531,8 @@ with parallel content, and explains the results at the byte level. Search log: [
   copier's lead shrinks ~18% at 8 users), 1,024-token answers raise the gains and keep the gap (C68–C69), and
   thinking mode changes the picture because the reasoning is in English (C70–C71; those runs also use
   sampling and longer answers, so the size of the thinking effect is not isolated). The brief's
-  sampling-distribution correctness test is running ([D-029](docs/DECISIONS.md)).
+  sampling-distribution test passes for the n-gram copier and DFlash on Qwen3-4B in float32; the 8B bf16 run
+  is invalid because plain decoding did not match itself ([D-029](docs/DECISIONS.md), C73).
 - **"Lossless" up to bf16 rounding:** speculative outputs can differ from plain decoding where the top two tokens are
   nearly tied. The plain model differs from itself the same way under a different batch shape
   ([Amendment 2](docs/PREREG.md#amendment-2-2026-11-26-after-the-correctness-gate-before-any-confirmatory-report-split-sweep)).

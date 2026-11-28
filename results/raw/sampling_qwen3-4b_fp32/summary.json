@@ -1,0 +1,70 @@
+{
+  "rule": "amended (D-029): joint first-3-token outcome per prompt, permutation p-values, Holm FWER 0.05 over prompts and global permutation p >= 0.01; the original per-position rule is reported as original_rule",
+  "A0b": {
+    "k": 3,
+    "n_tests": 24,
+    "n_holm_rejected": 0,
+    "min_p": 0.344327836081959,
+    "global_chi2": 7.421433605852784,
+    "global_perm_p": 0.9320339830084957,
+    "max_tv": 0.0375,
+    "max_tv_at": "te|summarisation:belebele:f8169c29e517",
+    "pass": true,
+    "original_rule": {
+      "n_tests": 192,
+      "n_holm_rejected": 2,
+      "min_p": 5.269056068679572e-26,
+      "global_chi2": 279.76715200394517,
+      "global_df": 102,
+      "global_p": 1.754244859066458e-18,
+      "max_tv": 0.13,
+      "max_tv_at": "en|summarisation:belebele:0b4f5cf76c35@7",
+      "pass": false
+    }
+  },
+  "A1": {
+    "k": 3,
+    "n_tests": 24,
+    "n_holm_rejected": 0,
+    "min_p": 0.2368815592203898,
+    "global_chi2": 15.697322229650648,
+    "global_perm_p": 0.39980009995002497,
+    "max_tv": 0.03874999999999998,
+    "max_tv_at": "hi|chat:dolly_mt:146",
+    "pass": true,
+    "original_rule": {
+      "n_tests": 192,
+      "n_holm_rejected": 0,
+      "min_p": 0.07002824900798967,
+      "global_chi2": 88.9646497620371,
+      "global_df": 99,
+      "global_p": 0.7552170859644795,
+      "max_tv": 0.056249999999999994,
+      "max_tv_at": "ml|summarisation:belebele:779e9f6e16eb@7",
+      "pass": true
+    }
+  },
+  "A5": {
+    "k": 3,
+    "n_tests": 24,
+    "n_holm_rejected": 0,
+    "min_p": 0.23738130934532733,
+    "global_chi2": 10.790917394372292,
+    "global_perm_p": 0.7561219390304847,
+    "max_tv": 0.04874999999999999,
+    "max_tv_at": "te|summarisation:belebele:f8169c29e517",
+    "pass": true,
+    "original_rule": {
+      "n_tests": 192,
+      "n_holm_rejected": 0,
+      "min_p": 0.008012136207179962,
+      "global_chi2": 98.11159143420464,
+      "global_df": 101,
+      "global_p": 0.5628333805450169,
+      "max_tv": 0.054999999999999986,
+      "max_tv_at": "te|summarisation:belebele:f8169c29e517@8",
+      "pass": true
+    }
+  },
+  "valid": true
+}
