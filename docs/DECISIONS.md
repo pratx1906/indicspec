@@ -381,3 +381,20 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   language (`scripts/quick_topup.sh`, `scripts/crossmodel_topup.py`). The tokenizer ordering is now
   statistically separated (Dravidian/English n-gram contrast 2.05 > 1.40 > 1.12, CIs disjoint); Navarasa's
   10-item value (1.67) was high and is superseded.
+
+### D-029 (2026-11-28) Sampling-distribution correctness test, design fixed before data
+- **Why:** the brief (D4, §9 acceptance list) requires greedy-equality *and* sampling-distribution tests for
+  every reported arm. Greedy equality was done (D-021); the sampling test was not, and PREREG does not
+  specify one. This entry fixes its design and decision rule before any of its data exists.
+- **Design (`indicspec.harness.sampling_test`, `scripts/sampling_test.sh`):** vLLM 0.34, every confirmatory arm
+  at its tuned draft length (4B: A1 k8, A5 k15; 8B: A3 k3, A4 k3, A5 k15), a baseline A0 and an independent
+  second baseline launch A0b (different server seed) as calibration control. 24 report-split prompts (4 per
+  language, same items for all arms), each answered 800 times per arm with Qwen3's non-thinking sampling
+  (temperature 0.7, top_p 0.8, top_k 20), no per-request seed, 8 new tokens, 32 requests in flight.
+- **Test:** for every prompt and output position 1–8, a chi-square test of homogeneity between the arm's and
+  A0's token counts (tokens seen < 10 times across both pooled; a finished sequence counts as `<end>`).
+- **Decision rule:** an arm passes if no test is significant after Holm correction over its 192 tests
+  (family-wise α = 0.05) and the global test (summed chi-square and degrees of freedom) has p ≥ 0.01. A0b
+  must pass, otherwise the test is invalid. The largest total-variation distance is reported as effect size.
+  With 800 samples per prompt the test detects per-position distribution shifts of roughly TV ≥ 0.1; smaller
+  bf16-level differences (D-021) are below its resolution and are not claimed either way.

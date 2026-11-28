@@ -1,0 +1,71 @@
+import random
+from collections import Counter
+
+import pytest
+
+from indicspec.harness.sampling_test import (
+    END,
+    _arm_spec,
+    chi2_stat,
+    holm,
+    pooled_table,
+    position_counts,
+    tv_distance,
+)
+
+
+def test_position_counts_marks_finished_sequences():
+    c = position_counts([[1, 2], [1]], 3)
+    assert c[0] == Counter({1: 2})
+    assert c[1] == Counter({2: 1, END: 1})
+    assert c[2] == Counter({END: 2})
+
+
+def test_pooled_table_pools_rare_tokens():
+    a = Counter({1: 50, 2: 3, 3: 2})
+    b = Counter({1: 40, 2: 4, 4: 1})
+    assert pooled_table(a, b, min_count=10) == [[50, 5], [40, 5]]
+
+
+def test_chi2_identical_rows_is_zero_and_single_category_has_no_df():
+    assert chi2_stat([[10, 20], [10, 20]]) == (0.0, 1)
+    assert chi2_stat([[30], [30]]) == (0.0, 0)
+
+
+def test_chi2_known_value():
+    stat, df = chi2_stat([[20, 30], [30, 20]])
+    assert df == 1
+    assert stat == pytest.approx(4.0)
+
+
+def test_tv_distance():
+    assert tv_distance(Counter({1: 5, 2: 5}), Counter({1: 10})) == pytest.approx(0.5)
+    assert tv_distance(Counter({1: 3}), Counter({1: 7})) == 0.0
+
+
+def test_holm_step_down():
+    assert holm([0.01, 0.04, 0.03], alpha=0.05) == [True, False, False]
+    assert holm([0.001, 0.02, 0.04], alpha=0.05) == [True, True, True]
+    assert holm([0.5], alpha=0.05) == [False]
+
+
+def test_arm_spec():
+    assert _arm_spec("A5:15") == ("A5", {"num_speculative_tokens": 15})
+    assert _arm_spec("A0b") == ("A0b", None)
+
+
+def test_compare_passes_same_distribution_and_flags_shifted():
+    pytest.importorskip("scipy")
+    from indicspec.harness.sampling_test import compare
+
+    rng = random.Random(0)
+
+    def draw(p):
+        return [[rng.choices([1, 2, 3], weights=p)[0] for _ in range(4)] for _ in range(800)]
+
+    base = {"x": draw([0.5, 0.3, 0.2])}
+    same = compare(base, {"x": draw([0.5, 0.3, 0.2])}, 4)
+    assert same["pass"]
+    shifted = compare(base, {"x": draw([0.3, 0.3, 0.4])}, 4)
+    assert not shifted["pass"]
+    assert shifted["max_tv"] > 0.1
