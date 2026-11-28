@@ -1,0 +1,106 @@
+{
+  "pass": true,
+  "accept_rates_match": true,
+  "cases": [
+    {
+      "path": "no_draft_logits",
+      "temperature": 1.0,
+      "n_requests": 2000000,
+      "k": 3,
+      "vocab": 64,
+      "seconds": 0.345,
+      "first_token": {
+        "n": 2000000,
+        "chi2": 61.90815929523558,
+        "p": 0.5152814984321594,
+        "tv": 0.0014093236093939065,
+        "holm_rejected": false
+      },
+      "second_token_given_accept": {
+        "n": 159188,
+        "chi2": 60.840590637157106,
+        "p": 0.5536984801292419,
+        "tv": 0.0035523808936036754,
+        "holm_rejected": false
+      },
+      "accept_rate_observed": 0.079594,
+      "accept_rate_exact": 0.07964736968278885,
+      "mean_tokens_per_step": 1.096646
+    },
+    {
+      "path": "no_draft_logits",
+      "temperature": 0.7,
+      "n_requests": 2000000,
+      "k": 3,
+      "vocab": 64,
+      "seconds": 0.056,
+      "first_token": {
+        "n": 2000000,
+        "chi2": 67.3704615282098,
+        "p": 0.33004215359687805,
+        "tv": 0.0011794704795390545,
+        "holm_rejected": false
+      },
+      "second_token_given_accept": {
+        "n": 250861,
+        "chi2": 64.5179030901203,
+        "p": 0.17810223996639252,
+        "tv": 0.0022392496155276297,
+        "holm_rejected": false
+      },
+      "accept_rate_observed": 0.1254305,
+      "accept_rate_exact": 0.12537822127342224,
+      "mean_tokens_per_step": 1.173198
+    },
+    {
+      "path": "draft_logits",
+      "temperature": 1.0,
+      "n_requests": 2000000,
+      "k": 3,
+      "vocab": 64,
+      "seconds": 0.124,
+      "first_token": {
+        "n": 2000000,
+        "chi2": 66.1620200323664,
+        "p": 0.3683193325996399,
+        "tv": 0.0014158456017979272,
+        "holm_rejected": false
+      },
+      "second_token_given_accept": {
+        "n": 1021327,
+        "chi2": 65.31823596787504,
+        "p": 0.3961590528488159,
+        "tv": 0.0018054705206858497,
+        "holm_rejected": false
+      },
+      "accept_rate_observed": 0.5106635,
+      "accept_rate_exact": 0.5109050869941711,
+      "mean_tokens_per_step": 1.972041
+    },
+    {
+      "path": "draft_logits",
+      "temperature": 0.7,
+      "n_requests": 2000000,
+      "k": 3,
+      "vocab": 64,
+      "seconds": 0.106,
+      "first_token": {
+        "n": 2000000,
+        "chi2": 67.64589830953581,
+        "p": 0.3216060996055603,
+        "tv": 0.0013547070207121038,
+        "holm_rejected": false
+      },
+      "second_token_given_accept": {
+        "n": 828971,
+        "chi2": 51.08982850602271,
+        "p": 0.7869396805763245,
+        "tv": 0.0008951628202353714,
+        "holm_rejected": false
+      },
+      "accept_rate_observed": 0.4144855,
+      "accept_rate_exact": 0.41424447298049927,
+      "mean_tokens_per_step": 1.7893395
+    }
+  ]
+}

@@ -528,3 +528,42 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   Indic-tokenizer drafters) sees prompt + answer so far as text and greedily writes 12 of its own tokens.
   a1 = its first word equals Qwen's next word; a2 = first two words equal. **Go** if a1 ≥ 0.25 on Dravidian
   words for Sarvam-1 or Gemma 4; otherwise P2 stops after stage 0.
+- **P1 engine outcome (2026-11-29 04:09): no setting passes; the rule is not met at load.** Table:
+  `results/tables/p1_engine_explore_p1_lookup_vllm_4b{.csv,_go.json}` (`python -m
+  indicspec.analysis.p1_engine`). Dravidian speed-up ratio to A1 k8 (95% CI), 1 / 8 / 32 users:
+  n-gram k16 window 2–5 ×1.25 [1.21, 1.29] / ×1.12 [1.08, 1.16] / ×0.64 [0.62, 0.66], English 3.9% below
+  k8 at 1 user; k16 window 2–16 ×1.21 [1.18, 1.24] / ×1.10 [1.06, 1.14] / ×0.68 [0.65, 0.70]; k24 ×1.26 [1.23, 1.30] / ×0.94
+  [0.90, 0.97] / ×0.61 [0.59, 0.63]; vLLM `suffix` (A6) ×1.26 [1.24, 1.29] / ×1.07 [1.04, 1.11] / ×0.69
+  [0.66, 0.71], English ×1.07 at 1 user. Every candidate gains 21–26% on Dravidian at one user, as the
+  replay predicted, and loses 31–39% at 32 users, where the extra draft tokens cost more verification work
+  than they save. So no setting replaces k8 everywhere; the SGLang and 8B repeats are not run. The result
+  supports load-dependent draft length (fix-plan P6), not a new drafter.
+- **P0 outcome (2026-11-29 04:10): fails by its own rule, on the TV threshold only.** All 8 chi-square tests
+  pass after Holm (smallest p 0.33) and all four acceptance rates match their exact values within 0.0006.
+  One TV exceeds 0.01: the second token given an accepted first draft, deterministic-proposal path,
+  temperature 1.0 (TV 0.0172, chi-square p 0.42). That test has only 15,797 draws, because a one-hot draft is
+  accepted 7.9% of the time. A simulation from the exact target with the same sample size gives a null TV of
+  0.015 on average (95th percentile 0.019; 15% of correct samplers exceed 0.0172), so the 0.01 threshold
+  could not be met by a correct sampler at that size. The threshold was set without checking its null
+  distribution; that is an error in the rule, recorded here, and the rule is not changed for this run.
+- **P0 follow-up design (2026-11-29 04:25, before its data):** the same code, cases, tests and pass rule, with
+  2,000,000 requests per case (in chunks of 500,000; fresh seeds per chunk) so every conditional test has at
+  least ~150,000 draws, where the simulated null TV at the 95th percentile is below 0.007. Pass rule
+  unchanged: no Holm rejection over 8 tests, every TV < 0.01, acceptance within 0.005.
+- **P0 follow-up outcome (2026-11-29 05:16): pass.** All 8 tests pass after Holm (smallest p 0.18), every TV
+  ≤ 0.0036 (second-token tests have 159,188–1,021,327 draws), and observed acceptance rates equal the exact
+  ones within 0.0003. vLLM 0.34's rejection sampler reproduces the target distribution for both the
+  deterministic-proposal path (n-gram, suffix) and the draft-logits path (EAGLE-3, DFlash), at temperature 1.0
+  and 0.7. Top-k/top-p masking is applied before this function and is not covered. Raw:
+  `results/raw/sampler_check_2m/summary.json` (the failed 200,000-request run stays in
+  `results/raw/sampler_check/`).
+- **P2 stage 0 outcome (2026-11-29 05:13): no-go.** Next-word agreement a1 with Qwen3-4B (1,870 Dravidian and
+  594 English words per drafter, 20 items per language; a2 in brackets): Qwen3-0.6B en 0.41 (0.29), Dravidian 0.10; Sarvam-1 en 0.015,
+  Dravidian 0.023; Gemma 4 E4B en 0.44 (0.31), ta 0.33, te 0.17, kn 0.18, ml 0.22, Dravidian 0.228. The go
+  bar (Dravidian a1 ≥ 0.25 for Sarvam-1 or Gemma 4) is not met, so P2 stops at stage 0 and stages 1–2 are not
+  built. Sarvam-1's near-zero agreement is not a harness fault: it is a base model, and on the chat-formatted
+  context it writes its own `[/INST]` marker and restarts the answer in different words (checked on two
+  items; adding a BOS token does not change this). Gemma 4 agrees with Qwen about twice as often as the
+  same-tokenizer Qwen3-0.6B on Dravidian words, so tokenizer-aware drafting is not ruled out, but an
+  off-the-shelf drafter does not meet the bar; it would need distillation onto Qwen's outputs, which is
+  outside this plan. Raw: `results/raw/p2_stage0/summary.json`.

@@ -51,6 +51,46 @@ def run_case(
     k: int = 3,
     vocab: int = 64,
     seed: int = 1234,
+    chunk: int = 500_000,
+) -> dict[str, Any]:
+    """Run ``n_req`` requests in chunks of at most ``chunk`` (fresh drafts and seeds per chunk)."""
+    import torch
+
+    parts = []
+    done = 0
+    while done < n_req:
+        m = min(chunk, n_req - done)
+        parts.append(_run_chunk(use_draft_logits, temperature, m, k, vocab, seed, done // chunk))
+        done += m
+    first = torch.cat([p["first"] for p in parts])
+    second = torch.cat([p["second"] for p in parts])
+    accepted0 = torch.cat([p["accepted0"] for p in parts])
+    num_sampled = torch.cat([p["num_sampled"] for p in parts])
+    p, q = parts[0]["p"], parts[0]["q"]
+    return _summarise(
+        use_draft_logits,
+        temperature,
+        n_req,
+        k,
+        vocab,
+        first,
+        second,
+        accepted0,
+        num_sampled,
+        p,
+        q,
+        sum(x["seconds"] for x in parts),
+    )
+
+
+def _run_chunk(
+    use_draft_logits: bool,
+    temperature: float,
+    n_req: int,
+    k: int,
+    vocab: int,
+    seed: int,
+    chunk_idx: int,
 ) -> dict[str, Any]:
     import torch
     from vllm.v1.worker.gpu.spec_decode.draft_logits import DraftLogitsCache
@@ -64,6 +104,8 @@ def run_case(
     dl = tl[:k] + torch.randn(k, vocab, generator=g) * 1.5  # draft logits: related but different
     p = torch.softmax(tl / temperature, dim=-1)
     q = torch.softmax(dl / temperature, dim=-1)
+    if chunk_idx:  # same target/draft distributions, fresh drafts and request seeds per chunk
+        g = torch.Generator(device="cpu").manual_seed(seed + 1000 * chunk_idx)
 
     drafts = torch.stack(
         [torch.multinomial(q[i], n_req, replacement=True, generator=g) for i in range(k)], dim=1
@@ -111,6 +153,34 @@ def run_case(
     first = sampled[:, 0]
     accepted0 = first == drafts[:, 0]
     second = sampled[accepted0 & (num_sampled >= 2), 1]
+    del target_logits, cache
+    torch.cuda.empty_cache()
+    return {
+        "first": first,
+        "second": second,
+        "accepted0": accepted0,
+        "num_sampled": num_sampled,
+        "p": p,
+        "q": q,
+        "seconds": secs,
+    }
+
+
+def _summarise(
+    use_draft_logits: bool,
+    temperature: float,
+    n_req: int,
+    k: int,
+    vocab: int,
+    first: Any,
+    second: Any,
+    accepted0: Any,
+    num_sampled: Any,
+    p: Any,
+    q: Any,
+    secs: float,
+) -> dict[str, Any]:
+    import torch
 
     def gof(x: Any, probs: Any) -> dict[str, Any]:
         obs = torch.bincount(x, minlength=vocab).double()
@@ -146,8 +216,14 @@ def run_case(
     }
 
 
-def main() -> int:
-    cases = [run_case(dl, t) for dl in (False, True) for t in (1.0, 0.7)]
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--n-req", type=int, default=200_000)
+    ap.add_argument("--tag", default="", help="output dir suffix, e.g. 2m")
+    a = ap.parse_args(argv)
+    cases = [run_case(dl, t, n_req=a.n_req) for dl in (False, True) for t in (1.0, 0.7)]
     tests = [(c, key) for c in cases for key in ("first_token", "second_token_given_accept")]
     rej = _holm([c[key]["p"] for c, key in tests])
     for (c, key), r in zip(tests, rej, strict=True):
@@ -155,7 +231,7 @@ def main() -> int:
     acc_ok = all(abs(c["accept_rate_observed"] - c["accept_rate_exact"]) < 0.005 for c in cases)
     passed = not any(rej) and all(c[key]["tv"] < 0.01 for c, key in tests) and acc_ok
     out = {"pass": passed, "accept_rates_match": acc_ok, "cases": cases}
-    d = REPO / "results/raw/sampler_check"
+    d = REPO / ("results/raw/sampler_check" + (f"_{a.tag}" if a.tag else ""))
     d.mkdir(parents=True, exist_ok=True)
     (d / "summary.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(json.dumps(out, indent=1))

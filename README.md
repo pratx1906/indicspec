@@ -23,7 +23,7 @@ EAGLE-3 · DFlash · n-gram drafters &nbsp;·&nbsp; vLLM · SGLang &nbsp;·&nbsp
 ---
 
 > [!NOTE]
-> **Status, 29 November 2026: the main experiments and the sampling-correctness check are finished;** follow-up fix experiments are running.
+> **Status, 29 November 2026: all experiments are finished,** including the correctness checks and three follow-up fix experiments ([final report](docs/REPORT/final-report.md), D-031).
 > Two pre-registered (confirmatory) studies on Qwen3-4B and Qwen3-8B, plus four smaller exploratory checks. *Confirmatory* means the test and its pass/fail
 > rule were [written down and frozen](docs/PREREG.md) before the data existed; *exploratory* means they were not,
 > so treat those results as strong hints rather than proof. Every number traces to a raw log through the

@@ -81,7 +81,11 @@ def main() -> int:
     ap.add_argument("--max-words", type=int, default=30)
     a = ap.parse_args()
     items = load_items(a.n)
-    qtok = AutoTokenizer.from_pretrained("Qwen/Qwen3-4B", local_files_only=True)
+    qtok = AutoTokenizer.from_pretrained(
+        "Qwen/Qwen3-4B",
+        revision="1cfa9a7208912126459214e8b04321603b3df60c",  # pinned in configs/models.yaml
+        local_files_only=True,
+    )
     out_dir = REPO / "results/raw/p2_stage0"
     out_dir.mkdir(parents=True, exist_ok=True)
     summary: dict = {"n_per_lang": a.n, "max_words": a.max_words, "drafters": {}}

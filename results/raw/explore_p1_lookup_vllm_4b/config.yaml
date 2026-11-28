@@ -1,0 +1,35 @@
+# EXPLORATORY (D-031, P1 engine run). Longer n-gram drafts and vLLM's suffix drafter vs the confirmatory
+# n-gram k=8, on the first 50 confirm_vllm_4b report items per language (same order via prompt_pool).
+run_name: explore_p1_lookup_vllm_4b
+engine: vllm
+model: qwen3-4b
+split: report
+languages: [en, hi, ta, te, kn, ml]
+tasks: [chat, qa, summarisation, translation]
+prompt_pool: {max_prompt_tokens: 3840, max_per_cell: 100}
+prompt_offset: 0
+arms:
+- arm: A0
+- arm: A1
+  label: k8
+  spec_override: {num_speculative_tokens: 8}
+- arm: A1
+  label: k16
+  spec_override: {num_speculative_tokens: 16}
+- arm: A1
+  label: k24
+  spec_override: {num_speculative_tokens: 24}
+- arm: A1
+  label: k16w16
+  spec_override: {num_speculative_tokens: 16, prompt_lookup_max: 16}
+- arm: A6
+concurrency: [1, 8, 32]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 256
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 50
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

@@ -204,6 +204,28 @@ distribution at this test's resolution. The 8B run cannot be judged: plain bf16 
 launches. Its drafter differences (TV up to 0.16) sit almost entirely on two prompts, one of which also
 drifted in the control. A first run with bf16 and prefix caching was invalid for the same reason (D-029).
 
+**Rejection sampler, without model numerics** (D-031 P0, C75). vLLM's own rejection-sampling function was fed
+known target and draft distributions, 2,000,000 requests per case. The emitted tokens follow the target
+distribution (all goodness-of-fit tests pass, TV ≤ 0.004) for both the copy-style path (n-gram, suffix) and the
+draft-model path (EAGLE-3, DFlash). Together with the float32 result above, this is the evidence that speculative
+sampling in this engine is lossless (top-k/top-p masking, applied earlier, is not covered); the 8B bf16 differences are attributed to rounding, not proven to be.
+
+## Follow-up fix experiments (exploratory, D-031)
+
+Three fixes from the cited plan (`docs/research/fix-plan.md`) were tested, each with its pass rule written
+before its data.
+
+- **Smarter copier** (P1). Replaying the copier on logged answers showed that matching on whole words or longer
+  windows adds at most 5%, so no new copier was built. Drafting more tokens per step (16 or 24 instead of 8),
+  or vLLM's built-in `suffix` drafter, makes Dravidian generation 21–26% faster than today's copier at one user
+  but 31–39% slower at 32 users (C74). No setting is better everywhere; the useful lesson is that draft length
+  should depend on load.
+- **Indian-tokenizer drafter** (P2, the owner's idea). A one-day test asked how often a small drafter guesses
+  Qwen3-4B's next word. Gemma 4 E4B: 33% Tamil, 17–22% Telugu, Kannada and Malayalam (23% overall, twice
+  Qwen3-0.6B's 10%); Sarvam-1 (a base model) about 2% (C76). The pre-set bar was 25%, so the drafter was not
+  built. Making it work would need distilling the drafter onto Qwen's outputs.
+- **EAGLE-3 vocabulary patch** (P3) was not started.
+
 ## 8. Limitations
 
 - One consumer GPU under WSL2; absolute speeds will differ on data-centre GPUs, and transfer of the ratios is
