@@ -501,3 +501,10 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   the paired bootstrap CI of the ratio above 1, it is not slower than A1 k8 at 8 and 32 users (CI of the
   ratio not entirely below 1), and English is not more than 2% below A1 k8. Then repeated on SGLang
   (`--speculative-num-draft-tokens`) and on Qwen3-8B.
+- **P0 rule (fixed before data):** `indicspec.harness.sampler_check` calls vLLM 0.34's `rejection_sample`
+  directly with known target logits (vocabulary 64, 3 drafts + bonus, 200,000 requests per case), for
+  deterministic proposals (n-gram/suffix path) and cached draft logits (EAGLE-3/DFlash path), at temperature
+  1.0 and 0.7. Tests: first emitted token vs p0 and second token given an accepted first draft vs p1
+  (chi-square goodness of fit), plus the first-draft acceptance rate vs its exact value. Pass: no test
+  rejected after Holm (α = 0.05 over 8 tests), every TV < 0.01, acceptance rates within 0.005. Top-k/top-p
+  masking happens before this function and is not covered.
