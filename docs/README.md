@@ -2,6 +2,7 @@
 
 | Document | What it is |
 |---|---|
+| [REPORT/final-report.md](REPORT/final-report.md) | **Final report**: every result in plain language, with verdicts, limitations and guidance |
 | [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | The full research brief: mission, hypotheses, workstreams, testing strategy, gates |
 | [PLAN.md](PLAN.md) | Working plan, ordered by dependency, with exit criteria per phase |
 | [PREREG.md](PREREG.md) | Pre-registered statistics and thresholds (frozen before confirmatory runs) |

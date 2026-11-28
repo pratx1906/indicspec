@@ -520,6 +520,48 @@ def confirm_speedup(theme: Theme) -> Path:
     return _save(fig, "confirm-speedup", theme)
 
 
+def confirm_8b_speedup(theme: Theme) -> Path:
+    """Confirmatory, Qwen3-8B: the two EAGLE-3 heads and DFlash at one user, with 95% CIs."""
+    rows = [r for r in _confirm("confirm_vllm_4b+confirm_vllm_8b") if r["model"] == "qwen3-8b"]
+    series = [
+        ("English EAGLE-3, k=3", "A3.k3"),
+        ("Hindi/Gujarati EAGLE-3, k=3", "A4.k3"),
+        ("DFlash, k=15", "A5.k15"),
+    ]
+    order = ["en", "hi", "ta", "te", "kn", "ml"]
+    fig, ax = _setup(theme, 8.0, 5.6)
+    fig.subplots_adjust(left=0.13, right=0.93, top=0.79, bottom=0.08)
+    ax.set_xlim(0, 2.9)
+    ax.set_ylim(len(order) - 0.45, -0.6)
+    ax.set_yticks(range(len(order)), [LANG_NAMES[x] for x in order])
+    ax.tick_params(axis="y", colors=theme.ink2, labelsize=10)
+    ax.set_xticks([0, 1, 2], ["0", "1×", "2×"])
+    ax.axvline(1, color=theme.axis, linewidth=1, zorder=0.8)
+    h = 0.24
+    for i, lang in enumerate(order):
+        for k, (_, arm) in enumerate(series):
+            v = _g(rows, arm, lang, 1, "speedup")
+            if v is None:
+                continue
+            hi = _g(rows, arm, lang, 1, "speedup_ci_hi")
+            lo = _g(rows, arm, lang, 1, "speedup_ci_lo")
+            y = i + (k - 1) * (h + 0.02)
+            _hbar(ax, y, 0, v, h, theme.series[k])
+            if lo is not None and hi is not None:
+                ax.plot([lo, hi], [y, y], color=theme.ink, linewidth=1.2, solid_capstyle="butt")
+            x_lab = max(v, hi or v) + 0.04
+            ax.text(x_lab, y, f"{v:.2f}×", va="center", ha="left", fontsize=8.5, color=theme.ink)
+    _legend(fig, theme, theme.series[:3], [n for n, _ in series], fontsize=9)
+    _title(
+        fig,
+        theme,
+        "Each EAGLE-3 drafter only helps its own language",
+        "Confirmatory · Qwen3-8B · vLLM 0.34 · one user · 100 prompts × 3 repeats · "
+        "line = 95% CI · 1× = no gain",
+    )
+    return _save(fig, "confirm-8b-speedup", theme)
+
+
 def confirm_load(theme: Theme) -> Path:
     """Confirmatory: DFlash speed-up at 1, 8 and 32 concurrent users per language."""
     rows = _confirm("confirm_vllm_4b")
@@ -750,6 +792,7 @@ def main() -> int:
             pilot_speedup,
             pilot_load,
             confirm_speedup,
+            confirm_8b_speedup,
             confirm_load,
             confirm_tasks,
             confirm_energy,

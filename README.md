@@ -27,7 +27,7 @@ EAGLE-3 · DFlash · n-gram drafters &nbsp;·&nbsp; vLLM · SGLang &nbsp;·&nbsp
 > Qwen3-4B and Qwen3-8B, plus four smaller exploratory checks. *Confirmatory* means the test and its pass/fail
 > rule were [written down and frozen](docs/PREREG.md) before the data existed; *exploratory* means they were not,
 > so treat those results as strong hints rather than proof. Every number traces to a raw log through the
-> [claim ledger](docs/CLAIMS.md).
+> [claim ledger](docs/CLAIMS.md). Full write-up: **[final report](docs/REPORT/final-report.md)**.
 
 ## The problem
 
@@ -76,7 +76,7 @@ script, measure it per language, and measure it at your real load. An English be
 
 Pre-registered tests on the held-out report split (100 parallel prompts × 3 repeats per cell, 32,400 requests,
 0 cells excluded; [verdicts](results/tables/confirm_vllm_4b_verdicts.json); plain-language write-up:
-[interim note](docs/REPORT/interim-qwen3-4b.md)):
+[final report](docs/REPORT/final-report.md)):
 
 - **The ranking of drafters flips with the language.** DFlash, the strongest learned drafter, is best on English
   (2.26×) but keeps only **46–66% of its English acceptance** on Tamil, Telugu, Kannada and Malayalam (H2
@@ -138,6 +138,11 @@ Sources: [`confirm_vllm_4b_confirm.csv`](results/tables/confirm_vllm_4b_confirm.
 </details>
 
 ### Qwen3-8B: each EAGLE-3 drafter only speeds up its own language (confirmatory)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/confirm-8b-speedup-dark.svg">
+  <img alt="Confirmatory speed-up for one user on Qwen3-8B. English EAGLE-3 head: English 1.95×, Hindi 1.18×, Dravidian 0.97–1.03×. Hindi/Gujarati EAGLE-3 head: English 1.34×, Hindi 1.75×, Dravidian 0.97–1.12×. DFlash: English 2.28×, Hindi 1.70×, Dravidian 0.96–1.29×" src="docs/assets/confirm-8b-speedup-light.svg" width="100%">
+</picture>
 
 Same design on Qwen3-8B (4 arms × 6 languages × 1–8 users × 3 repeats, 288 cells; 7 baseline cells excluded by the
 pre-registered VRAM rule, each keeping ≥ 2 repeats; [verdicts](results/tables/confirm_vllm_4b+confirm_vllm_8b_verdicts.json)):

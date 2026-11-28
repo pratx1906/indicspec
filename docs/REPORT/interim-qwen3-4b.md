@@ -1,5 +1,7 @@
 # Interim results: speculative decoding on Indic languages, Qwen3-4B
 
+> **Superseded** by the [final report](final-report.md), which covers both models and every exploratory check.
+
 *IndicSpec interim note, 2026-11-27. Qwen3-4B results only; the Qwen3-8B sweep is still running. Every
 number below has a row in [CLAIMS.md](../CLAIMS.md) (C52–C58). The tests and decision rules were fixed in
 advance in [PREREG.md](../PREREG.md) (frozen at commit 6023a78, plus two dated amendments).*
