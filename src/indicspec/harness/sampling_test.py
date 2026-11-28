@@ -209,6 +209,7 @@ def _run_arm(
     seed: int,
     dtype: str = "bfloat16",
     prefix_cache: bool = True,
+    max_model_len: int = 4096,
 ) -> dict[str, list[list[int]]]:
     from indicspec.harness import gpu_guard
     from indicspec.harness.server import Server, build_plan, load_configs
@@ -237,6 +238,7 @@ def _run_arm(
         target_path=str(local_snapshot(tgt["repo"], tgt["revision"])),
         drafter_path=drafter_path,
         gpu_mem_util=frac,
+        max_model_len=max_model_len,
         seed=seed,
         overrides=override,
     )
@@ -258,6 +260,7 @@ def _run_arm(
             "spec_config": plan.spec_config,
             "dtype": dtype,
             "prefix_cache": prefix_cache,
+            "max_model_len": max_model_len,
         }
         fh.write(json.dumps({"meta": meta}) + "\n")
         for pid, samples in res.items():
@@ -306,6 +309,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--analyse-only", action="store_true")
     ap.add_argument("--dtype", default="bfloat16")
     ap.add_argument("--no-prefix-cache", action="store_true")
+    ap.add_argument("--max-model-len", type=int, default=4096)
     ap.add_argument("--tag", default="", help="output folder suffix, e.g. fp32")
     a = ap.parse_args(argv)
     out_dir = REPO / "results/raw" / f"sampling_{a.model}{'_' + a.tag if a.tag else ''}"
@@ -341,6 +345,7 @@ def main(argv: list[str] | None = None) -> int:
                 a.seed + (1 if name == "A0b" else 0),
                 a.dtype,
                 not a.no_prefix_cache,
+                a.max_model_len,
             )
     summary = analyse(out_dir, a.max_tokens)
     print(json.dumps(summary, indent=1))

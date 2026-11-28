@@ -414,3 +414,7 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   (b) Qwen3-8B in bf16 with **prefix caching off** (`--no-prefix-cache --tag nocache`; fp32 8B does not fit in
   24 GB), so each sample gets its own prefill and both baselines average over the same batch noise; arms
   A3 k3, A4 k3, A5 k15. Each run is valid only if its own A0b passes.
+- **Deviation (2026-11-28 23:39):** in float32, Qwen3-4B + DFlash lacks KV memory for one 4,096-token sequence
+  (needs 1.28 GiB, 0.78 GiB free), so the server refused to start. The 4B fp32 remainder (A5, A0b) runs with
+  `--max-model-len 2048`. The longest test prompt is 993 tokens, so this cap changes capacity only, not the
+  numerics or the samples; A0 and A1 (collected at 4,096) are kept.
