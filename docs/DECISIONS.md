@@ -508,3 +508,9 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   (chi-square goodness of fit), plus the first-draft acceptance rate vs its exact value. Pass: no test
   rejected after Holm (α = 0.05 over 8 tests), every TV < 0.01, acceptance rates within 0.005. Top-k/top-p
   masking happens before this function and is not covered.
+- **P2 stage 0 (go/no-go, fixed before data):** `scripts/p2_stage0.py`. Qwen3-4B's logged greedy answers
+  (confirm_vllm_4b A0, one user, repeat 0; first 20 items per language for en/ta/te/kn/ml; first 30 words of
+  each answer). At each word, the drafter (Qwen3-0.6B as same-tokenizer control; Sarvam-1 and Gemma 4 E4B as
+  Indic-tokenizer drafters) sees prompt + answer so far as text and greedily writes 12 of its own tokens.
+  a1 = its first word equals Qwen's next word; a2 = first two words equal. **Go** if a1 ≥ 0.25 on Dravidian
+  words for Sarvam-1 or Gemma 4; otherwise P2 stops after stage 0.
