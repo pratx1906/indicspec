@@ -322,6 +322,16 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
                 import httpx
 
                 httpx.post(f"{srv.base_url}{flush_path}", timeout=60).raise_for_status()
+            for hook in arm_cfg.get("post_flush") or []:  # e.g. re-add an external corpus (D-034)
+                import httpx
+
+                url = f"{srv.base_url}{hook['endpoint']}"
+                body = hook.get("json")
+                if hook.get("json_file"):  # large payloads live in a file next to the config
+                    body = json.loads((REPO / hook["json_file"]).read_text(encoding="utf-8"))
+                resp = httpx.post(url, json=body, timeout=600)
+                if resp.status_code != 200 and not hook.get("ignore_errors"):
+                    raise RuntimeError(f"post_flush {url}: {resp.status_code} {resp.text[:200]}")
             spec = LoadSpec(
                 srv.base_url,
                 model,

@@ -687,3 +687,11 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   Gemma 4 E4B as a negative control (SentencePiece vocabulary that rarely splits characters; expected gain much
   smaller). SGLang: B1's table is offered to SGLang's n-gram drafter as an external corpus if its API allows; a
   plug-in otherwise; the result is reported against SGLang's own n-gram baseline with the same rule.
+- **SGLang arm, fixed before its data (2026-11-29 18:00):** SGLang 0.5.23's n-gram drafter can draw part of its
+  draft tree from an external suffix-automaton corpus (`--speculative-ngram-external-sam-budget`, POST
+  `/add_external_corpus`). Arm A1-corpus = SGLang A1 (8 draft tokens) with 4 of the 8 draft nodes reserved for
+  the external corpus, which is the same pilot-split plain text the vLLM table is built from (668 texts, never
+  report items); because the harness flushes SGLang's cache before every cell (D-023), the corpus is removed and
+  re-added after each flush. Compared with SGLang's own A1 under the D-034 rule (Dravidian ratio ≥ 1.10 at one
+  user with CI above 1, not slower at 8/32, English within 2%). This is SGLang's mechanism (corpus matching),
+  not the vLLM kernel; it tests whether the same plain-text knowledge helps SGLang's drafter.
