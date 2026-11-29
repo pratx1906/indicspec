@@ -124,6 +124,20 @@ class BytecompSuffixSpeculator(SuffixSpeculator):
         self.m = int(self.k2.numel())
         self.log2m = max(1, math.ceil(math.log2(self.m + 1)) + 1)
         self.chain = min(int(opts.get("chain", 8)), self.num_speculative_steps)
+        # Diagnostic counters (D-034 diagnosis): per (draft source, context script), the steps, the
+        # draft tokens the engine actually verified (accepted + rejected) and those it accepted.
+        # Sources: 0 none, 1 suffix draft, 2 byte-completion fallback. Written to opts["stats"].
+        self.stats_path = opts.get("stats")
+        if self.stats_path:
+            from indicspec.drafters.vllm_script_ngram import _tokenizer_json
+            from indicspec.tokens.script import token_scripts
+
+            flags = token_scripts(_tokenizer_json(vllm_config))
+            self.script_flags = torch.tensor(flags, dtype=torch.int64, device=device)
+            self.last_src = torch.full((self.max_num_reqs,), -1, dtype=torch.int64, device=device)
+            self.last_grp = torch.zeros(self.max_num_reqs, dtype=torch.int64, device=device)
+            self.counts = torch.zeros(3, 3, 3, dtype=torch.float64, device=device)
+            self.calls = 0
         logger.info(
             "bytecomp_suffix: %d order-2 contexts, vocab %d, chain %d, adaptive=%s",
             self.m,
@@ -153,6 +167,8 @@ class BytecompSuffixSpeculator(SuffixSpeculator):
         is_profile: bool = False,
         num_speculative_tokens: int | None = None,
     ) -> torch.Tensor:
+        if self.stats_path and not dummy_run and input_batch.num_reqs > 0:
+            self._observe(input_batch, num_sampled, num_rejected)
         drafts = super().propose(
             input_batch,
             attn_metadata,
@@ -198,4 +214,56 @@ class BytecompSuffixSpeculator(SuffixSpeculator):
             ADAPTIVE=self.enable_adaptive_verification,
             num_warps=1,
         )
+        if self.stats_path:
+            self._record(input_batch)
         return self.drafts[:num_reqs]
+
+    def _observe(
+        self, input_batch: InputBatch, num_sampled: torch.Tensor, num_rejected: torch.Tensor
+    ) -> None:
+        """Fold the engine's verdict on each request's previous draft into the counters."""
+        n = input_batch.num_reqs
+        req = input_batch.idx_mapping[:n].to(torch.int64)
+        src, grp = self.last_src[req], self.last_grp[req]
+        ns = num_sampled[:n].to(torch.int64)
+        ok = (src >= 0) & (ns > 0)
+        acc = (ns - 1).clamp(min=0).to(torch.float64)
+        ver = acc + num_rejected[:n].to(torch.float64)
+        idx = (src.clamp(min=0) * 3 + grp).masked_select(ok)
+        flat = self.counts.view(9, 3)
+        flat[:, 0].index_add_(0, idx, torch.ones_like(idx, dtype=torch.float64))
+        flat[:, 1].index_add_(0, idx, ver.masked_select(ok))
+        flat[:, 2].index_add_(0, idx, acc.masked_select(ok))
+        self.calls += 1
+        if self.calls % 500 == 0:
+            self._dump()
+
+    def _record(self, input_batch: InputBatch) -> None:
+        """Remember, per request, where this step's draft came from and the context script."""
+        n = input_batch.num_reqs
+        req = input_batch.idx_mapping[:n].to(torch.int64)
+        has_suffix = self.num_valid[:n] > 0
+        has_fb = (~has_suffix) & (self.draft_token_confidence_probs[:n, 0] > 0)
+        one, two, zero = (torch.full_like(req, v) for v in (1, 2, 0))
+        self.last_src[req] = torch.where(has_suffix, one, torch.where(has_fb, two, zero))
+        seq = self.req_states.total_len.gpu[req].to(torch.int64)
+        pos = (seq[:, None] - 8 + torch.arange(8, device=seq.device)[None, :]).clamp(min=0)
+        ids = self.req_states.all_token_ids.gpu[req[:, None], pos].to(torch.int64)
+        f = self.script_flags[ids.clamp(min=0, max=self.script_flags.numel() - 1)]
+        deva, drav = (f == 1).sum(1), (f == 2).sum(1)
+        g = torch.where(drav >= deva, torch.full_like(deva, 2), torch.ones_like(deva))
+        self.last_grp[req] = torch.where((deva + drav) == 0, torch.zeros_like(deva), g)
+
+    def _dump(self) -> None:
+        import json
+
+        c = self.counts.cpu().tolist()
+        names, groups = ("none", "suffix", "fallback"), ("other", "devanagari", "dravidian")
+        out = {
+            f"{names[s]}/{groups[g]}": dict(
+                zip(("steps", "verified", "accepted"), c[s][g], strict=True)
+            )
+            for s in range(3)
+            for g in range(3)
+        }
+        Path(str(self.stats_path)).write_text(json.dumps(out, indent=1), encoding="utf-8")

@@ -700,3 +700,27 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   after BOS). fastserve gains the D-034 candidate `bytecomp-av-triton`, whose successor table it builds from the
   prompt texts and the model's own tokenizer. The validation (Qwen2.5-7B-Instruct, Navarasa-2.0; unchanged
   otherwise) runs after the D-034 SGLang job.
+- **Outcome on Qwen3-4B (2026-11-29 18:27): B1 fails.** Ratio to A7 (95% CI), 1 / 8 / 32 users: Dravidian
+  ×1.05 [1.02, 1.08] / ×0.76 [0.72, 0.79] / ×1.03 [1.01, 1.05]; English ×1.06 / ×1.11 / ×0.52. A7 itself
+  reproduced the D-032 run (×1.30 / ×2.23 / ×1.11 vs n-gram k8, against ×1.37 / ×2.23 / ×1.14). Table:
+  `results/tables/p1_engine_explore_b1_vllm_qwen3-4b{.csv,_go.json}` (`--pair A9.triton:A7.triton`).
+- **Diagnosis so far (from the logs and offline calibration, not guesses).** (1) Acceptance rose as designed:
+  tokens per verification step, B1 vs A7, Dravidian 3.76 vs 3.32 (1 user), 3.40 vs 3.22 (8), 3.10 vs 2.93 (32);
+  Hindi and English also up. (2) The loss is in step time and queueing: Dravidian at 8 users 19.5 vs 15.8 ms per
+  step and 161 vs 87 ms to first token; English at 32 users 29.2 vs 15.3 ms per step and 461 vs 122 ms. (3) The
+  fallback's confidences are honest for Indian scripts but not for English (tuning-split replay, predicted vs
+  actual acceptance of fallback slots: Dravidian 0.51 vs 0.51 at character ends and 0.43 vs 0.42 mid-character;
+  Hindi 0.44 vs 0.42 and 0.36 vs 0.34; English 0.42 vs 0.08), and contexts seen only twice get p = 1.0 but are
+  right 68% of the time. Adaptive verification trusts these numbers, so it verifies English fallback chains that
+  almost never pay. (4) Open: why Dravidian loses at 8 users although its confidences are calibrated. The
+  calibration population was the n-gram copier's no-match steps; in the engine the fallback fires on the suffix
+  drafter's no-draft steps, a different set. An instrumented run measures it directly (below).
+- **Queue change (2026-11-29 19:20).** Because B1 failed on Qwen3-4B, its Gemma 4 and Qwen2.5-7B runs and the
+  SGLang/fastserve jobs queued behind them are cancelled; the Qwen3-8B run is completed for a second data point.
+  **Incident:** stopping the chain script also ended the running Qwen3-8B sweep mid-cell (cell 38 of 72); no
+  completed cell was lost (cells are written only when complete) and the sweep was resumed from cell 38, but
+  this broke the graceful-stop rule. The orphaned server was stopped with `scripts/stop_sweeps.sh`.
+- **Instrumented diagnostic (tuning split, not a result):** the plug-in counts, per draft source (suffix draft,
+  fallback, none) and context script, the steps and the draft tokens the engine verified (accepted + rejected)
+  and accepted. Arms: chain 0 (= A7 behaviour) and chain 8 (= B1), en/hi/ta/te, 32 items, 1/8/32 users.
+  A redesign (B2) is registered with its own pass rule after this diagnosis and before any B2 data.
