@@ -226,6 +226,40 @@ before its data.
   built. Making it work would need distilling the drafter onto Qwen's outputs.
 - **EAGLE-3 vocabulary patch** (P3) was not started.
 
+### A fix that works: verify only the drafts worth verifying (D-032, C77–C80)
+
+**Why the copier slows down under load.** vLLM's n-gram copier proposes a full block of drafts at every step,
+filling the block with the last token when it finds no match, and all of them are verified. On tuning-split
+replays 85% of English and 49% of Dravidian steps have no match, so most verified drafts are filler. At one user
+that work is nearly free; at 32 users it competes with real tokens, which is why longer drafts lost in P1. A fitted
+step-cost model (C80) reproduces this: each verified token costs about 0.14 ms on top of a 10 ms step, and it
+predicts measured speed-ups to within about 10%.
+
+**The fix.** vLLM 0.34 can verify only the globally most promising drafts, if the drafter reports a confidence for
+each one (adaptive verification, which on this laptop GPU needs the Triton attention backend). Two drafters were
+tested against today's copier (n-gram k8 on the default backend), each with the pass rule fixed in advance:
+vLLM's built-in suffix drafter, which learns confidences online, and a **script-aware copier** built for this
+project as a vLLM plug-in, whose confidences depend on the script of the text and the match length, calibrated
+on tuning data only.
+
+| Dravidian speed-up vs today's copier (95% CI) | 1 user | 8 users | 32 users | English, 1 user | Rule |
+|---|---|---|---|---|---|
+| Qwen3-4B, built-in suffix + adaptive | ×1.37 [1.33, 1.41] | ×2.23 | ×1.14 | ×1.10 | pass |
+| Qwen3-4B, script-aware copier | ×1.33 [1.27, 1.39] | ×1.67 | ×1.13 | ×0.94 | fail (English) |
+| Qwen3-8B, built-in suffix + adaptive | ×1.21 [1.18, 1.25] | ×1.36 | ×1.45 | ×1.00 | pass |
+| Qwen3-8B, script-aware copier | ×1.10 [1.07, 1.13] | ×1.38 | ×1.42 | ×0.92 | fail |
+| Gemma 4 E4B, built-in suffix + adaptive | ×1.13 [1.11, 1.14] | ×1.54 | ×2.03 | ×1.06 | pass |
+| Gemma 4 E4B, script-aware copier | ×0.97 [0.95, 0.98] | ×1.29 | ×1.92 | ×0.92 | fail |
+
+The built-in configuration passes on all three models and also speeds English up under load (×1.3–3.3 at 8–32
+users). On Gemma 4, today's copier is slower than no speculation at 32 users; the fix turns that into a gain.
+The script-aware copier removes the loss under load too, and on Qwen3-4B its script dimension adds 12% at 8 users
+over a script-blind table, but it is weaker at one user. Part of the 8-user gain on Qwen3-4B is the Triton
+backend itself (today's copier is ×1.27 faster there). Greedy outputs match plain decoding as often as today's
+copier does. SGLang 0.5.23 verifies a fixed number of drafts per request, so the fix cannot be expressed there.
+All of this is exploratory: 50 items per language, one repeat, greedy decoding, one GPU.
+
+
 ## 8. Limitations
 
 - One consumer GPU under WSL2; absolute speeds will differ on data-centre GPUs, and transfer of the ratios is

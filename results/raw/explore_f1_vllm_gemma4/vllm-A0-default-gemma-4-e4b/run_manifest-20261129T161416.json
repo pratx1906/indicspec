@@ -1,0 +1,156 @@
+{
+  "schema_version": "1",
+  "run_id": "explore_f1_vllm_gemma4/vllm-A0-default-gemma-4-e4b",
+  "git_commit": "9ff9802c8e317e5bf88e4067ec4b5dbc055320a8",
+  "git_dirty": true,
+  "command": [
+    "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/src/indicspec/harness/sweep.py",
+    "--config",
+    "configs/explore_f1_vllm_gemma4.yaml"
+  ],
+  "config_hash": "469d1fafdd43fa4a962ab6654972b2969c562495aaafeac696462d465903358e",
+  "config": {
+    "run_name": "explore_f1_vllm_gemma4",
+    "engine": "vllm",
+    "model": "gemma-4-e4b",
+    "split": "report",
+    "languages": [
+      "en",
+      "hi",
+      "ta",
+      "te",
+      "kn",
+      "ml"
+    ],
+    "tasks": [
+      "chat",
+      "qa",
+      "summarisation",
+      "translation"
+    ],
+    "prompt_pool": {
+      "max_prompt_tokens": 3840,
+      "max_per_cell": 100
+    },
+    "prompt_offset": 0,
+    "arms": [
+      {
+        "arm": "A0"
+      },
+      {
+        "arm": "A1",
+        "label": "k8",
+        "spec_override": {
+          "num_speculative_tokens": 8
+        }
+      },
+      {
+        "arm": "A7",
+        "label": "triton",
+        "server_args": [
+          "--attention-backend",
+          "TRITON_ATTN"
+        ]
+      },
+      {
+        "arm": "A8",
+        "label": "triton",
+        "spec_override": {
+          "speculator_options": {
+            "table": "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/tables/script_ngram_conf_gemma-4-e4b.json"
+          }
+        },
+        "server_args": [
+          "--attention-backend",
+          "TRITON_ATTN"
+        ]
+      }
+    ],
+    "concurrency": [
+      1,
+      8,
+      32
+    ],
+    "repeats": 1,
+    "load_mode": "closed_loop",
+    "max_tokens": 256,
+    "ignore_eos": false,
+    "max_model_len": 4096,
+    "max_prompts_per_cell": 50,
+    "temperature": 0.0,
+    "seed": 1234,
+    "min_enforced_power_w": 140,
+    "arm_cfg": {
+      "arm": "A0"
+    },
+    "gpu_mem_util": 0.905
+  },
+  "engine": "vllm",
+  "engine_version": "0.34.0",
+  "engine_launch_cmd": [
+    "/home/pratyush/.cache/indicspec/venv-vllm/bin/vllm",
+    "serve",
+    "/home/pratyush/.cache/huggingface/hub/models--google--gemma-4-E4B-it/snapshots/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+    "--served-model-name",
+    "gemma-4-e4b",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8100",
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "4096",
+    "--gpu-memory-utilization",
+    "0.905",
+    "--seed",
+    "1234",
+    "--max-num-seqs",
+    "32"
+  ],
+  "target": {
+    "repo": "google/gemma-4-E4B-it",
+    "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+    "dtype": "bfloat16"
+  },
+  "drafter": null,
+  "dataset_manifest_sha256": "f9f075100cf6074c5970a5195261de61a83ee0a9eb3181e87b796f16ce76a3a0",
+  "gpu": {
+    "raw": {
+      "cmd": [
+        "nvidia-smi",
+        "--query-gpu=name,memory.total,driver_version,compute_cap,clocks.max.sm,clocks.max.mem,power.limit,power.max_limit,pcie.link.gen.max,pcie.link.width.max,persistence_mode",
+        "--format=csv,noheader"
+      ],
+      "ok": true,
+      "returncode": 0,
+      "stdout": "NVIDIA GeForce RTX 5090 Laptop GPU, 24463 MiB, 610.88, 12.0, 3090 MHz, 14001 MHz, [N/A], 175.00 W, 5, 16, Enabled",
+      "stderr": ""
+    },
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 5090 Laptop GPU",
+        "memory.total": "24463 MiB",
+        "driver_version": "610.88",
+        "compute_cap": "12.0",
+        "clocks.max.sm": "3090 MHz",
+        "clocks.max.mem": "14001 MHz",
+        "power.limit": "[N/A]",
+        "power.max_limit": "175.00 W",
+        "pcie.link.gen.max": "5",
+        "pcie.link.width.max": "16",
+        "persistence_mode": "Enabled"
+      }
+    ]
+  },
+  "telemetry_csv": null,
+  "thermal_summary": null,
+  "seeds": {
+    "engine": 1234,
+    "order": 739163833,
+    "prompt_selection": 1234
+  },
+  "start_utc": "2026-11-29T10:44:15.430310+00:00",
+  "end_utc": "2026-11-29T10:57:36.321210+00:00",
+  "notes": "{\"excluded_long_prompts\": {\"kn\": 5, \"ml\": 5, \"ta\": 4, \"te\": 7, \"hi\": 1}, \"power_state_start\": {\"enforced_power_limit_w\": 175.0, \"default_power_limit_w\": 95.0, \"sm_clock_mhz\": 1867, \"max_sm_clock_mhz\": 3090, \"temperature_c\": 76, \"throttle_reasons_hex\": \"0x0\", \"windows_power_scheme\": \"Turbo\"}}"
+}

@@ -630,3 +630,20 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   template, F1 table from a new tuning-split A1 k8 run of Gemma (`tune_vllm_gemma4`, concurrency 1). SGLang
   0.5.23 verifies a fixed number of draft tokens per request (n-gram tree, `draft_token_num` asserted per
   request), so neither F0 nor F1 can be expressed there; SGLang is reported as not supported.
+- **Replication outcome (2026-11-29 17:12).** Dravidian speed-up ratio to A1 k8 on FlashAttention (95% CI),
+  1 / 8 / 32 users; English at 1 user. **Qwen3-8B:** F0 (A7) ×1.21 [1.18, 1.25] / ×1.36 [1.32, 1.41] / ×1.45
+  [1.39, 1.50], English ×1.00 (×1.30 at 8, ×3.33 at 32): **passes**. F1 (A8) ×1.10 [1.07, 1.13] / ×1.38 / ×1.42,
+  English ×0.92: fails (1-user Dravidian 1.098 < 1.10; English). **Gemma 4 E4B:** F0 ×1.13 [1.11, 1.14] / ×1.54
+  [1.52, 1.57] / ×2.03 [1.99, 2.08], English ×1.06 (×1.24, ×2.33): **passes**. F1 ×0.97 [0.95, 0.98] / ×1.29 /
+  ×1.92, English ×0.92: fails. On Gemma, plain n-gram k8 at 32 users is slower than no speculation (×0.55–0.77
+  vs A0); F0 makes it ×1.23–1.48. Gemma's F1 table (`tune_vllm_gemma4`) shows 85% of Dravidian steps without a
+  match (Qwen 49%): with ~3 tokens per word, a 2-token window rarely recurs. Greedy outputs match A0 on 60%
+  (8B: F0 536/900, F1 536/900 vs A1 k8 495/900) and 64% (Gemma: 573, 578 vs 560) of prompts, at least as often as
+  the plain copier. Tables: `results/tables/p1_engine_explore_f1_vllm_{8b,gemma4}{.csv,_go.json}`.
+- **Conclusion of D-032.** The fix that passes on all three models is configuration, not new code: vLLM's
+  built-in suffix drafter with adaptive verification (Triton attention backend on sm_120). Its gain comes from
+  not verifying low-confidence drafts, which removes the copier's loss under load. The project's script-aware
+  drafter (F1) also removes the loss under load and its script dimension helps at 8 users on Qwen3-4B (×1.12),
+  but it is weaker than the built-in drafter at one user and fails the English clause on every model. SGLang
+  cannot express either (fixed draft count per request). These are exploratory results on 50 items per
+  language, 1 repeat, greedy decoding.

@@ -177,7 +177,7 @@ def retokenize(
         for line in f.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
-                if r["split"] == split:
+                if r.get("split") == split and "messages" in r:
                     msgs[(r["lang"], f"{r['task']}:{r['item_id']}")] = r["messages"]
     out: dict[str, list[Prompt]] = {}
     for lang, ps in prompts.items():
