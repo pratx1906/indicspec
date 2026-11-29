@@ -66,7 +66,7 @@ for speculative-decoding methods in serving engines.
 
 ## Licence and redistribution
 
-Each row carries its source licence. The repository redistributes the derived prompts under the source
-licences (CC-BY-SA-4.0 / Apache-2.0); the project code is Apache-2.0. Raw source files are not redistributed;
-`python -m indicspec.data.build` rebuilds the benchmark from the pinned source revisions and verifies the
-checksums.
+Each row carries its source licence (CC-BY-SA-4.0 or Apache-2.0); the project code is Apache-2.0. The
+repository ships the builder and `data/MANIFEST.json`, not the prompt files (D-013): `make data`
+(`python -m indicspec.data.build --verify`) downloads the pinned source revisions, rebuilds `data/bench/` and
+checks every file against the manifest's SHA-256.

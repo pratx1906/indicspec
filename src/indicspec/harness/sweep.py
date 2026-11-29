@@ -80,6 +80,8 @@ def load_prompts(
     chosen by sorted item_id after a seeded shuffle that is identical for every language.
     """
     langs, tsk = set(languages), set(tasks)
+    if not any(bench_dir.glob("*.jsonl")):
+        raise FileNotFoundError(f"no prompt files in {bench_dir}; build them with `make data`")
     rows: list[dict[str, Any]] = []
     for f in sorted(bench_dir.glob("*.jsonl")):
         if f.stem not in tsk:

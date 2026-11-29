@@ -10,6 +10,11 @@ export PATH="$HOME/.local/bin:$PATH"
 cd "$(dirname "$0")/.."   # works from any clone
 export UV_PROJECT_ENVIRONMENT=$HOME/.cache/indicspec/venv-cpu HF_HUB_OFFLINE=1
 uv sync -q --extra analysis --extra data
+# The prompt files are not in git (licences, D-013): rebuild them from the pinned sources if missing.
+if ! ls data/bench/*.jsonl > /dev/null 2>&1; then
+  echo "+ python -m indicspec.data.build --verify (data/bench missing)"
+  uv run python -m indicspec.data.build --verify > /dev/null || { echo "FAILED: data build"; exit 2; }
+fi
 py() { echo "+ python -m $*"; uv run python -m "$@" > /dev/null || { echo "FAILED: $*"; exit 2; }; }
 # Telemetry timestamps are local wall time on the measuring machine (IST, UTC+5:30). Pass the offset so
 # the VRAM exclusions (and so the 8B numbers) do not depend on the analysing machine's time zone (D-030).
