@@ -11,8 +11,11 @@ Candidates (all lossless: speculative decoding verifies every token with the tar
 * ``plain``      no speculation (reference);
 * ``ngram8``     vLLM n-gram prompt lookup, 8 drafts (window 2-5);
 * ``suffix-av``  vLLM suffix drafter, 24 drafts, adaptive verification, default attention backend;
-* ``suffix-av-triton``  the same on the Triton attention backend (needed on GPUs whose default
-  backend cannot replay variable-length decode graphs, e.g. sm_120 laptops).
+* ``suffix-av-triton``  the same on the Triton attention backend (needed on GPUs whose
+  default backend cannot replay variable-length decode graphs, e.g. sm_120 laptops);
+* ``bytecomp-av-triton``  suffix + adaptive verification + the byte-completion fallback
+  (D-034), whose successor table is built here from the prompt texts and the model's tokenizer
+  (no model outputs).
 
 A candidate whose server fails to start (e.g. adaptive verification unsupported on this backend) is
 recorded as unsupported and skipped. Selection rule: among candidates never slower than ``plain`` by
@@ -44,6 +47,7 @@ from typing import Any
 
 from indicspec.harness.loadgen import LoadSpec, Prompt, run_load
 from indicspec.harness.server import REPO, Server, build_plan, load_configs
+from indicspec.harness.sweep import encode_messages
 
 CANDIDATES: dict[str, dict[str, Any]] = {
     "plain": {"spec": None, "args": []},
@@ -74,7 +78,41 @@ CANDIDATES: dict[str, dict[str, Any]] = {
         },
         "args": ["--attention-backend", "TRITON_ATTN"],
     },
+    # D-034: suffix + byte-completion fallback (plugins/vllm); tune() fills in "{table}"
+    "bytecomp-av-triton": {
+        "spec": {
+            "method": "bytecomp_suffix",
+            "num_speculative_tokens": 24,
+            "suffix_decoding_max_cached_requests": 0,
+            "enable_adaptive_verification": True,
+            "speculator_options": {"table": "{table}", "chain": 8},
+        },
+        "args": ["--attention-backend", "TRITON_ATTN"],
+    },
 }
+
+
+def _with_table(spec: dict[str, Any] | None, table: str | None) -> dict[str, Any] | None:
+    if not spec or "speculator_options" not in spec:
+        return spec
+    opts = {k: (table if v == "{table}" else v) for k, v in spec["speculator_options"].items()}
+    return {**spec, "speculator_options": opts}
+
+
+def build_bytecomp_table(model_path: str, texts: list[str], dst: Path) -> Path:
+    """Successor table from plain text and the model's own tokenizer (D-034); no model outputs."""
+    import numpy as np
+    from tokenizers import Tokenizer
+
+    from indicspec.drafters.bytecomp_table import build
+
+    tok = Tokenizer.from_file(str(Path(model_path) / "tokenizer.json"))
+    cfg = json.loads((Path(model_path) / "config.json").read_text(encoding="utf-8"))
+    vocab = int(cfg.get("vocab_size") or cfg.get("text_config", {}).get("vocab_size") or 0)
+    vocab = max(vocab, tok.get_vocab_size())
+    table = build([tok.encode(x, add_special_tokens=False).ids for x in texts], vocab)
+    np.savez_compressed(dst, **table)  # type: ignore[arg-type]
+    return dst
 
 
 @dataclass
@@ -118,12 +156,7 @@ def load_user_prompts(path: Path, model_path: str, limit: int) -> list[Prompt]:
             continue
         r = json.loads(line)
         if "messages" in r:
-            kw = {"add_generation_prompt": True, "tokenize": False}
-            try:
-                text = tok.apply_chat_template(r["messages"], enable_thinking=False, **kw)
-            except TypeError:
-                text = tok.apply_chat_template(r["messages"], **kw)
-            ids = list(tok.encode(text, add_special_tokens=False))
+            ids = encode_messages(tok, r["messages"])
         else:
             ids = list(tok.encode(r["prompt"]))
         out.append(Prompt(f"user:{i}", str(r.get("language", "user")), "user", ids))
@@ -165,6 +198,7 @@ def measure(
     max_model_len: int,
     gpu_mem_util: float,
     log_dir: Path,
+    table: str | None = None,
 ) -> Measurement:
     cand = CANDIDATES[name]
     engines, _, _ = load_configs()
@@ -178,7 +212,7 @@ def measure(
         gpu_mem_util=gpu_mem_util,
         max_num_seqs=max(concurrency),
         engines=engines,
-        arms={"arms": {"cand": {"vllm": cand["spec"]}}},
+        arms={"arms": {"cand": {"vllm": _with_table(cand["spec"], table)}}},
         extra_args=cand["args"],
     )
     m = Measurement(name, supported=True)
@@ -204,14 +238,16 @@ def measure(
     return m
 
 
-def serve_command(model_path: str, name: str, port: int, max_model_len: int) -> list[str]:
+def serve_command(
+    model_path: str, name: str, port: int, max_model_len: int, table: str | None = None
+) -> list[str]:
     engines, _, _ = load_configs()
     venv = os.path.expanduser(engines["vllm"]["venv"])
     cmd = [f"{venv}/bin/vllm", "serve", model_path, "--port", str(port)]
     cmd += ["--max-model-len", str(max_model_len)]
     cand = CANDIDATES[name]
     if cand["spec"]:
-        cmd += ["--speculative-config", json.dumps(cand["spec"])]
+        cmd += ["--speculative-config", json.dumps(_with_table(cand["spec"], table))]
     return cmd + list(cand["args"])
 
 
@@ -223,9 +259,17 @@ def tune(a: argparse.Namespace) -> int:
     limit = a.max_model_len - a.max_tokens
     if a.prompts:
         prompts = load_user_prompts(Path(a.prompts), model_path, a.n * 8)
+        texts = []
+        for line in Path(a.prompts).read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                texts += [m["content"] for m in r.get("messages", [])] or [r.get("prompt", "")]
     else:
+        from indicspec.drafters.bytecomp_table import pilot_texts
+
         langs = a.languages.split(",")
         prompts = bench_prompts(model_path, langs, a.n, limit)
+        texts = pilot_texts()
     prompts = [p for p in prompts if len(p.token_ids) <= limit]
     if not prompts:
         raise SystemExit("no prompts fit the length limit")
@@ -235,13 +279,14 @@ def tune(a: argparse.Namespace) -> int:
     name = a.name or Path(model_path).name
     out_dir = REPO / "results/fastserve" / name
     out_dir.mkdir(parents=True, exist_ok=True)
+    table = str(build_bytecomp_table(model_path, texts, out_dir / "bytecomp.npz"))
     print(f"fastserve: {len(prompts)} prompts, concurrency {conc}, model {model_path}", flush=True)
     t0 = time.time()
     ms = [
-        measure(c, model_path, prompts, conc, a.max_tokens, a.max_model_len, frac, out_dir)
+        measure(c, model_path, prompts, conc, a.max_tokens, a.max_model_len, frac, out_dir, table)
         for c in a.candidates.split(",")
     ]
-    winner, table = choose(ms, a.tolerance)
+    winner, comp = choose(ms, a.tolerance)
     plan = {
         "model": a.model,
         "model_path": model_path,
@@ -251,15 +296,16 @@ def tune(a: argparse.Namespace) -> int:
         "max_tokens": a.max_tokens,
         "tolerance": a.tolerance,
         "measurements": [m.__dict__ for m in ms],
-        "comparison": table,
+        "comparison": comp,
         "winner": winner,
-        "serve_command": serve_command(model_path, winner, 8000, a.max_model_len),
+        "table": table,
+        "serve_command": serve_command(model_path, winner, 8000, a.max_model_len, table),
         "seconds": round(time.time() - t0, 1),
     }
     path = out_dir / "plan.json"
     path.write_text(json.dumps(plan, indent=2), encoding="utf-8")
     print(f"\nwinner: {winner}")
-    for k, v in table.items():
+    for k, v in comp.items():
         rs = " ".join(f"c{c}:x{r:.2f}" for c, r in v["ratios"].items())
         print(f"  {k:18} {rs}  geomean x{v['geomean']:.2f}  never slower: {v['never_slower']}")
     print("serve with:\n  " + " ".join(plan["serve_command"]))
@@ -269,7 +315,9 @@ def tune(a: argparse.Namespace) -> int:
 
 def serve(a: argparse.Namespace) -> int:
     plan = json.loads(Path(a.plan).read_text(encoding="utf-8"))
-    cmd = serve_command(plan["model_path"], plan["winner"], a.port, a.max_model_len)
+    cmd = serve_command(
+        plan["model_path"], plan["winner"], a.port, a.max_model_len, plan.get("table")
+    )
     engines, _, _ = load_configs()
     env = {**os.environ, **{k: str(v) for k, v in (engines["vllm"].get("env") or {}).items()}}
     print(" ".join(cmd), flush=True)

@@ -695,3 +695,8 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   re-added after each flush. Compared with SGLang's own A1 under the D-034 rule (Dravidian ratio ≥ 1.10 at one
   user with CI above 1, not slower at 8/32, English within 2%). This is SGLang's mechanism (corpus matching),
   not the vLLM kernel; it tests whether the same plain-text knowledge helps SGLang's drafter.
+- **D-033 amendment (2026-11-29 18:10, before any validation data):** the first validation attempt stopped before
+  any GPU work (Navarasa-2.0 has no chat template; prompts for such models are now the user turns as plain text
+  after BOS). fastserve gains the D-034 candidate `bytecomp-av-triton`, whose successor table it builds from the
+  prompt texts and the model's own tokenizer. The validation (Qwen2.5-7B-Instruct, Navarasa-2.0; unchanged
+  otherwise) runs after the D-034 SGLang job.

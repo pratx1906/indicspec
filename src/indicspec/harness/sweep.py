@@ -161,6 +161,22 @@ def _done_cells(path: Path) -> set[str]:
     return {json.loads(x)["cell"] for x in path.read_text(encoding="utf-8").splitlines() if x}
 
 
+def encode_messages(tok: Any, messages: list[dict[str, str]]) -> list[int]:
+    """Token ids for a chat prompt: the model's own chat template (thinking off where supported),
+    or, for models without one (base models), the user turns as plain text after the BOS token."""
+    if getattr(tok, "chat_template", None):
+        kw = {"add_generation_prompt": True, "tokenize": False}
+        try:
+            text = tok.apply_chat_template(messages, enable_thinking=False, **kw)
+        except TypeError:
+            text = tok.apply_chat_template(messages, **kw)
+        return list(tok.encode(text, add_special_tokens=False))
+    sep = chr(10) * 2
+    q = sep.join(m["content"] for m in messages if m["role"] != "assistant")
+    bos = [tok.bos_token_id] if tok.bos_token_id is not None else []
+    return bos + list(tok.encode(q + sep, add_special_tokens=False))
+
+
 def retokenize(
     prompts: dict[str, list[Prompt]], model_path: str, split: str
 ) -> dict[str, list[Prompt]]:
@@ -184,12 +200,7 @@ def retokenize(
         enc = []
         for p in ps:
             m = [x for x in msgs[(lang, p.prompt_id)] if x["role"] != "assistant"]
-            kw = {"add_generation_prompt": True, "tokenize": False}
-            try:
-                text = tok.apply_chat_template(m, enable_thinking=False, **kw)
-            except TypeError:
-                text = tok.apply_chat_template(m, **kw)
-            ids = list(tok.encode(text, add_special_tokens=False))
+            ids = encode_messages(tok, m)
             enc.append(Prompt(p.prompt_id, p.language, p.task, ids))
         out[lang] = enc
     return out
