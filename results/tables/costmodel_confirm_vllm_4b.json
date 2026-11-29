@@ -9,12 +9,12 @@
     "confirm_vllm_4b": {
       "cells": 36,
       "median_abs_rel_error": 0.0798837852232101,
-      "spearman_like_corr": 0.9680823680823682
+      "rank_corr": 0.9680823680823682
     },
     "explore_p1_lookup_vllm_4b": {
       "cells": 90,
       "median_abs_rel_error": 0.11218885438341403,
-      "spearman_like_corr": 0.9560274931061447
+      "rank_corr": 0.9560274931061447
     }
   }
 }

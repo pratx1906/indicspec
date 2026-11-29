@@ -163,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
         for r in res["rows"]:
             w.writerow({k: f"{v:.4f}" if isinstance(v, float) else v for k, v in r.items()})
     go_out = {**res["go"], **({"pairs": res["pairs"]} if res["pairs"] else {})}
-    (out / f"p1_engine_{a.run}_go.json").write_text(json.dumps(go_out, indent=2), encoding="utf-8")
+    (out / f"p1_engine_{a.run}_go.json").write_bytes(json.dumps(go_out, indent=2).encode())
     for r in res["rows"]:
         print(
             f"{r['arm']:12} {r['language']} c{r['concurrency']:<3} x{r['speedup']:.2f}"

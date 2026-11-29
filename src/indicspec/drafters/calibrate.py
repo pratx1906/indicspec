@@ -121,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     dst = REPO / "results/tables" / f"script_ngram_conf_{a.model}.json"
     dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_text(json.dumps(out), encoding="utf-8")
+    dst.write_bytes(json.dumps(out).encode())
     print(f"{len(reqs)} requests -> {dst.relative_to(REPO)}")
     for g, name in enumerate(GROUPS):
         steps = info.get(f"steps_{name}", 0)

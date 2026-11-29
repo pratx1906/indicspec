@@ -281,8 +281,8 @@ def main(argv: list[str] | None = None) -> int:
         w.writeheader()
         for r in res["rows"]:
             w.writerow({k: f"{v:.4f}" if isinstance(v, float) else v for k, v in r.items()})
-    (TABLES / f"replay_lookup_{a.run}_go.json").write_text(
-        json.dumps({k: res[k] for k in ("calibration", "valid", "go")}, indent=2), encoding="utf-8"
+    (TABLES / f"replay_lookup_{a.run}_go.json").write_bytes(
+        json.dumps({k: res[k] for k in ("calibration", "valid", "go")}, indent=2).encode()
     )
     print(f"requests: {len(reqs)}  calibration valid: {res['valid']}  {res['calibration']}")
     for name, g in res["go"].items():

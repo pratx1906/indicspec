@@ -165,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
             "rank_corr": float(np.corrcoef(_ranks(m), _ranks(q))[0, 1]),
         }
     summ_path = out_dir / f"costmodel_{a.fit}.json"
-    summ_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    summ_path.write_bytes(json.dumps(summary, indent=2).encode())  # LF on every OS
     print(json.dumps(summary, indent=1))
     return 0
 
