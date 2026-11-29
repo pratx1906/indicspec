@@ -609,3 +609,24 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   `tune_vllm_8b`), Gemma 4 E4B (vLLM, table from a tuning-split A1 run of that model), and SGLang 0.5.23 for
   Qwen3-4B through its algorithm hook if it supports variable per-request verification; otherwise SGLang is
   reported as not supported, with the reason.
+- **Outcome on Qwen3-4B (2026-11-29 14:50)** (`python -m indicspec.analysis.p1_engine --run explore_f1_vllm_4b
+  --pair A8.triton:A8.pooled-triton --pair A8.triton:A1.k8-triton`). Dravidian speed-up ratio to A1 k8 on
+  FlashAttention (95% CI), 1 / 8 / 32 users, and English at 1 user:
+  F1 (A8): ×1.33 [1.27, 1.39] / ×1.67 [1.60, 1.74] / ×1.13 [1.05, 1.20], English ×0.94 (×1.59 at 8, ×1.47 at
+  32). **F1 fails the pre-registered rule on the English clause only** (6% below k8 at one user, limit 2%).
+  F0, built-in suffix + adaptive verification (A7): ×1.37 [1.33, 1.41] / ×2.23 [2.13, 2.35] / ×1.14 [1.06,
+  1.21], English ×1.10 (×1.47 at 8, ×2.73 at 32). **F0 passes every clause.** Script ablation: F1 vs F1-pooled
+  ×1.00 [0.97, 1.04] / ×1.12 [1.08, 1.15] / ×0.99 [0.97, 1.02], so the script dimension is credited (gain at 8
+  users, no CI-backed loss elsewhere), but F1 as a whole is weaker than F0. Backend control: A1 k8 on Triton vs
+  FlashAttention ×1.07 / ×1.27 / ×1.03 (Dravidian), English ×0.99 at one user, so part of every Triton arm's
+  gain at 8 users is the backend. Greedy outputs: F0, F1 and F1-pooled match A0-Triton on 53–60% of prompts,
+  the same as A1 k8-Triton (50–56%) and as plain decoding across the two backends (52–57%); divergences are the
+  usual bf16 effect (D-021), not attributed to the drafters (logprobs were not logged, so the formal near-tie
+  check was not run). Table: `results/tables/p1_engine_explore_f1_vllm_4b{.csv,_go.json}`.
+- **Replication plan, revised (2026-11-29 15:00, before its data):** F1 did not pass, so the plan above does not
+  trigger as written. Because the built-in F0 passed, the replication tests **F0 and F1** (F1 for the script
+  comparison) against A0 and A1 k8 on FlashAttention, with the same rule, on (a) Qwen3-8B, vLLM, the same
+  items (F1 table from `tune_vllm_8b`); (b) Gemma 4 E4B, vLLM, the same items re-encoded with its own chat
+  template, F1 table from a new tuning-split A1 k8 run of Gemma (`tune_vllm_gemma4`, concurrency 1). SGLang
+  0.5.23 verifies a fixed number of draft tokens per request (n-gram tree, `draft_token_num` asserted per
+  request), so neither F0 nor F1 can be expressed there; SGLang is reported as not supported.

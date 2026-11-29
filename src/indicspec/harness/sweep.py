@@ -161,6 +161,40 @@ def _done_cells(path: Path) -> set[str]:
     return {json.loads(x)["cell"] for x in path.read_text(encoding="utf-8").splitlines() if x}
 
 
+def retokenize(
+    prompts: dict[str, list[Prompt]], model_path: str, split: str
+) -> dict[str, list[Prompt]]:
+    """Re-encode prompts with a non-Qwen target's own chat template (D-032 replication).
+
+    The frozen bench stores Qwen3 token ids; the item selection stays the same, only the encoding
+    changes. Thinking is disabled where the template supports the flag.
+    """
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(model_path)
+    msgs: dict[tuple[str, str], list[dict[str, str]]] = {}
+    for f in sorted((REPO / "data/bench").glob("*.jsonl")):
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                if r["split"] == split:
+                    msgs[(r["lang"], f"{r['task']}:{r['item_id']}")] = r["messages"]
+    out: dict[str, list[Prompt]] = {}
+    for lang, ps in prompts.items():
+        enc = []
+        for p in ps:
+            m = [x for x in msgs[(lang, p.prompt_id)] if x["role"] != "assistant"]
+            kw = {"add_generation_prompt": True, "tokenize": False}
+            try:
+                text = tok.apply_chat_template(m, enable_thinking=False, **kw)
+            except TypeError:
+                text = tok.apply_chat_template(m, **kw)
+            ids = list(tok.encode(text, add_special_tokens=False))
+            enc.append(Prompt(p.prompt_id, p.language, p.task, ids))
+        out[lang] = enc
+    return out
+
+
 def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> dict[str, Any]:
     engines, arms, models = load_configs()
     engine, model = cfg["engine"], cfg["model"]
@@ -194,6 +228,11 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
         )
     if cfg.get("thinking"):
         prompts = {lang: [enable_thinking(p) for p in ps] for lang, ps in prompts.items()}
+    tgt0 = models["targets"][model]
+    if tgt0.get("retokenize"):
+        prompts = retokenize(
+            prompts, str(local_snapshot(tgt0["repo"], tgt0["revision"])), cfg["split"]
+        )
     cells = [
         Cell(lang, c, rep)
         for rep in range(int(cfg["repeats"]))

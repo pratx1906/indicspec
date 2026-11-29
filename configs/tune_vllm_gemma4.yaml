@@ -1,0 +1,20 @@
+# D-032 replication: tuning-split greedy outputs of Gemma 4 E4B (n-gram k8, concurrency 1) to calibrate the F1
+# confidence table for that model. Not a result.
+run_name: tune_vllm_gemma4
+engine: vllm
+model: gemma-4-e4b
+split: tuning
+languages: [en, hi, ta, te, kn, ml]
+tasks: [chat, qa, summarisation, translation]
+arms:
+  - {arm: A1, label: k8, spec_override: {num_speculative_tokens: 8}}
+concurrency: [1]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 256
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 50
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

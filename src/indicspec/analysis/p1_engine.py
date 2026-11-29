@@ -45,19 +45,23 @@ def load(run: str) -> dict[tuple[str, str, int], dict[str, float]]:
     return {k: {p: float(np.mean(v)) for p, v in d.items()} for k, d in acc.items()}
 
 
-def _arm_name(arm: str) -> str:
-    return "A0" if arm.startswith("A0") else arm
-
-
-def analyse(run: str, n_boot: int = 2000, seed: int = 1234) -> dict[str, Any]:
+def analyse(
+    run: str,
+    n_boot: int = 2000,
+    seed: int = 1234,
+    pairs: list[tuple[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Speed-ups vs plain decoding (arm ``A0``), the D-031/D-032 rule vs A1 k8, and extra
+    candidate-vs-reference Dravidian ratios for ``pairs`` (e.g. the script ablation)."""
     tps = load(run)
-    arms = sorted({_arm_name(a) for a, _, _ in tps if not a.startswith("A0")})
-    a0 = {(lang, c): v for (a, lang, c), v in tps.items() if a.startswith("A0")}
+    arms = sorted({a for a, _, _ in tps if a != "A0"})
+    a0 = {(lang, c): v for (a, lang, c), v in tps.items() if a == "A0"}
     concs = sorted({c for _, _, c in tps})
     langs = sorted({lang for _, lang, _ in tps})
     rng = np.random.default_rng(seed)
     rows: list[dict[str, Any]] = []
     go: dict[str, Any] = {}
+    extra: dict[str, Any] = {}
 
     def common(lang: str, c: int) -> list[str]:
         ids = set(a0.get((lang, c), {}))
@@ -101,16 +105,29 @@ def analyse(run: str, n_boot: int = 2000, seed: int = 1234) -> dict[str, Any]:
                         "ratio_to_A1k8": sp(arm, lang) / sp(BASE, lang),
                     }
                 )
-        for arm in arms:
-            if arm == BASE:
-                continue
-            est = np.mean([sp(arm, x) for x in DRAV]) / np.mean([sp(BASE, x) for x in DRAV])
+
+        def drav_ratio(
+            arm: str, ref: str, boots: dict[str, list[np.ndarray]] = boots
+        ) -> list[float]:
+            est = np.mean([sp(arm, x) for x in DRAV]) / np.mean([sp(ref, x) for x in DRAV])
             bs = [
                 np.mean([sp(arm, x, boots[x][i]) for x in DRAV])
-                / np.mean([sp(BASE, x, boots[x][i]) for x in DRAV])
+                / np.mean([sp(ref, x, boots[x][i]) for x in DRAV])
                 for i in range(n_boot)
             ]
             lo, hi = np.quantile(bs, [0.025, 0.975])
+            return [float(est), float(lo), float(hi)]
+
+        for cand, ref in pairs or []:
+            if cand in arms and ref in arms:
+                key = f"{cand} vs {ref}"
+                extra.setdefault(key, {})[f"dravidian_ratio_c{c}"] = drav_ratio(cand, ref)
+                if idx_sets.get("en"):
+                    extra[key][f"english_ratio_c{c}"] = sp(cand, "en") / sp(ref, "en")
+        for arm in arms:
+            if arm == BASE:
+                continue
+            est, lo, hi = drav_ratio(arm, BASE)
             g = go.setdefault(arm, {})
             g[f"dravidian_ratio_c{c}"] = [float(est), float(lo), float(hi)]
             if idx_sets.get("en"):
@@ -126,14 +143,18 @@ def analyse(run: str, n_boot: int = 2000, seed: int = 1234) -> dict[str, Any]:
             pass_english=ok_en,
             go=bool(ok1 and ok_load and ok_en),
         )
-    return {"rows": rows, "go": go}
+    return {"rows": rows, "go": go, "pairs": extra}
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="explore_p1_lookup_vllm_4b")
+    ap.add_argument(
+        "--pair", action="append", default=[], help="CAND:REF extra ratio, e.g. A8.triton:A8.x"
+    )
     a = ap.parse_args(argv)
-    res = analyse(a.run)
+    pairs = [tuple(x.split(":", 1)) for x in a.pair]
+    res = analyse(a.run, pairs=pairs)
     out = REPO / "results/tables"
     out.mkdir(parents=True, exist_ok=True)
     with open(out / f"p1_engine_{a.run}.csv", "w", newline="", encoding="utf-8") as fh:
@@ -141,15 +162,14 @@ def main(argv: list[str] | None = None) -> int:
         w.writeheader()
         for r in res["rows"]:
             w.writerow({k: f"{v:.4f}" if isinstance(v, float) else v for k, v in r.items()})
-    (out / f"p1_engine_{a.run}_go.json").write_text(
-        json.dumps(res["go"], indent=2), encoding="utf-8"
-    )
+    go_out = {**res["go"], **({"pairs": res["pairs"]} if res["pairs"] else {})}
+    (out / f"p1_engine_{a.run}_go.json").write_text(json.dumps(go_out, indent=2), encoding="utf-8")
     for r in res["rows"]:
         print(
             f"{r['arm']:12} {r['language']} c{r['concurrency']:<3} x{r['speedup']:.2f}"
             f"  vs k8 x{r['ratio_to_A1k8']:.3f}"
         )
-    print(json.dumps(res["go"], indent=1))
+    print(json.dumps(go_out, indent=1))
     return 0
 
 

@@ -158,6 +158,12 @@ def load_requests(run: str, arm_prefix: str = "A1", conc: int = 1, repeat: int =
         int(cfg["max_prompts_per_cell"]),
         int(cfg["seed"]),
     )
+    models = yaml.safe_load((REPO / "configs/models.yaml").read_text(encoding="utf-8"))
+    tgt = models["targets"].get(cfg["model"], {})
+    if tgt.get("retokenize"):  # non-Qwen target: prompts were re-encoded with its own template
+        from indicspec.harness.sweep import local_snapshot, retokenize
+
+        ps = retokenize(ps, str(local_snapshot(tgt["repo"], tgt["revision"])), cfg["split"])
     prompts = {(lang, p.prompt_id): p.token_ids for lang, xs in ps.items() for p in xs}
     out: list[Req] = []
     for block in sorted(raw.glob(f"vllm-{arm_prefix}-*")):
