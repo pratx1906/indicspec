@@ -724,3 +724,23 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   fallback, none) and context script, the steps and the draft tokens the engine verified (accepted + rejected)
   and accepted. Arms: chain 0 (= A7 behaviour) and chain 8 (= B1), en/hi/ta/te, 32 items, 1/8/32 users.
   A redesign (B2) is registered with its own pass rule after this diagnosis and before any B2 data.
+- **Diagnosis completed (2026-11-29 20:00; instrumented tuning-split run `results/raw/diag_b1_vllm_qwen3-4b`,
+  not a result).** (a) In the engine the fallback behaves as offline: accepted tokens per fallback step 0.72
+  (Dravidian; offline 0.71), 0.63 (Hindi; 0.48), 0.09 (English; 0.04). The population hypothesis in point (4) is
+  refuted. (b) The fallback lowers, not raises, the draft tokens verified per Dravidian step (7.8 vs 8.4 with
+  chain 0) while raising those accepted (2.36 vs 2.10). (c) The suffix drafter already proposes a draft on ~85%
+  of Dravidian steps, so the fallback only acts on ~15% of them; this bounds B1/B2's gain to a few per cent, not
+  the 34% of the copier-based replay. (d) Under load every cell runs in one of two regimes (≈25 ms/step and
+  ≈0.3 s to first token, or ≈50 ms and 1.3–1.7 s), in both arms; the slow regime coincides with the GPU's thermal
+  slowdown flag (0x20) at 86–88 °C and lower SM clocks. Blocks run in sequence (A7 then A9), so B1's 8-user
+  "loss" (3 of 4 Dravidian A9 cells slow, 3 of 4 A7 cells fast) is confounded with thermal state. One repeat per
+  cell cannot separate a few-per-cent drafter effect from this.
+- **B2 (arm A10), fixed before its data.** B1 with (1) the fallback gated to Devanagari and Dravidian contexts
+  (English keeps A7's behaviour), (2) a smoothed table (`bytecomp_table --alpha 2`; offline, slots predicted
+  ≥ 0.95 are right 98% of the time, against 68% unsmoothed), (3) confidence scale 1.0 (the engine counts in (a)
+  show no in-engine miscalibration for Indian scripts). **Protocol against the thermal confound:** ABBA block
+  order (A7, A10, A10, A7), every measured cell starts only when the GPU is at or below 78 °C (start temperature
+  and wait time logged per cell), the A and B blocks of each arm are pooled per prompt. **Pass rule unchanged from
+  B1:** Dravidian ratio to A7 ≥ 1.10 at one user with the paired bootstrap CI above 1, CI not entirely below 1 at
+  8 and 32 users, English at one user not more than 2% below A7. Given (c) the expected 1-user gain is about
+  5%, so B2 is expected to fail the 1.10 bar while removing B1's English loss; it is reported either way.

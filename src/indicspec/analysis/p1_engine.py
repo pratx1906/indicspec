@@ -32,15 +32,21 @@ DRAV = ("ta", "te", "kn", "ml")
 BASE = "A1.k8"
 
 
-def load(run: str) -> dict[tuple[str, str, int], dict[str, float]]:
-    """(arm, language, concurrency) -> {prompt_id: tokens/s} (mean over repeats)."""
+def load(
+    run: str, merge: dict[str, str] | None = None
+) -> dict[tuple[str, str, int], dict[str, float]]:
+    """(arm, language, concurrency) -> {prompt_id: tokens/s} (mean over repeats).
+
+    ``merge`` maps logged arm names to a pooled name (e.g. the A and B blocks of an ABBA order).
+    """
     acc: dict[tuple[str, str, int], dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     for block in sorted((REPO / "results/raw" / run).glob("vllm-*")):
         for r in read_jsonl(block / "requests.jsonl"):
             e2e = r.get("e2e_latency_s")
             if r.get("error") or not e2e or not r.get("output_tokens"):
                 continue
-            key = (r["arm"], r["language"], int(r["concurrency"]))
+            arm = (merge or {}).get(r["arm"], r["arm"])
+            key = (arm, r["language"], int(r["concurrency"]))
             acc[key][r["prompt_id"]].append(float(r["output_tokens"]) / float(e2e))
     return {k: {p: float(np.mean(v)) for p, v in d.items()} for k, d in acc.items()}
 
@@ -50,10 +56,11 @@ def analyse(
     n_boot: int = 2000,
     seed: int = 1234,
     pairs: list[tuple[str, str]] | None = None,
+    merge: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Speed-ups vs plain decoding (arm ``A0``), the D-031/D-032 rule vs A1 k8, and extra
     candidate-vs-reference Dravidian ratios for ``pairs`` (e.g. the script ablation)."""
-    tps = load(run)
+    tps = load(run, merge)
     arms = sorted({a for a, _, _ in tps if a != "A0"})
     a0 = {(lang, c): v for (a, lang, c), v in tps.items() if a == "A0"}
     concs = sorted({c for _, _, c in tps})
@@ -152,9 +159,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--pair", action="append", default=[], help="CAND:REF extra ratio, e.g. A8.triton:A8.x"
     )
+    ap.add_argument("--merge", action="append", default=[], help="LOGGED=POOLED arm name")
     a = ap.parse_args(argv)
     pairs = [tuple(x.split(":", 1)) for x in a.pair]
-    res = analyse(a.run, pairs=pairs)
+    merge = dict(x.split("=", 1) for x in a.merge)
+    res = analyse(a.run, pairs=pairs, merge=merge)
     out = REPO / "results/tables"
     out.mkdir(parents=True, exist_ok=True)
     with open(out / f"p1_engine_{a.run}.csv", "w", newline="", encoding="utf-8") as fh:

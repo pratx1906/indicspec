@@ -1,0 +1,43 @@
+# EXPLORATORY (D-034 B2): script-gated byte-completion drafter (A10) vs the current best (A7), ABBA block order
+# (A7, A10, A10, A7) and a pre-cell cool-down to 78 C to control the laptop's thermal throttling; A0 and n-gram k8
+# (FlashAttention) for reference. P1 items (first 50 confirm_vllm_4b report items per language).
+run_name: explore_b2_vllm_qwen3-4b
+engine: vllm
+model: qwen3-4b
+split: report
+languages: [en, hi, ta, te, kn, ml]
+tasks: [chat, qa, summarisation, translation]
+prompt_pool: {max_prompt_tokens: 3840, max_per_cell: 100}
+prompt_offset: 0
+cooldown_max_temp_c: 78
+arms:
+- arm: A0
+- arm: A1
+  label: k8
+  spec_override: {num_speculative_tokens: 8}
+- arm: A7
+  label: abba1
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A10
+  label: abba1
+  spec_override:
+    speculator_options: {table: "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/tables/bytecomp_qwen3-4b_a2.npz", chain: 8, gate: [devanagari, dravidian]}
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A10
+  label: abba2
+  spec_override:
+    speculator_options: {table: "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/tables/bytecomp_qwen3-4b_a2.npz", chain: 8, gate: [devanagari, dravidian]}
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A7
+  label: abba2
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [1, 8, 32]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 256
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 50
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

@@ -163,6 +163,27 @@ def _done_cells(path: Path) -> set[str]:
     return {json.loads(x)["cell"] for x in path.read_text(encoding="utf-8").splitlines() if x}
 
 
+def gpu_temperature(gpu_index: int = 0) -> float | None:
+    """Current GPU temperature in C via nvidia-smi, or None if unavailable."""
+    import subprocess
+
+    try:
+        out = subprocess.run(
+            [
+                "nvidia-smi",
+                f"--id={gpu_index}",
+                "--query-gpu=temperature.gpu",
+                "--format=csv,noheader",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        ).stdout.strip()
+        return float(out.splitlines()[0])
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return None
+
+
 def encode_messages(tok: Any, messages: list[dict[str, str]]) -> list[int]:
     """Token ids for a chat prompt: the model's own chat template (thinking off where supported),
     or, for models without one (base models), the user turns as plain text after the BOS token."""
@@ -345,6 +366,18 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
                 resp = httpx.post(url, json=body, timeout=600)
                 if resp.status_code != 200 and not hook.get("ignore_errors"):
                     raise RuntimeError(f"post_flush {url}: {resp.status_code} {resp.text[:200]}")
+            # Thermal control (D-034): the laptop GPU throttles near 86-88 C, which splits cells
+            # into fast and slow regimes; wait until it has cooled before each measured cell.
+            start_temp, cooldown_s = gpu_temperature(), 0.0
+            max_temp = cfg.get("cooldown_max_temp_c")
+            if max_temp is not None and start_temp is not None:
+                t_cool = time.time()
+                while start_temp is not None and start_temp > float(max_temp):
+                    if time.time() - t_cool > float(cfg.get("cooldown_timeout_s", 600)):
+                        break
+                    time.sleep(5)
+                    start_temp = gpu_temperature()
+                cooldown_s = time.time() - t_cool
             spec = LoadSpec(
                 srv.base_url,
                 model,
@@ -399,6 +432,8 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
                             "enforced_power_limit_w": p0.get("enforced_power_limit_w"),
                             "windows_power_scheme": p0.get("windows_power_scheme"),
                             "cache_flushed": bool(flush),
+                            "start_temp_c": start_temp,
+                            "cooldown_s": round(cooldown_s, 1),
                         }
                     )
                     + "\n"

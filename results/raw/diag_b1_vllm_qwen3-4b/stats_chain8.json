@@ -1,0 +1,47 @@
+{
+ "none/other": {
+  "steps": 1601.0,
+  "verified": 6037.0,
+  "accepted": 0.0
+ },
+ "none/devanagari": {
+  "steps": 89.0,
+  "verified": 239.0,
+  "accepted": 0.0
+ },
+ "none/dravidian": {
+  "steps": 104.0,
+  "verified": 340.0,
+  "accepted": 0.0
+ },
+ "suffix/other": {
+  "steps": 4203.0,
+  "verified": 26790.0,
+  "accepted": 2720.0
+ },
+ "suffix/devanagari": {
+  "steps": 4761.0,
+  "verified": 47437.0,
+  "accepted": 7733.0
+ },
+ "suffix/dravidian": {
+  "steps": 12143.0,
+  "verified": 101379.0,
+  "accepted": 32231.0
+ },
+ "fallback/other": {
+  "steps": 2094.0,
+  "verified": 12627.0,
+  "accepted": 188.0
+ },
+ "fallback/devanagari": {
+  "steps": 1133.0,
+  "verified": 6498.0,
+  "accepted": 713.0
+ },
+ "fallback/dravidian": {
+  "steps": 2003.0,
+  "verified": 9061.0,
+  "accepted": 1449.0
+ }
+}

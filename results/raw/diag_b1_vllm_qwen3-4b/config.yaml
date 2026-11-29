@@ -1,0 +1,30 @@
+# DIAGNOSTIC (D-034): where does the byte-completion drafter lose time under load? Instrumented plug-in counts, per
+# draft source (suffix / fallback) and context script, the draft tokens the engine verified and accepted. Tuning
+# split only; not a result. chain 0 = built-in suffix behaviour (A7) with the same counters.
+run_name: diag_b1_vllm_qwen3-4b
+engine: vllm
+model: qwen3-4b
+split: tuning
+languages: [en, hi, ta, te]
+tasks: [chat, qa, summarisation, translation]
+arms:
+- arm: A9
+  label: chain0-stats
+  spec_override:
+    speculator_options: {table: "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/tables/bytecomp_qwen3-4b.npz", chain: 0, stats: "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/raw/diag_b1_vllm_qwen3-4b/stats_chain0.json"}
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A9
+  label: chain8-stats
+  spec_override:
+    speculator_options: {table: "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/tables/bytecomp_qwen3-4b.npz", chain: 8, stats: "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/raw/diag_b1_vllm_qwen3-4b/stats_chain8.json"}
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [1, 8, 32]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 256
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 32
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140
