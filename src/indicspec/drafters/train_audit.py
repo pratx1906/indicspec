@@ -61,7 +61,8 @@ def check(lang: str, task: str, ans_ids: list[int], text: str) -> str | None:
         return "e_empty"
     if len(ans_ids) >= MIN_DEGENERATE_LEN and distinct_8gram_ratio(ans_ids) < MIN_DISTINCT_8GRAMS:
         return "f_degenerate"
-    if expects_indic(lang, task) and not lang_script_fraction(text, lang) >= 0.5:
+    frac = lang_script_fraction(text, lang)  # nan when the answer has no letters (e.g. "1265")
+    if expects_indic(lang, task) and frac == frac and frac < 0.5:
         return "g_wrong_language"
     return None
 

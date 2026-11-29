@@ -50,3 +50,9 @@ def test_answer_audit_rules() -> None:
     assert check("ta", "xx2en", [1, 2], "Hello world") is None  # translation into English
     assert check("en", "uc", [], "") == "e_empty"
     assert check("en", "uc", [7] * 300, "loop") == "f_degenerate"
+
+
+def test_answer_without_letters_is_not_wrong_language() -> None:
+    from indicspec.drafters.train_audit import check
+
+    assert check("te", "aya", [1, 2], "1265") is None
