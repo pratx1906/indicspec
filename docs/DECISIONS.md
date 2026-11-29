@@ -744,3 +744,6 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   B1:** Dravidian ratio to A7 ≥ 1.10 at one user with the paired bootstrap CI above 1, CI not entirely below 1 at
   8 and 32 users, English at one user not more than 2% below A7. Given (c) the expected 1-user gain is about
   5%, so B2 is expected to fail the 1.10 bar while removing B1's English loss; it is reported either way.
+- **B1 on Qwen3-8B (completed 2026-11-29 19:48, after resumption):** ratio to A7, 1 / 8 / 32 users: Dravidian
+  ×1.04 [1.02, 1.06] / ×1.01 [0.98, 1.04] / ×1.08 [1.06, 1.09]; English ×1.08 / ×1.10 / ×0.54. Fails the 1.10
+  bar; the pattern matches the diagnosis (small Indian-script gain, large English loss at 32 users).
