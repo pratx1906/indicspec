@@ -567,3 +567,45 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   same-tokenizer Qwen3-0.6B on Dravidian words, so tokenizer-aware drafting is not ruled out, but an
   off-the-shelf drafter does not meet the bar; it would need distillation onto Qwen's outputs, which is
   outside this plan. Raw: `results/raw/p2_stage0/summary.json`.
+
+### D-032 (2026-11-29) Owner directive: build a fix that speeds up Dravidian speculative decoding, test it across engines and models; finish the release items
+
+- **Directive (owner, 2026-11-29):** "do everything" (profiling and cost model, cards, final report, clean-clone
+  check) "but actually make a fix that makes Dravidian spec decoding faster and test it out in all inference
+  engines and models". This overrides the brief's non-goal on load-aware policies (§1.4) by the owner's
+  explicit instruction; the fix uses vLLM's existing adaptive verification rather than a new controller.
+- **Evidence behind the design (before any fix data):** (1) vLLM 0.34's n-gram drafter fills every slot when it
+  has no match and verifies them all (source: `ngram/speculator.py`, finalize kernel); on tuning-split replay
+  85% of English, 65% of Hindi and 49% of Dravidian n-gram steps have no match (window 2–16), so most verified
+  drafts are filler. (2) P1 (C74): longer drafts gain 21–26% on Dravidian at one user but lose 31–39% at 32.
+  (3) Conditional acceptance differs by script at equal match length (tuning-split replay, k=24): after a
+  2-token match the first draft is accepted 50% of the time in English but 32% in Dravidian text (a 2-token
+  match is a character fragment there), while later positions are accepted ~93% (Dravidian) vs ~74%
+  (English). A script-agnostic confidence table is miscalibrated for both. (4) vLLM 0.34 has adaptive
+  verification: a drafter that reports per-slot confidences has only the globally best slots verified,
+  sized by the engine's profiled cost curves; its built-in `suffix` drafter learns pooled, script-agnostic
+  confidences online. On this GPU it needs the Triton attention backend (FlashAttention allows no varlen
+  decode graphs on sm_120); an engineering spike on 8 tuning items (`results/raw/spike_adaptive_vllm_4b`,
+  not a result) confirmed it runs.
+- **Fix F1, script-aware copy drafter** (`method: script_ngram`, a vLLM plug-in via
+  `register_speculative_method`; no engine patch): vLLM's GPU n-gram lookup (window 2–16, up to k = 24
+  drafts), plus a per-slot conditional acceptance confidence looked up from a table indexed by the script of
+  the recent context (Latin/other, Devanagari, Dravidian: majority over the script flags of the last 8 tokens),
+  the match-length bucket (≤2, 3, 4–5, 6–8, >8 tokens) and the slot position; filler slots get 0, so the engine
+  never verifies them. The table is calibrated **only on tuning-split logs** of the same model (greedy replay,
+  smoothed towards the script-pooled rate), never on report items.
+- **Arms (Qwen3-4B, vLLM, the P1 items: first 50 report items per language, concurrency 1/8/32, greedy, 1
+  repeat):** A0 and A1 k8 on the default FlashAttention backend (today's best configuration); A0 and A1 k8 on
+  Triton (backend control); F0 (arm A7) = built-in `suffix` k24 + adaptive verification (Triton); F1 (arm A8, Triton); F1-pooled
+  = F1 with one script-agnostic table (ablation for the script dimension).
+- **Pass rule (fixed before data), identical in form to P1:** F1 passes if its Dravidian speed-up (mean over
+  ta/te/kn/ml) relative to A1 k8 **on FlashAttention** is ≥ 1.10 at one user with the paired bootstrap 95% CI
+  of the ratio above 1, the CI of the ratio is not entirely below 1 at 8 and at 32 users, and English at one
+  user is not more than 2% below A1 k8. The script dimension is credited only if F1 beats F1-pooled on
+  Dravidian (CI above 1) at one or more concurrencies without a CI-backed loss at the others. F0 is reported
+  against the same rule as the built-in alternative. Greedy outputs of F1 are checked against A0-Triton with
+  the Amendment 2 near-tie rule.
+- **Replication plan (only if F1 passes on Qwen3-4B):** the same arms and rule on Qwen3-8B (vLLM, table from
+  `tune_vllm_8b`), Gemma 4 E4B (vLLM, table from a tuning-split A1 run of that model), and SGLang 0.5.23 for
+  Qwen3-4B through its algorithm hook if it supports variable per-request verification; otherwise SGLang is
+  reported as not supported, with the reason.

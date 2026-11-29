@@ -241,6 +241,7 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
         gpu_mem_util=frac,
         seed=seed,
         overrides=arm_cfg.get("spec_override"),
+        extra_args=arm_cfg.get("server_args"),
     )
     manifest = build_manifest(
         run_id=f"{cfg['run_name']}/{block_dir.name}",

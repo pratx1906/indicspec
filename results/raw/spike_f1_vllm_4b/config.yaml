@@ -1,0 +1,24 @@
+# ENGINEERING SPIKE (D-032): does the script_ngram plug-in run with adaptive verification? Tuning split, few items;
+# not a result.
+run_name: spike_f1_vllm_4b
+engine: vllm
+model: qwen3-4b
+split: tuning
+languages: [en, ta]
+tasks: [qa, chat]
+arms:
+- arm: A8
+  label: triton
+  spec_override:
+    speculator_options: {table: "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/tables/script_ngram_conf_qwen3-4b.json"}
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [1, 32]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 128
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 8
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

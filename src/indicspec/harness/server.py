@@ -64,6 +64,7 @@ def build_plan(
     overrides: dict[str, Any] | None = None,
     engines: dict[str, Any] | None = None,
     arms: dict[str, Any] | None = None,
+    extra_args: list[str] | None = None,
 ) -> LaunchPlan:
     if engines is None or arms is None:
         e_cfg, a_cfg, _ = load_configs()
@@ -99,6 +100,7 @@ def build_plan(
         cmd += [str(c) for c in (spec or [])]
     else:
         raise ValueError(engine)
+    cmd += [str(c) for c in (extra_args or [])]  # e.g. --attention-backend TRITON_ATTN
     env = {k: str(v) for k, v in (e.get("env") or {}).items()}
     # Engines JIT-compile kernels with tools installed in their venv (e.g. ninja for SGLang),
     # so the venv's bin/ must be first on PATH for the server process.

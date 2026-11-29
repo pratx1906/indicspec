@@ -33,3 +33,9 @@ arms:
   A6:  # vLLM's built-in GPU suffix-decoding drafter (D-031, P1); within-request matching only, so no
        # cross-request memory inflates repeated prompts (cf. C58)
     vllm: {method: suffix, num_speculative_tokens: 16, suffix_decoding_max_cached_requests: 0}
+  A7:  # D-032 F0: vLLM built-in suffix drafter with adaptive verification (script-agnostic online confidences)
+    vllm: {method: suffix, num_speculative_tokens: 24, suffix_decoding_max_cached_requests: 0,
+           enable_adaptive_verification: true}
+  A8:  # D-032 F1 fix: script-aware copy drafter (plug-in plugins/vllm), table path given per run in spec_override
+    vllm: {method: script_ngram, num_speculative_tokens: 24, prompt_lookup_min: 2, prompt_lookup_max: 16,
+           enable_adaptive_verification: true}

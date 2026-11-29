@@ -1,0 +1,30 @@
+# ENGINEERING SPIKE (D-032): does vLLM 0.34 adaptive verification run on this GPU/backend with a copy drafter?
+# Not a result; tuning split, a few items only.
+run_name: spike_adaptive_vllm_4b
+engine: vllm
+model: qwen3-4b
+split: tuning
+languages: [en, ta]
+tasks: [qa, chat]
+arms:
+- arm: A6
+  label: k24av
+  spec_override: {num_speculative_tokens: 24, enable_adaptive_verification: true}
+- arm: A6
+  label: k24av-triton
+  spec_override: {num_speculative_tokens: 24, enable_adaptive_verification: true}
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A6
+  label: k24-triton
+  spec_override: {num_speculative_tokens: 24}
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [1, 32]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 128
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 8
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

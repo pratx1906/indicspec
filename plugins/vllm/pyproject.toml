@@ -1,0 +1,16 @@
+[project]
+name = "indicspec-vllm-plugin"
+version = "0.1.0"
+description = "Registers IndicSpec's custom speculative methods (script_ngram) with vLLM"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+
+[project.entry-points."vllm.general_plugins"]
+indicspec = "indicspec_vllm_plugin:register"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["indicspec_vllm_plugin"]
