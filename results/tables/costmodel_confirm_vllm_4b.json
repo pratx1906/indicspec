@@ -1,20 +1,20 @@
 {
   "fit_run": "confirm_vllm_4b",
   "coef_ms": {
-    "a": 10.227375830222018,
-    "b_per_token": 0.1401286244697459,
-    "e_per_kctx": 0.4053529642989995
+    "a": 10.2274,
+    "b_per_token": 0.140129,
+    "e_per_kctx": 0.405353
   },
   "runs": {
     "confirm_vllm_4b": {
       "cells": 36,
-      "median_abs_rel_error": 0.0798837852232101,
-      "rank_corr": 0.9680823680823682
+      "median_abs_rel_error": 0.0798838,
+      "rank_corr": 0.968082
     },
     "explore_p1_lookup_vllm_4b": {
       "cells": 90,
-      "median_abs_rel_error": 0.11218885438341403,
-      "rank_corr": 0.9560274931061447
+      "median_abs_rel_error": 0.112189,
+      "rank_corr": 0.956027
     }
   }
 }

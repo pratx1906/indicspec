@@ -122,6 +122,14 @@ def predict(
     return out
 
 
+def _round(x: Any) -> Any:
+    if isinstance(x, float):
+        return float(f"{x:.6g}")
+    if isinstance(x, dict):
+        return {k: _round(v) for k, v in x.items()}
+    return x
+
+
 def _ranks(x: np.ndarray) -> np.ndarray:
     return np.argsort(np.argsort(x)).astype(float)
 
@@ -165,7 +173,8 @@ def main(argv: list[str] | None = None) -> int:
             "rank_corr": float(np.corrcoef(_ranks(m), _ranks(q))[0, 1]),
         }
     summ_path = out_dir / f"costmodel_{a.fit}.json"
-    summ_path.write_bytes(json.dumps(summary, indent=2).encode())  # LF on every OS
+    # 6 significant digits: the least-squares fit differs in the last bits across BLAS builds
+    summ_path.write_bytes(json.dumps(_round(summary), indent=2).encode())  # LF on every OS
     print(json.dumps(summary, indent=1))
     return 0
 
