@@ -7,7 +7,7 @@
 # (scripts/figures.sh).
 set -uo pipefail
 export PATH="$HOME/.local/bin:$PATH"
-cd "/mnt/c/Users/Pratyush Dixit/Desktop/Inference"
+cd "$(dirname "$0")/.."   # works from any clone
 export UV_PROJECT_ENVIRONMENT=$HOME/.cache/indicspec/venv-cpu HF_HUB_OFFLINE=1
 uv sync -q --extra analysis --extra data
 py() { echo "+ python -m $*"; uv run python -m "$@" > /dev/null || { echo "FAILED: $*"; exit 2; }; }
@@ -37,6 +37,20 @@ py indicspec.analysis.thinking --runs explore_sampled_vllm_4b --out explore_samp
 py indicspec.analysis.thinking --runs explore_thinking_s1_vllm_4b explore_thinking_s2_vllm_4b
 py indicspec.analysis.convergence
 echo "+ python scripts/crossmodel_topup.py"; uv run python scripts/crossmodel_topup.py > /dev/null || { echo "FAILED: crossmodel_topup"; exit 2; }
+
+# step 3 and fixes (exploratory: D-029, D-031, D-032, D-034)
+py indicspec.analysis.replay_lookup --run confirm_vllm_4b
+py indicspec.analysis.p1_engine --run explore_p1_lookup_vllm_4b
+py indicspec.analysis.p1_engine --run explore_f1_vllm_4b --pair A8.triton:A8.pooled-triton --pair A8.triton:A1.k8-triton
+for r in explore_f1_vllm_8b explore_f1_vllm_gemma4; do py indicspec.analysis.p1_engine --run "$r"; done
+for r in explore_b1_vllm_qwen3-4b explore_b1_vllm_qwen3-8b explore_b1_vllm_gemma-4-e4b explore_b1_vllm_qwen2.5-7b explore_b1_sglang_qwen3-4b; do
+  [ -d "results/raw/$r" ] && py indicspec.analysis.p1_engine --run "$r"
+done
+py indicspec.analysis.costmodel --fit confirm_vllm_4b --test explore_p1_lookup_vllm_4b
+py indicspec.drafters.calibrate --run tune_vllm_4b --model qwen3-4b
+py indicspec.drafters.calibrate --run tune_vllm_8b --model qwen3-8b --arm-prefix A3-k3
+py indicspec.drafters.calibrate --run tune_vllm_gemma4 --model gemma-4-e4b --arm-prefix A1-k8
+for m in qwen3-4b qwen3-8b gemma-4-e4b; do py indicspec.drafters.bytecomp_table --model "$m"; done
 
 echo "--- comparison with the committed tables ---"
 bad=0

@@ -71,6 +71,20 @@ def build(seqs: Iterable[list[int]], vocab: int, min_count: int = 2) -> dict[str
     }
 
 
+def save_npz(path: Path, arrays: dict[str, np.ndarray]) -> None:
+    """Deterministic .npz (fixed zip timestamps), so a rebuilt table is byte-identical."""
+    import io
+    import zipfile
+
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for name in sorted(arrays):
+            buf = io.BytesIO()
+            np.lib.format.write_array(buf, np.asarray(arrays[name]), allow_pickle=False)
+            info = zipfile.ZipInfo(f"{name}.npy", date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            zf.writestr(info, buf.getvalue())
+
+
 def chain(table: dict[str, np.ndarray], a: int, b: int, k: int) -> tuple[list[int], list[float]]:
     """Reference (CPU) successor chain; the engine plug-in implements the same lookup on the GPU."""
     vocab = int(table["vocab"])
@@ -117,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     table = build(seqs, vocab, a.min_count)
     dst = REPO / "results/tables" / f"bytecomp_{a.name or a.model}.npz"
     dst.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(dst, **table)  # type: ignore[arg-type]
+    save_npz(dst, table)
     print(f"{len(texts)} texts, {table['k2'].size} order-2 contexts, vocab {vocab} -> {dst}")
     return 0
 

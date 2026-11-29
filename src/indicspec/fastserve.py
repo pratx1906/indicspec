@@ -101,17 +101,16 @@ def _with_table(spec: dict[str, Any] | None, table: str | None) -> dict[str, Any
 
 def build_bytecomp_table(model_path: str, texts: list[str], dst: Path) -> Path:
     """Successor table from plain text and the model's own tokenizer (D-034); no model outputs."""
-    import numpy as np
     from tokenizers import Tokenizer
 
-    from indicspec.drafters.bytecomp_table import build
+    from indicspec.drafters.bytecomp_table import build, save_npz
 
     tok = Tokenizer.from_file(str(Path(model_path) / "tokenizer.json"))
     cfg = json.loads((Path(model_path) / "config.json").read_text(encoding="utf-8"))
     vocab = int(cfg.get("vocab_size") or cfg.get("text_config", {}).get("vocab_size") or 0)
     vocab = max(vocab, tok.get_vocab_size())
     table = build([tok.encode(x, add_special_tokens=False).ids for x in texts], vocab)
-    np.savez_compressed(dst, **table)  # type: ignore[arg-type]
+    save_npz(dst, table)
     return dst
 
 
