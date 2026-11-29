@@ -34,3 +34,5 @@ Thumbs.db
 
 # Original prompt file (docs/PROJECT_BRIEF.md is the tracked copy)
 INDICSPEC_CLAUDE_CODE_PROMPT.md
+# Generated drafter-training prompts and answers (D-035); rebuilt by indicspec.drafters.train_data
+data/train/
