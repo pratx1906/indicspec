@@ -647,3 +647,18 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   but it is weaker than the built-in drafter at one user and fails the English clause on every model. SGLang
   cannot express either (fixed draft count per request). These are exploratory results on 50 items per
   language, 1 repeat, greedy decoding.
+
+### D-033 (2026-11-29) fastserve: a general procedure for picking a faster lossless serving setup
+
+- **Context:** the owner asked for a "generalised purpose faster inference system". D-032 showed that the best
+  setup is a configuration choice that depends on model, language and load, and that a fixed recommendation
+  should not be assumed to transfer. `indicspec.fastserve` therefore measures, on the user's own GPU and
+  prompts, plain decoding, n-gram k8, and vLLM's suffix drafter with adaptive verification (default and Triton
+  attention backends; a candidate whose server cannot start is recorded as unsupported), then picks the highest
+  geometric-mean throughput over the tested concurrencies among candidates never more than 2% slower than plain
+  at any concurrency, and prints or launches the vLLM command. All candidates are lossless (target-verified).
+- **Validation (fixed before its data):** two models not used anywhere in the study, Qwen2.5-7B-Instruct and
+  Navarasa-2.0 (Gemma-7B fine-tuned for Indian languages), 8 tuning-split items per language for
+  ta/te/kn/ml/hi/en, concurrency 1, 8, 32, 256 tokens, greedy. Reported descriptively: which candidate wins,
+  its throughput ratio to plain and to n-gram k8 at each concurrency, and which candidates were unsupported.
+  This checks that the procedure runs on new models and what it picks; it is not a confirmatory test.
