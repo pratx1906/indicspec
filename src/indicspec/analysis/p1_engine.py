@@ -40,7 +40,9 @@ def load(
     ``merge`` maps logged arm names to a pooled name (e.g. the A and B blocks of an ABBA order).
     """
     acc: dict[tuple[str, str, int], dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
-    for block in sorted((REPO / "results/raw" / run).glob("vllm-*")):
+    for block in sorted((REPO / "results/raw" / run).glob("*-*")):
+        if not (block / "requests.jsonl").exists():
+            continue
         for r in read_jsonl(block / "requests.jsonl"):
             e2e = r.get("e2e_latency_s")
             if r.get("error") or not e2e or not r.get("output_tokens"):
@@ -57,6 +59,7 @@ def analyse(
     seed: int = 1234,
     pairs: list[tuple[str, str]] | None = None,
     merge: dict[str, str] | None = None,
+    base: str = BASE,
 ) -> dict[str, Any]:
     """Speed-ups vs plain decoding (arm ``A0``), the D-031/D-032 rule vs A1 k8, and extra
     candidate-vs-reference Dravidian ratios for ``pairs`` (e.g. the script ablation)."""
@@ -109,7 +112,7 @@ def analyse(
                         "concurrency": c,
                         "n": len(idx_sets[lang]),
                         "speedup": sp(arm, lang),
-                        "ratio_to_A1k8": sp(arm, lang) / sp(BASE, lang),
+                        "ratio_to_A1k8": sp(arm, lang) / sp(base, lang),
                     }
                 )
 
@@ -132,13 +135,13 @@ def analyse(
                 if idx_sets.get("en"):
                     extra[key][f"english_ratio_c{c}"] = sp(cand, "en") / sp(ref, "en")
         for arm in arms:
-            if arm == BASE:
+            if arm == base:
                 continue
-            est, lo, hi = drav_ratio(arm, BASE)
+            est, lo, hi = drav_ratio(arm, base)
             g = go.setdefault(arm, {})
             g[f"dravidian_ratio_c{c}"] = [float(est), float(lo), float(hi)]
             if idx_sets.get("en"):
-                g[f"english_ratio_c{c}"] = sp(arm, "en") / sp(BASE, "en")
+                g[f"english_ratio_c{c}"] = sp(arm, "en") / sp(base, "en")
     for _arm, g in go.items():
         d1 = g.get("dravidian_ratio_c1")
         ok1 = d1 is not None and d1[0] >= 1.10 and d1[1] > 1.0
@@ -160,10 +163,11 @@ def main(argv: list[str] | None = None) -> int:
         "--pair", action="append", default=[], help="CAND:REF extra ratio, e.g. A8.triton:A8.x"
     )
     ap.add_argument("--merge", action="append", default=[], help="LOGGED=POOLED arm name")
+    ap.add_argument("--base", default=BASE, help="reference arm for the rule (SGLang: A1)")
     a = ap.parse_args(argv)
     pairs = [tuple(x.split(":", 1)) for x in a.pair]
     merge = dict(x.split("=", 1) for x in a.merge)
-    res = analyse(a.run, pairs=pairs, merge=merge)
+    res = analyse(a.run, pairs=pairs, merge=merge, base=a.base)
     out = REPO / "results/tables"
     out.mkdir(parents=True, exist_ok=True)
     with open(out / f"p1_engine_{a.run}.csv", "w", newline="", encoding="utf-8") as fh:

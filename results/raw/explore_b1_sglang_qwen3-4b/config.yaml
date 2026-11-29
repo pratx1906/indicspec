@@ -1,0 +1,29 @@
+# EXPLORATORY (D-034, SGLang): SGLang's n-gram drafter with the plain-text pilot corpus as an external suffix-automaton
+# corpus (re-added after every per-cell cache flush), vs SGLang's own n-gram baseline (A1, 8 draft tokens). P1 items.
+run_name: explore_b1_sglang_qwen3-4b
+engine: sglang
+model: qwen3-4b
+split: report
+languages: [en, hi, ta, te, kn, ml]
+tasks: [chat, qa, summarisation, translation]
+prompt_pool: {max_prompt_tokens: 3840, max_per_cell: 100}
+prompt_offset: 0
+arms:
+- arm: A0
+- arm: A1
+- arm: A1
+  label: corpus
+  server_args: [--speculative-ngram-external-sam-budget, "4"]
+  post_flush:
+  - {endpoint: /remove_external_corpus, json: {corpus_id: pilot}, ignore_errors: true}
+  - {endpoint: /add_external_corpus, json_file: results/tables/bytecomp_corpus_pilot_request.json}
+concurrency: [1, 8, 32]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 256
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 50
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

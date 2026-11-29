@@ -48,9 +48,12 @@ py indicspec.analysis.replay_lookup --run confirm_vllm_4b
 py indicspec.analysis.p1_engine --run explore_p1_lookup_vllm_4b
 py indicspec.analysis.p1_engine --run explore_f1_vllm_4b --pair A8.triton:A8.pooled-triton --pair A8.triton:A1.k8-triton
 for r in explore_f1_vllm_8b explore_f1_vllm_gemma4; do py indicspec.analysis.p1_engine --run "$r"; done
-for r in explore_b1_vllm_qwen3-4b explore_b1_vllm_qwen3-8b explore_b1_vllm_gemma-4-e4b explore_b1_vllm_qwen2.5-7b explore_b1_sglang_qwen3-4b; do
-  [ -d "results/raw/$r" ] && py indicspec.analysis.p1_engine --run "$r"
+for r in explore_b1_vllm_qwen3-4b explore_b1_vllm_qwen3-8b; do
+  py indicspec.analysis.p1_engine --run "$r" --pair A9.triton:A7.triton
 done
+py indicspec.analysis.p1_engine --run explore_b2_vllm_qwen3-4b --merge A7.abba1=A7 --merge A7.abba2=A7   --merge A10.abba1=A10 --merge A10.abba2=A10 --pair A10:A7
+py indicspec.analysis.p1_engine --run explore_b1_sglang_qwen3-4b --base A1 --pair A1.corpus:A1
+py indicspec.drafters.bytecomp_table --model qwen3-4b --alpha 2
 py indicspec.analysis.costmodel --fit confirm_vllm_4b --test explore_p1_lookup_vllm_4b
 py indicspec.drafters.calibrate --run tune_vllm_4b --model qwen3-4b
 py indicspec.drafters.calibrate --run tune_vllm_8b --model qwen3-8b --arm-prefix A3-k3

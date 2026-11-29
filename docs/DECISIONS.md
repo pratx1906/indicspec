@@ -762,3 +762,19 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   scripts it no longer harms English. The recommended fix remains D-032's configuration (A7). B1/B2 replications
   on Gemma 4 and Qwen2.5-7B are not run. The SGLang corpus test and the fastserve validation proceed as planned,
   with B2 as fastserve's byte-completion candidate.
+- **SGLang outcome (2026-11-29 21:50): fails the rule.** SGLang n-gram with the plain-text pilot corpus as an
+  external corpus vs SGLang n-gram alone (A1), Qwen3-4B, ratio (95% CI) at 1 / 8 / 32 users: Dravidian ×1.034
+  [1.015, 1.053] / ×1.060 [1.035, 1.084] / ×1.070 [1.048, 1.096]; English ×1.00 / ×0.88 / ×0.94. A small
+  consistent Dravidian gain that grows with load; English loses at 8 users (SGLang's corpus cannot be gated by
+  script). Table: `results/tables/p1_engine_explore_b1_sglang_qwen3-4b{.csv,_go.json}` (`--base A1 --pair
+  A1.corpus:A1`).
+- **D-033 validation outcome (2026-11-29 22:25), descriptive.** fastserve on two models not used in the study, 8
+  tuning items per language (all six languages mixed), 1/8/32 users, one repeat, no thermal control. Throughput
+  ratio to plain decoding (1 / 8 / 32 users): **Qwen2.5-7B-Instruct** n-gram k8 ×1.70 / ×1.09 / ×0.67; suffix +
+  adaptive verification (Triton) ×1.75 / ×1.52 / ×1.28; byte-completion B2 ×1.96 / ×1.62 / ×1.24.
+  **Navarasa-2.0** n-gram k8 ×1.58 / ×1.13 / ×0.77; suffix + adaptive ×1.80 / ×1.46 / ×1.15; B2 ×1.95 / ×1.72 /
+  ×1.27. Suffix + adaptive verification on the default FlashAttention backend could not start on this GPU (as in
+  D-032) and was recorded as unsupported. fastserve chose B2 on both models (never slower than plain, highest
+  geometric mean) and rejected n-gram k8 (slower than plain at 32 users). The procedure runs end to end on new
+  models, including one without a chat template. The B2-vs-suffix differences here (−3% to +17%) come from a
+  small, uncontrolled run and are not evidence against D-034's controlled result. Plans: `results/fastserve/*/plan.json`.

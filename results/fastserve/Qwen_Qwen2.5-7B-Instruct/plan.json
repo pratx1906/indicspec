@@ -1,0 +1,127 @@
+{
+  "model": "/home/pratyush/.cache/huggingface/hub/models--Qwen--Qwen2.5-7B-Instruct/snapshots/a09a35458c702b33eeacc393d103063234e8bc28",
+  "model_path": "/home/pratyush/.cache/huggingface/hub/models--Qwen--Qwen2.5-7B-Instruct/snapshots/a09a35458c702b33eeacc393d103063234e8bc28",
+  "prompts": "IndicSpec-Bench tuning split: ta,te,kn,ml,hi,en",
+  "n_prompts": 48,
+  "concurrency": [
+    1,
+    8,
+    32
+  ],
+  "max_tokens": 256,
+  "tolerance": 0.02,
+  "measurements": [
+    {
+      "candidate": "plain",
+      "supported": true,
+      "error": null,
+      "tps": {
+        "1": 55.17032520934373,
+        "8": 389.01274221692836,
+        "32": 978.9085395886103
+      },
+      "p50_latency_s": {
+        "1": 4.54698230100621,
+        "8": 4.674900924001122,
+        "32": 5.657895302007091
+      }
+    },
+    {
+      "candidate": "ngram8",
+      "supported": true,
+      "error": null,
+      "tps": {
+        "1": 93.6874409849233,
+        "8": 423.44900148448426,
+        "32": 651.3545226732938
+      },
+      "p50_latency_s": {
+        "1": 2.123445511999307,
+        "8": 3.4680167920014355,
+        "32": 8.251384140996379
+      }
+    },
+    {
+      "candidate": "suffix-av",
+      "supported": false,
+      "error": "/vllm/v1/engine/core_client.py\", line 729, in __init__\n    with launch_core_engines(\n  File \"/usr/lib/python3.12/contextlib.py\", line 144, in __exit__\n    next(self.gen)\n  File \"/home/pratyush/.cache/indicspec/venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/utils.py\", line 1393, in launch_core_engines\n    wait_for_engine_startup(\n  File \"/home/pratyush/.cache/indicspec/venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/utils.py\", line 1477, in wait_for_engine_startup\n    raise RuntimeError(\nRuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}\n",
+      "tps": {},
+      "p50_latency_s": {}
+    },
+    {
+      "candidate": "suffix-av-triton",
+      "supported": true,
+      "error": null,
+      "tps": {
+        "1": 96.43876859978626,
+        "8": 590.7521816156291,
+        "32": 1251.8466933508105
+      },
+      "p50_latency_s": {
+        "1": 2.2855342300026678,
+        "8": 2.4283524499915075,
+        "32": 3.4928491010068683
+      }
+    },
+    {
+      "candidate": "bytecomp-av-triton",
+      "supported": true,
+      "error": null,
+      "tps": {
+        "1": 108.0678145366354,
+        "8": 630.190381661319,
+        "32": 1217.7262191354494
+      },
+      "p50_latency_s": {
+        "1": 1.8658413859957363,
+        "8": 2.2319211499998346,
+        "32": 3.4698925650009187
+      }
+    }
+  ],
+  "comparison": {
+    "ngram8": {
+      "ratios": {
+        "1": 1.6981491522739158,
+        "8": 1.0885221884283496,
+        "32": 0.6653885386953798
+      },
+      "geomean": 1.0714275554313557,
+      "never_slower": false
+    },
+    "suffix-av-triton": {
+      "ratios": {
+        "1": 1.7480188531397898,
+        "8": 1.5185933968358372,
+        "32": 1.278818850509674
+      },
+      "geomean": 1.5029073774141877,
+      "never_slower": true
+    },
+    "bytecomp-av-triton": {
+      "ratios": {
+        "1": 1.9588032901124328,
+        "8": 1.619973623665779,
+        "32": 1.2439632201463917
+      },
+      "geomean": 1.5804063623563704,
+      "never_slower": true
+    }
+  },
+  "winner": "bytecomp-av-triton",
+  "table": "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/fastserve/Qwen_Qwen2.5-7B-Instruct/bytecomp.npz",
+  "serve_command": [
+    "/home/pratyush/.cache/indicspec/venv-vllm/bin/vllm",
+    "serve",
+    "/home/pratyush/.cache/huggingface/hub/models--Qwen--Qwen2.5-7B-Instruct/snapshots/a09a35458c702b33eeacc393d103063234e8bc28",
+    "--port",
+    "8000",
+    "--max-model-len",
+    "4096",
+    "--speculative-config",
+    "{\"method\": \"bytecomp2_suffix\", \"num_speculative_tokens\": 24, \"suffix_decoding_max_cached_requests\": 0, \"enable_adaptive_verification\": true, \"speculator_options\": {\"table\": \"/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/fastserve/Qwen_Qwen2.5-7B-Instruct/bytecomp.npz\", \"chain\": 8, \"gate\": [\"devanagari\", \"dravidian\"]}}",
+    "--attention-backend",
+    "TRITON_ATTN"
+  ],
+  "seconds": 1053.6
+}

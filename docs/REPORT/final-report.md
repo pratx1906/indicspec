@@ -259,6 +259,44 @@ backend itself (today's copier is ×1.27 faster there). Greedy outputs match pla
 copier does. SGLang 0.5.23 verifies a fixed number of drafts per request, so the fix cannot be expressed there.
 All of this is exploratory: 50 items per language, one repeat, greedy decoding, one GPU.
 
+### A new drafter for split characters: byte completion (D-034, C81–C83)
+
+**Idea.** Byte-level tokenizers (Qwen, Llama-3- and GPT-style) split most Indian-script characters into 2–3
+fragment tokens, so the next token after a fragment is largely determined. When the built-in suffix drafter has
+nothing to propose, a small table (the most frequent next token after the last two tokens, built from plain text
+and the model's tokenizer only, no model outputs) proposes a short completion chain, with a confidence per token
+for adaptive verification. It runs as a vLLM plug-in with a small GPU kernel, on top of the suffix drafter.
+
+**What happened.** Offline, against the old n-gram copier, it raised tokens per step by 34% (Dravidian and Hindi).
+Against the current best (built-in suffix + adaptive verification) the pass rule, fixed in advance, asked for 10%
+more speed on Dravidian at one user without losses under load. The first version (B1) gained 4–5% at one user on
+Qwen3-4B and Qwen3-8B and lost up to 48% on English at 32 users. An instrumented run explained why:
+
+- The fallback works in the engine as predicted (0.72 accepted tokens per fallback step on Dravidian, 0.71 offline)
+  and it reduces the draft tokens verified per step; but the suffix drafter already has a draft on about 85% of
+  Dravidian steps, so the fallback can only help on the other 15%. That bounds the gain to a few per cent.
+- Its English confidences were five times too high (predicted 42% acceptance, actual 8%), so the engine verified
+  English chains that almost never paid off.
+- Under load the laptop GPU runs each cell in a fast or a slow regime; the slow one coincides with thermal
+  throttling at 86–88 °C. Arms measured one after the other were partly comparing a cooler GPU with a hotter one.
+
+The redesign (B2) gates the fallback to Indian scripts and smooths the table, and was tested with alternating
+(ABBA) block order and a cool-down to 78 °C before each cell. **B2 also fails the 10% bar**: Dravidian ×1.065
+[1.044, 1.087] at one user, ×0.89 at 8 users (sensitive to one unusually fast reference cell) and ×0.98 at 32;
+English is now within ±3% of the reference. The byte-completion idea is a real but small gain for Indian scripts
+on top of the best existing drafter. A larger gain would need a better drafter for the 85% of steps the suffix
+drafter already covers.
+
+**SGLang** (C84). SGLang cannot verify a different number of drafts per request, so the same plain text was given
+to its n-gram drafter as an external corpus. Dravidian gains 3%, 6% and 7% at 1, 8 and 32 users over SGLang's own
+n-gram drafter; English loses up to 12%, because the corpus cannot be limited to Indian scripts there.
+
+**fastserve** (D-033, C85). A tool in this repository measures plain decoding, the n-gram copier, the suffix drafter
+with adaptive verification and the byte-completion drafter on the user's own GPU and prompts, and prints the
+fastest setup that is never slower than plain decoding. On two models not used anywhere else (Qwen2.5-7B-Instruct
+and Navarasa-2.0) it ran end to end, rejected the n-gram copier (slower than plain decoding at 32 users) and picked
+the byte-completion drafter (×1.95–1.96 at one user, ×1.24–1.27 at 32). These are small, single-repeat checks.
+
 
 ## 8. Limitations
 
@@ -268,7 +306,10 @@ All of this is exploratory: 50 items per language, one repeat, greedy decoding, 
 - Closed-loop load only; no Poisson arrivals. SGLang is a cross-check, not a confirmatory sweep, and the
   English EAGLE-3 head could not run on SGLang 0.5.23 (unsupported variant).
 - CIs cover prompt-to-prompt variation only, not launch-to-launch variation (Section 4).
-- No profiling-backed cost model of where verification time goes.
+- The cost model (C80) is fitted to engine step timings, not to Nsight kernel traces.
+- The laptop GPU throttles at 86–88 °C, which splits cells under load into fast and slow regimes. Exploratory
+  comparisons before D-034's B2 test ran their arms one after the other without temperature control; their
+  8- and 32-user ratios carry this extra variation (B2 used ABBA order and a cool-down).
 - Answer quality is not measured in the confirmatory tests; the cross-model quality check uses automatic proxies.
 - Energy is GPU-board energy only.
 - Chat prompts are machine-translated and have not had native-speaker review.
@@ -278,8 +319,13 @@ All of this is exploratory: 50 items per language, one repeat, greedy decoding, 
 - Measure a drafter per language and at your real load. An English number does not transfer.
 - Check a drafter's vocabulary before deploying it. A pruned vocabulary that lacks a script's character-start
   tokens caps the speed-up near 1× however good the drafter is.
-- For Qwen-family models serving Dravidian languages at low load, the engine's built-in n-gram drafter is the
-  best of the options tested. Under heavy load or for reasoning workloads, re-measure.
+- In vLLM 0.34, use the built-in suffix drafter with adaptive verification (`method: suffix`,
+  `enable_adaptive_verification: true`; on this laptop GPU with `--attention-backend TRITON_ATTN`). It beat the
+  n-gram copier on three models at 1, 8 and 32 users, in every language tested (D-032).
+- Do not run a draft model or copier with a fixed draft length under heavy load: unverified-draft cost grows
+  with the number of users (C74, C80).
+- `python -m indicspec.fastserve tune --model <path>` measures these options on your own GPU and prompts and
+  prints the fastest lossless command (D-033).
 - The bigger lever is the tokenizer: models with Indian-friendly tokenizers remove most of the token tax.
 
 ## Reproduce

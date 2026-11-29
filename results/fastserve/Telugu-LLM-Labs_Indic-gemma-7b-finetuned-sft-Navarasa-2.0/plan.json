@@ -1,0 +1,127 @@
+{
+  "model": "/home/pratyush/.cache/huggingface/hub/models--Telugu-LLM-Labs--Indic-gemma-7b-finetuned-sft-Navarasa-2.0/snapshots/84d251f088d2954561a4348883ba28f6f3265182",
+  "model_path": "/home/pratyush/.cache/huggingface/hub/models--Telugu-LLM-Labs--Indic-gemma-7b-finetuned-sft-Navarasa-2.0/snapshots/84d251f088d2954561a4348883ba28f6f3265182",
+  "prompts": "IndicSpec-Bench tuning split: ta,te,kn,ml,hi,en",
+  "n_prompts": 48,
+  "concurrency": [
+    1,
+    8,
+    32
+  ],
+  "max_tokens": 256,
+  "tolerance": 0.02,
+  "measurements": [
+    {
+      "candidate": "plain",
+      "supported": true,
+      "error": null,
+      "tps": {
+        "1": 43.96616972141458,
+        "8": 283.9416579814126,
+        "32": 611.2261655507955
+      },
+      "p50_latency_s": {
+        "1": 3.787322290998418,
+        "8": 4.29919714499556,
+        "32": 5.882786657006363
+      }
+    },
+    {
+      "candidate": "ngram8",
+      "supported": true,
+      "error": null,
+      "tps": {
+        "1": 69.58701087484826,
+        "8": 321.0482503864194,
+        "32": 468.8824677931599
+      },
+      "p50_latency_s": {
+        "1": 2.070740030001616,
+        "8": 3.3176691789994948,
+        "32": 8.667648485003156
+      }
+    },
+    {
+      "candidate": "suffix-av",
+      "supported": false,
+      "error": "/vllm/v1/engine/core_client.py\", line 729, in __init__\n    with launch_core_engines(\n  File \"/usr/lib/python3.12/contextlib.py\", line 144, in __exit__\n    next(self.gen)\n  File \"/home/pratyush/.cache/indicspec/venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/utils.py\", line 1393, in launch_core_engines\n    wait_for_engine_startup(\n  File \"/home/pratyush/.cache/indicspec/venv-vllm/lib/python3.12/site-packages/vllm/v1/engine/utils.py\", line 1477, in wait_for_engine_startup\n    raise RuntimeError(\nRuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}\n",
+      "tps": {},
+      "p50_latency_s": {}
+    },
+    {
+      "candidate": "suffix-av-triton",
+      "supported": true,
+      "error": null,
+      "tps": {
+        "1": 79.17229530802369,
+        "8": 415.7316945201186,
+        "32": 702.7879585138693
+      },
+      "p50_latency_s": {
+        "1": 1.8189842800056795,
+        "8": 2.2956876940006623,
+        "32": 5.0192089730117
+      }
+    },
+    {
+      "candidate": "bytecomp-av-triton",
+      "supported": true,
+      "error": null,
+      "tps": {
+        "1": 85.814105126982,
+        "8": 487.84452674711656,
+        "32": 773.5815178525214
+      },
+      "p50_latency_s": {
+        "1": 1.7274284919985803,
+        "8": 1.9492322979931487,
+        "32": 3.962079114993685
+      }
+    }
+  ],
+  "comparison": {
+    "ngram8": {
+      "ratios": {
+        "1": 1.582739895601016,
+        "8": 1.1306838618496615,
+        "32": 0.7671177940666772
+      },
+      "geomean": 1.111401384122817,
+      "never_slower": false
+    },
+    "suffix-av-triton": {
+      "ratios": {
+        "1": 1.8007548942672913,
+        "8": 1.4641447735271491,
+        "32": 1.1498001854690965
+      },
+      "geomean": 1.4472836855899183,
+      "never_slower": true
+    },
+    "bytecomp-av-triton": {
+      "ratios": {
+        "1": 1.9518212678232139,
+        "8": 1.7181153699505827,
+        "32": 1.265622385709588
+      },
+      "geomean": 1.6190695519752358,
+      "never_slower": true
+    }
+  },
+  "winner": "bytecomp-av-triton",
+  "table": "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/fastserve/Telugu-LLM-Labs_Indic-gemma-7b-finetuned-sft-Navarasa-2.0/bytecomp.npz",
+  "serve_command": [
+    "/home/pratyush/.cache/indicspec/venv-vllm/bin/vllm",
+    "serve",
+    "/home/pratyush/.cache/huggingface/hub/models--Telugu-LLM-Labs--Indic-gemma-7b-finetuned-sft-Navarasa-2.0/snapshots/84d251f088d2954561a4348883ba28f6f3265182",
+    "--port",
+    "8000",
+    "--max-model-len",
+    "4096",
+    "--speculative-config",
+    "{\"method\": \"bytecomp2_suffix\", \"num_speculative_tokens\": 24, \"suffix_decoding_max_cached_requests\": 0, \"enable_adaptive_verification\": true, \"speculator_options\": {\"table\": \"/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/fastserve/Telugu-LLM-Labs_Indic-gemma-7b-finetuned-sft-Navarasa-2.0/bytecomp.npz\", \"chain\": 8, \"gate\": [\"devanagari\", \"dravidian\"]}}",
+    "--attention-backend",
+    "TRITON_ATTN"
+  ],
+  "seconds": 1022.8
+}
