@@ -39,3 +39,6 @@ arms:
   A8:  # D-032 F1 fix: script-aware copy drafter (plug-in plugins/vllm), table path given per run in spec_override
     vllm: {method: script_ngram, num_speculative_tokens: 24, prompt_lookup_min: 2, prompt_lookup_max: 16,
            enable_adaptive_verification: true}
+  A9:  # D-034 B1: byte-completion drafter on top of A7 (plug-in plugins/vllm); table path per run in spec_override
+    vllm: {method: bytecomp_suffix, num_speculative_tokens: 24, suffix_decoding_max_cached_requests: 0,
+           enable_adaptive_verification: true}

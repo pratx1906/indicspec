@@ -5,6 +5,8 @@ targets:
   qwen3-4b: {repo: Qwen/Qwen3-4B, revision: 1cfa9a7208912126459214e8b04321603b3df60c, dtype: bfloat16}
   # D-032 replication target (exploratory): prompts re-encoded with its own chat template
   gemma-4-e4b: {repo: google/gemma-4-E4B-it, revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c, dtype: bfloat16, retokenize: true}
+  # D-034 generality target (exploratory), not used before
+  qwen2.5-7b: {repo: Qwen/Qwen2.5-7B-Instruct, revision: a09a35458c702b33eeacc393d103063234e8bc28, dtype: bfloat16, retokenize: true}
 tokenizer_sha256_prefix: aeb13307a71acd8f
 # Tokenizers used only for comparison of token counts (WS2.5; R-TAX reports Qwen2.5 figures).
 compare_tokenizers:

@@ -662,3 +662,28 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   ta/te/kn/ml/hi/en, concurrency 1, 8, 32, 256 tokens, greedy. Reported descriptively: which candidate wins,
   its throughput ratio to plain and to n-gram k8 at each concurrency, and which candidates were unsupported.
   This checks that the procedure runs on new models and what it picks; it is not a confirmatory test.
+
+### D-034 (2026-11-29) Byte-completion drafter: fill the copier's empty steps (owner-approved plan, steps 1–6)
+
+- **Evidence (offline, before any engine data).** In tuning-split greedy replays of Qwen3-4B, the n-gram copier
+  (window 2–16) finds no match on 85% (en), 64% (hi) and 48% (Dravidian) of steps, and half of the Dravidian
+  no-match steps end inside an incomplete UTF-8 character (byte-level BPE splits most Indic characters). A
+  fallback that drafts the most frequent next token given the last two tokens (backing off to the last one),
+  chained up to 8 tokens, raises replayed τ from 2.90 to 3.89 (Dravidian), 2.08 to 2.78 (Hindi) and 1.25 to 1.31
+  (English). The successor table built from **plain text only** (pilot-split prompt texts tokenised with the
+  target's tokenizer; no model outputs) does as well as one built from model outputs, so the drafter needs only
+  the tokenizer and some text in the language. Parameters chosen on the tuning split: chain ≤ 8, order-2 contexts
+  seen ≥ 2 times, confidence = empirical transition probability (no threshold; adaptive verification trims).
+- **Design (B1, arm A9, `method: bytecomp_suffix`, vLLM plug-in).** vLLM's built-in suffix drafter with adaptive
+  verification (the D-032 winner, A7) is unchanged; for every request for which it proposes no draft, the
+  plug-in fills the draft slots with the successor chain and reports per-slot confidences (the running product is
+  formed by the engine), so the engine verifies them only when worthwhile. The table is built by
+  `indicspec.drafters.bytecomp_table` from pilot-split texts, never from report items.
+- **Pass rule (fixed before data), on the P1 items (first 50 report items per language), concurrency 1/8/32,
+  greedy, 1 repeat, Triton backend for both arms:** B1 passes if its Dravidian speed-up relative to **A7**
+  (the current best) is ≥ 1.10 at one user with the paired bootstrap 95% CI above 1, the CI is not entirely
+  below 1 at 8 and 32 users, and English at one user is not more than 2% below A7. Hindi is reported.
+- **Generality (same rule, reported per model):** Qwen3-4B, Qwen3-8B, Qwen2.5-7B-Instruct (not used before) and
+  Gemma 4 E4B as a negative control (SentencePiece vocabulary that rarely splits characters; expected gain much
+  smaller). SGLang: B1's table is offered to SGLang's n-gram drafter as an external corpus if its API allows; a
+  plug-in otherwise; the result is reported against SGLang's own n-gram baseline with the same rule.

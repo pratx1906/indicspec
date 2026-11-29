@@ -1,0 +1,34 @@
+# EXPLORATORY (D-034): byte-completion drafter (A9) vs the current best, built-in suffix + adaptive verification
+# (A7), both on Triton; A0 and n-gram k8 on FlashAttention for reference. P1 items (first 50 confirm_vllm_4b
+# report items per language, same order).
+run_name: explore_b1_vllm_qwen2.5-7b
+engine: vllm
+model: qwen2.5-7b
+split: report
+languages: [en, hi, ta, te, kn, ml]
+tasks: [chat, qa, summarisation, translation]
+prompt_pool: {max_prompt_tokens: 3840, max_per_cell: 100}
+prompt_offset: 0
+arms:
+- arm: A0
+- arm: A1
+  label: k8
+  spec_override: {num_speculative_tokens: 8}
+- arm: A7
+  label: triton
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A9
+  label: triton
+  spec_override:
+    speculator_options: {table: "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/results/tables/bytecomp_qwen2.5-7b.npz", chain: 8}
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [1, 8, 32]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 256
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 50
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

@@ -10,9 +10,13 @@ from __future__ import annotations
 def register() -> None:
     from vllm.v1.worker.gpu.spec_decode.speculator_config import register_speculative_method
 
-    name, qualname = "script_ngram", "indicspec.drafters.vllm_script_ngram.ScriptNgramConfig"
-    try:
-        register_speculative_method(name, qualname)
-    except ValueError as exc:  # same registration repeated in this process
-        if "already registered" not in str(exc):
-            raise
+    methods = {
+        "script_ngram": "indicspec.drafters.vllm_script_ngram.ScriptNgramConfig",  # D-032
+        "bytecomp_suffix": "indicspec.drafters.vllm_bytecomp.BytecompSuffixConfig",  # D-034
+    }
+    for name, qualname in methods.items():
+        try:
+            register_speculative_method(name, qualname)
+        except ValueError as exc:  # same registration repeated in this process
+            if "already registered" not in str(exc):
+                raise
