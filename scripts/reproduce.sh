@@ -13,7 +13,7 @@ uv sync -q --extra analysis --extra data
 # The prompt files are not in git (licences, D-013): rebuild them from the pinned sources if missing.
 if ! ls data/bench/*.jsonl > /dev/null 2>&1; then
   echo "+ python -m indicspec.data.build --verify (data/bench missing)"
-  uv run python -m indicspec.data.build --verify > /dev/null || { echo "FAILED: data build"; exit 2; }
+  HF_HUB_OFFLINE=0 uv run python -m indicspec.data.build --verify > /dev/null || { echo "FAILED: data build"; exit 2; }
 fi
 py() { echo "+ python -m $*"; uv run python -m "$@" > /dev/null || { echo "FAILED: $*"; exit 2; }; }
 # Telemetry timestamps are local wall time on the measuring machine (IST, UTC+5:30). Pass the offset so
