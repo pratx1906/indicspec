@@ -778,3 +778,40 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   geometric mean) and rejected n-gram k8 (slower than plain at 32 users). The procedure runs end to end on new
   models, including one without a chat template. The B2-vs-suffix differences here (−3% to +17%) come from a
   small, uncontrolled run and are not evidence against D-034's controlled result. Plans: `results/fastserve/*/plan.json`.
+
+### D-035 (2026-11-30) Owner directive "fill the gap": a trained Indic draft head plus the copier (design and rule fixed before data)
+- **Gap (from D-032/D-034 diagnosis).** Every lossless gain on Dravidian so far comes from copying (n-gram,
+  suffix, byte-completion); copying is bounded by how much of the answer repeats earlier text. The learned
+  drafters we tested were trained on mostly English data (A3/A4 EAGLE-3 τ 1.10–1.25 on Dravidian, C64–C67; DFlash
+  1.1–1.6×, C52–C56), and a small same-tokenizer model guesses only 10% of Dravidian next words (C76). No drafter
+  has learned to continue Dravidian text. Hypothesis: because a Dravidian word is 6–12 Qwen3 tokens, the target's
+  hidden state at the first piece of a word largely determines the remaining pieces, so a head trained on the
+  target's own Dravidian outputs should accept many more tokens per step than English-trained heads. Prior work
+  (exploratory, batch 1 only, no serving engine): TokenLift (word-completion head, Qwen3-4B Tamil ≈2.2 tokens per
+  forward pass) and arXiv 2611.12464 (phrase head; Indic results on low-fertility targets).
+- **System.** (1) An EAGLE-3 head for Qwen3-4B trained with vLLM Speculators (own venv, offline hidden states) on
+  the target's own greedy answers (thinking off) to prompts from sources disjoint from IndicSpec-Bench; (2) a
+  vLLM plug-in "hybrid" that per request and step uses the suffix drafter's draft when it has one and the head's
+  draft otherwise, with adaptive verification (Triton backend) so drafting shrinks under load; (3) the head alone
+  in SGLang (EAGLE3) as the cross-engine check.
+- **Training data (no IndicSpec-Bench text, any split).** IndicGenBench XQuAD-IN train/dev (QA, and passages
+  for summarisation), IndicGenBench FLORES-IN dev (translation both directions; FLORES dev, not devtest), Aya
+  Dataset (human-written chat), UltraChat-200k (English chat). Same prompt templates as the bench. Any candidate
+  whose passage, question, sentence or prompt text occurs in any bench row (exact substring after NFC and
+  whitespace normalisation) is dropped; drops are counted. Answers: Qwen3-4B greedy, 1,024-token cap.
+- **Heads (matched control).** H-ind: about 75% Indian-language (five languages, Dravidian-weighted) and 25%
+  English conversations. H-en: English only (same English sources plus English versions of the same tasks).
+  Same conversation count, same hyperparameters, steps, seed and draft-vocabulary size; each head's draft
+  vocabulary is built from its own training tokens. Exact sizes are recorded with the run before evaluation.
+- **Arms.** A11 = H-ind as EAGLE-3 + adaptive verification; A12 = hybrid (suffix + H-ind) + adaptive
+  verification; A13 = H-en as EAGLE-3 + adaptive verification. Reference A7.
+- **Evaluation.** Qwen3-4B, vLLM 0.34, first 50 report items per language (as D-032/D-034; exploratory), greedy,
+  1, 8 and 32 users, ABBA order with cool-down to 78 °C as in D-034, paired bootstrap over prompts per language.
+- **Pass rule (primary, A12 vs A7):** Dravidian ratio ≥ 1.10 at one user with the 95% CI above 1; CI not entirely
+  below 1 at 8 and 32 users; English at one user not more than 2% below A7. If the hybrid plug-in cannot be built
+  or does not run, the primary comparison is A11 vs A7 under the same rule, and this is stated.
+- **Attribution (secondary, descriptive):** A11 vs A13 on Dravidian τ and tokens/s; the gain is attributed to
+  Indian-language training only if A11's Dravidian τ exceeds A13's with the paired CI above 1.
+- **Equality:** greedy outputs must match plain decoding under the D-020/D-021 rule (bf16 near-ties tolerated).
+- **If it passes on 4B:** the same recipe on Qwen3-8B and the SGLang check; otherwise those are not run and the
+  failure is diagnosed (τ by language, by position in word, draft-vocabulary coverage).
