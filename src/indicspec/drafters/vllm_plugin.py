@@ -13,6 +13,7 @@ def register() -> None:
     methods = {
         "script_ngram": "indicspec.drafters.vllm_script_ngram.ScriptNgramConfig",  # D-032
         "bytecomp_suffix": "indicspec.drafters.vllm_bytecomp.BytecompSuffixConfig",  # D-034
+        "bytecomp2_suffix": "indicspec.drafters.vllm_bytecomp2.Bytecomp2SuffixConfig",  # D-034 B2
     }
     for name, qualname in methods.items():
         try:

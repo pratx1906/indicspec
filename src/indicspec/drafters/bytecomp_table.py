@@ -38,7 +38,10 @@ def pilot_texts(split: str = "pilot") -> list[str]:
     return out
 
 
-def build(seqs: Iterable[list[int]], vocab: int, min_count: int = 2) -> dict[str, np.ndarray]:
+def build(
+    seqs: Iterable[list[int]], vocab: int, min_count: int = 2, alpha: float = 0.0
+) -> dict[str, np.ndarray]:
+    """Most frequent successor per context; p = n_top / (n_total + alpha) (alpha 0: B1, D-034)."""
     uni: dict[int, Counter[int]] = defaultdict(Counter)
     bi: dict[tuple[int, int], Counter[int]] = defaultdict(Counter)
     for ids in seqs:
@@ -51,7 +54,7 @@ def build(seqs: Iterable[list[int]], vocab: int, min_count: int = 2) -> dict[str
     for b, c in uni.items():
         if 0 <= b < vocab:
             t, n = c.most_common(1)[0]
-            n1[b], p1[b] = t, n / sum(c.values())
+            n1[b], p1[b] = t, n / (sum(c.values()) + alpha)
     keys, nxt, prob = [], [], []
     for (a, b), c in bi.items():
         tot = sum(c.values())
@@ -59,7 +62,7 @@ def build(seqs: Iterable[list[int]], vocab: int, min_count: int = 2) -> dict[str
             t, n = c.most_common(1)[0]
             keys.append(a * vocab + b)
             nxt.append(t)
-            prob.append(n / tot)
+            prob.append(n / (tot + alpha))
     order = np.argsort(np.asarray(keys, dtype=np.int64))
     return {
         "vocab": np.asarray(vocab),
@@ -115,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--path", default=None, help="model dir (overrides --model lookup)")
     ap.add_argument("--name", default=None)
     ap.add_argument("--min-count", type=int, default=2)
+    ap.add_argument("--alpha", type=float, default=0.0, help="smoothing (B2: 2)")
     a = ap.parse_args(argv)
     if a.path:
         mdir = Path(a.path)
@@ -128,8 +132,9 @@ def main(argv: list[str] | None = None) -> int:
     vocab = max(vocab, tok.get_vocab_size())
     texts = pilot_texts()
     seqs = [tok.encode(x, add_special_tokens=False).ids for x in texts]
-    table = build(seqs, vocab, a.min_count)
-    dst = REPO / "results/tables" / f"bytecomp_{a.name or a.model}.npz"
+    table = build(seqs, vocab, a.min_count, a.alpha)
+    suffix = f"_a{a.alpha:g}" if a.alpha else ""
+    dst = REPO / "results/tables" / f"bytecomp_{a.name or a.model}{suffix}.npz"
     dst.parent.mkdir(parents=True, exist_ok=True)
     save_npz(dst, table)
     print(f"{len(texts)} texts, {table['k2'].size} order-2 contexts, vocab {vocab} -> {dst}")
