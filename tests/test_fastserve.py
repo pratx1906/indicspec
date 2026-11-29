@@ -38,4 +38,4 @@ def test_needs_plain() -> None:
 def test_candidates_are_lossless_methods() -> None:
     for name, c in CANDIDATES.items():
         spec = c["spec"]
-        assert name == "plain" or spec["method"] in {"ngram", "suffix", "bytecomp_suffix"}
+        assert name == "plain" or spec["method"] in {"ngram", "suffix", "bytecomp2_suffix"}

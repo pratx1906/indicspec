@@ -747,3 +747,18 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
 - **B1 on Qwen3-8B (completed 2026-11-29 19:48, after resumption):** ratio to A7, 1 / 8 / 32 users: Dravidian
   ×1.04 [1.02, 1.06] / ×1.01 [0.98, 1.04] / ×1.08 [1.06, 1.09]; English ×1.08 / ×1.10 / ×0.54. Fails the 1.10
   bar; the pattern matches the diagnosis (small Indian-script gain, large English loss at 32 users).
+- **B2 outcome on Qwen3-4B (2026-11-29 21:08): fails the rule.** ABBA blocks pooled per prompt, cool-down to
+  78 °C (total wait small; start temperatures 69–78 °C). Ratio A10 / A7 (95% CI), 1 / 8 / 32 users: Dravidian
+  ×1.065 [1.044, 1.087] / ×0.885 [0.857, 0.912] / ×0.981 [0.948, 1.015]; English ×1.02 / ×0.98 / ×0.97. The
+  1-user gain is below the 1.10 bar and the 8-user CI is below 1. The English loss of B1 (×0.52–0.54 at 32 users)
+  is gone. The 8-user result is sensitive to single cells: per-cell totals give A7 1,065 and A10 1,037 tokens/s
+  on average over the eight Dravidian cells, and one A7 cell (Kannada, second A7 block, 1,548 tokens/s against
+  919–1,099 for the other A7 cells) carries most of the per-prompt difference; the rule is applied as written.
+  Table: `results/tables/p1_engine_explore_b2_vllm_qwen3-4b{.csv,_go.json}` (`--merge A7.abba1=A7 --merge
+  A7.abba2=A7 --merge A10.abba1=A10 --merge A10.abba2=A10 --pair A10:A7`).
+- **Conclusion of D-034.** The byte-completion fallback is a real but small gain for Indian scripts on top of
+  vLLM's suffix drafter with adaptive verification (+4% to +7% at one user on Qwen3-4B/8B), bounded by the 15% of
+  Dravidian steps on which the suffix drafter has no draft; it does not reach the pre-set 10%. Gated to Indian
+  scripts it no longer harms English. The recommended fix remains D-032's configuration (A7). B1/B2 replications
+  on Gemma 4 and Qwen2.5-7B are not run. The SGLang corpus test and the fastserve validation proceed as planned,
+  with B2 as fastserve's byte-completion candidate.

@@ -78,14 +78,19 @@ CANDIDATES: dict[str, dict[str, Any]] = {
         },
         "args": ["--attention-backend", "TRITON_ATTN"],
     },
-    # D-034: suffix + byte-completion fallback (plugins/vllm); tune() fills in "{table}"
+    # D-034 B2: suffix + script-gated byte-completion fallback (plugins/vllm); tune() fills in
+    # "{table}" (smoothed, alpha 2)
     "bytecomp-av-triton": {
         "spec": {
-            "method": "bytecomp_suffix",
+            "method": "bytecomp2_suffix",
             "num_speculative_tokens": 24,
             "suffix_decoding_max_cached_requests": 0,
             "enable_adaptive_verification": True,
-            "speculator_options": {"table": "{table}", "chain": 8},
+            "speculator_options": {
+                "table": "{table}",
+                "chain": 8,
+                "gate": ["devanagari", "dravidian"],
+            },
         },
         "args": ["--attention-backend", "TRITON_ATTN"],
     },
@@ -109,7 +114,7 @@ def build_bytecomp_table(model_path: str, texts: list[str], dst: Path) -> Path:
     cfg = json.loads((Path(model_path) / "config.json").read_text(encoding="utf-8"))
     vocab = int(cfg.get("vocab_size") or cfg.get("text_config", {}).get("vocab_size") or 0)
     vocab = max(vocab, tok.get_vocab_size())
-    table = build([tok.encode(x, add_special_tokens=False).ids for x in texts], vocab)
+    table = build([tok.encode(x, add_special_tokens=False).ids for x in texts], vocab, alpha=2.0)
     save_npz(dst, table)
     return dst
 
