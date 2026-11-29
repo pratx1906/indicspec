@@ -815,3 +815,24 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
 - **Equality:** greedy outputs must match plain decoding under the D-020/D-021 rule (bf16 near-ties tolerated).
 - **If it passes on 4B:** the same recipe on Qwen3-8B and the SGLang check; otherwise those are not run and the
   failure is diagnosed (τ by language, by position in word, draft-vocabulary coverage).
+- **Amendment 1 (2026-11-30, owner: "make a bigger audited training set"; before any head is trained and
+  before any evaluation data).** The training set triples: **48,000 conversations per head** (H-ind: Tamil,
+  Telugu, Kannada, Malayalam 8,250 each, Hindi 3,000, English 12,000; H-en: 48,000 English). The 28,000 answers
+  already generated for the first set are reused (the first set's conversations are kept as a subset). Added
+  sources, licence allow-list only (no NC, no gated datasets): AI4Bharat IndicQA (native passages and
+  questions, CC-BY-4.0), AI4Bharat IndicAlign Anudesh (crowd-written prompts) and Wiki-Chat (CC-BY-4.0),
+  IndicGenBench XorQA-IN (MIT), Aya Collection translated tasks (Apache-2.0; no Dolly-derived subset),
+  Wikipedia 20231101 passages for summarisation (CC-BY-SA-3.0). Excluded on licence: IndicSentenceSummarization,
+  IndicHeadlineGeneration, IndicParaphrase, Samanantar, XL-Sum (all NC); Kannada-Instruct (gated).
+  **Audit rules (fixed now).** Prompt side: (a) bench leakage guard as before (any shared 60-character window
+  with any bench row, any split); (b) exact and near duplicates removed (same normalised first 200 characters);
+  (c) in-language prompts must have ≥ 50% of their letters in the language's script; (d) length 10–4,000
+  characters. Answer side, after generation: (e) empty answers dropped; (f) degenerate answers dropped
+  (fewer than 30% distinct token 8-grams over an answer of ≥ 200 tokens); (g) for tasks whose answer should be
+  in an Indian language, answers with < 50% of letters in that script are dropped from that language's quota
+  (counted; the model's choice to answer in English is recorded, not trained on as Indian-language data).
+  Quotas are filled from the remaining pool after drops; shortfalls are reported. Audit counts, per-source
+  licences, file SHA-256 and a 10-item sample per language/task go into `data/train/d035/audit.json`, and the
+  summary into this log before training. **Training change:** at 48,000 conversations the FP8 hidden states
+  would not fit on disk, so the heads are trained with hidden states generated on the fly by a vLLM server
+  sharing the GPU (Speculators online mode; nothing stored), same hyperparameters for both heads.
