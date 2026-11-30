@@ -13,23 +13,23 @@ prompt_pool: {max_prompt_tokens: 3840, max_per_cell: 100}
 prompt_offset: 0
 cooldown_max_temp_c: 78
 arms:
-- arm: A0
+# Order (owner, 2-hour GPU window, no training): the primary pair first in ABBA order, then H-ind alone, then
+# plain decoding. A13 (H-en) is added as a later block once H-en is trained (sweeps resume by block).
 - arm: A7
   label: abba1
   server_args: [--attention-backend, TRITON_ATTN]
 - arm: A12
   label: abba1
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A12
+  label: abba2
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A7
+  label: abba2
   server_args: [--attention-backend, TRITON_ATTN]
 - arm: A11
   server_args: [--attention-backend, TRITON_ATTN]
-- arm: A13
-  server_args: [--attention-backend, TRITON_ATTN]
-- arm: A12
-  label: abba2
-  server_args: [--attention-backend, TRITON_ATTN]
-- arm: A7
-  label: abba2
-  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A0
 concurrency: [1, 8, 32]
 repeats: 1
 load_mode: closed_loop

@@ -861,3 +861,11 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   `configs/final_d035_vllm_4b.yaml` (A0, A7 ABBA, A12 ABBA, A11, A13). *H-en:* trained on the same number of
   training tokens as H-ind (first rows of its set), one epoch (`scripts/d035_final_chain.sh`). Neither has run yet
   (owner: do not start training yet).
+- **Outcome (2026-11-30, C89).** The pre-set test ran (A0, A7 ABBA, A12 ABBA, A11; A13 not run because the owner
+  paused training). **The hybrid fails the D-035 pass rule:** Dravidian hybrid ÷ tuned copier 1.097 at 1 user
+  (bar 1.10), and its CI lies entirely below 1 at 8 and 32 users (0.86, 0.80). English passes (1.00 at 1 user).
+  The tuning-split gain (1.26) did not hold on report items. The trained head reaches tau 4.15 on Dravidian report
+  text (public heads 1.10-1.25) but alone is slower than the tuned copier at 1 and 8 users. **Recommendation
+  unchanged:** the tuned copier (A7) remains the recommended setup. Diagnosis for any follow-up: the hybrid's
+  extra cost per step under batching outweighs its higher tau; the head does not help on copy-heavy tasks.
+  Attribution (A11 vs A13) is not tested. Qwen3-8B and SGLang are not run (the rule ties them to a pass).

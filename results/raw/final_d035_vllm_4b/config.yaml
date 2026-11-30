@@ -1,0 +1,42 @@
+# D-035 pre-set evaluation (exploratory under the PREREG; design and pass rule fixed in D-035, final hybrid
+# setting fixed in Amendment 3 before any report item was run with a D-035 drafter).
+# Qwen3-4B, vLLM 0.34, first 50 report items per language (as D-032/D-034), greedy, 256 tokens,
+# 1/8/32 users, pre-cell cool-down to 78 C. ABBA order for the primary pair (A7, A12, A12, A7);
+# A11 (H-ind alone), A13 (H-en alone) and A0 (plain) once each.
+run_name: final_d035_vllm_4b
+engine: vllm
+model: qwen3-4b
+split: report
+languages: [en, hi, ta, te, kn, ml]
+tasks: [chat, qa, summarisation, translation]
+prompt_pool: {max_prompt_tokens: 3840, max_per_cell: 100}
+prompt_offset: 0
+cooldown_max_temp_c: 78
+arms:
+# Order (owner, 2-hour GPU window, no training): the primary pair first in ABBA order, then H-ind alone, then
+# plain decoding. A13 (H-en) is added as a later block once H-en is trained (sweeps resume by block).
+- arm: A7
+  label: abba1
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A12
+  label: abba1
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A12
+  label: abba2
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A7
+  label: abba2
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A11
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A0
+concurrency: [1, 8, 32]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 256
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 50
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140
