@@ -898,3 +898,10 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   verification scheme. Requirement for a stage 1 to beat the copier by 10% at 8 users (same cost model): a drafter
   costing about 2 ms per step that predicts Qwen3's next Dravidian word with roughly 37% top-1 accuracy (Gemma 4
   E4B: 23%, C76). Stage 1 (training a small multi-target text drafter) is not started; owner decision.
+- **Stage 1, first check (2026-11-30, owner: go; plan fixed before training).** Train small text drafters from
+  scratch on the D-035 answer set (Qwen3-4B greedy answers to the leakage-guarded prompts; no benchmark text),
+  as plain prompt + answer text with Sarvam-1's tokenizer (low fertility). Llama-style decoders, about 60M and
+  about 140M parameters, saved in Hugging Face format so vLLM serves them unchanged. Evaluated exactly as stage 0
+  (same 384 tuning answers, same replay, same cost model) plus next-word top-1 accuracy on Dravidian answers.
+  **Go rule (to build the vLLM plug-in):** projected Dravidian speed at 8 users >= 1.10x the copier's projection
+  under the same assumptions (conservative count, best-case verify truncation for both). Reported either way.
