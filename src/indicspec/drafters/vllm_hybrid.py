@@ -90,6 +90,30 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
             self.margin,
         )
 
+    # --- the head drafts only ``eagle_steps`` tokens, also inside captured CUDA graphs ---
+    # vLLM captures the head's multi-step decode graph with the configured K (here the suffix
+    # drafter's 24) and replays all K steps whatever ``num_speculative_tokens`` propose() is given,
+    # which made the hybrid run 24 head steps per iteration (D-035 first check: 27.7 ms per step
+    # against 16.6 ms for the head alone). Clamping the step count at both decode entry points
+    # makes the captured graphs, and eager runs, stop after ``eagle_steps``.
+    def _clamp_steps(self, args: tuple[Any, ...], kwargs: dict[str, Any]) -> tuple[Any, ...]:
+        if "num_speculative_steps" in kwargs:
+            kwargs["num_speculative_steps"] = min(kwargs["num_speculative_steps"], self.eagle_steps)
+            return args
+        if len(args) >= 7:
+            a = list(args)
+            a[6] = min(int(a[6]), self.eagle_steps)
+            return tuple(a)
+        return args
+
+    def _fused_multi_step_decode(self, *args: Any, **kwargs: Any) -> None:
+        args = self._clamp_steps(args, kwargs)
+        super()._fused_multi_step_decode(*args, **kwargs)
+
+    def _decode(self, *args: Any, **kwargs: Any) -> None:
+        args = self._clamp_steps(args, kwargs)
+        super()._decode(*args, **kwargs)
+
     # --- request lifecycle: forward to both drafters ---
     def add_request(self, req_index: int) -> None:
         super().add_request(req_index)

@@ -1,0 +1,37 @@
+# EXPLORATORY (D-035): first check of the trained Indic head H-ind (owner: evaluate it before training H-en).
+# Tuning split only (no report items used). Plain decoding (A0), the current best copier (A7), the head alone
+# (A11, 3 and 5 draft tokens) and the hybrid (A12). Pre-cell cool-down to 78 C. Not a pass/fail test.
+run_name: tune_d035_hind_vllm_4b
+engine: vllm
+model: qwen3-4b
+split: tuning
+languages: [en, hi, ta, te, kn, ml]
+tasks: [chat, qa]
+cooldown_max_temp_c: 78
+arms:
+- arm: A0
+- arm: A7
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A11
+  label: k5
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A11
+  label: k3
+  spec_override: {num_speculative_tokens: 3}
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A12
+  server_args: [--attention-backend, TRITON_ATTN]
+# fix1: the head's captured decode graph ran all 24 steps per iteration; clamped to eagle_steps (5)
+- arm: A12
+  label: fix1
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [1, 8]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 256
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 10
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

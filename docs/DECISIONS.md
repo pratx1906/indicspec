@@ -836,3 +836,18 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   summary into this log before training. **Training change:** at 48,000 conversations the FP8 hidden states
   would not fit on disk, so the heads are trained with hidden states generated on the fly by a vLLM server
   sharing the GPU (Speculators online mode; nothing stored), same hyperparameters for both heads.
+- **Amendment 2 (2026-11-30, record of what was run; owner directives).** *Audit result:* H-ind final counts ta
+  7,375, te 7,607, kn 7,319, ml 7,495 (8-11% short of 8,250 after drops), hi 3,000, en 12,000 (44,796
+  conversations, 28.7M answer tokens); H-en 48,000 (34.7M answer tokens). Answer drops: degenerate (rule f)
+  ~6,200 Dravidian, 165 hi, 330 en; wrong language (rule g) 347, mostly kn. The shortfall was accepted rather than
+  generating more. Answer generation crashed once (vLLM engine segfault, 02:18); `d035_gen.sh` now restarts the
+  server and resumes (up to 6 attempts); 201 duplicate answers from the restart are removed by the audit.
+  *Training:* H-ind trained one epoch (24,689 steps of 2,048 tokens, 3 h 20 min, online hidden states), not two:
+  training accuracy was flat from about step 6,000, so it was stopped at the epoch-1 checkpoint (plateau stop).
+  Held-out validation (3,081 conversations): first-token accuracy 0.78, two in a row 0.63, three in a row 0.53.
+  *Order change (owner):* H-ind is checked before H-en is trained; H-en is not yet trained, so the attribution
+  comparison (A11 vs A13) is pending. *First check (tuning split, exploratory, C86):* plain, suffix + AV (A7),
+  head alone k3/k5 (A11) and hybrid (A12). *Hybrid bug fixed:* vLLM's captured multi-step decode graph for the
+  head ran all K = 24 steps whatever step count was requested (27.7 ms per step vs 16.6 for the head alone);
+  `vllm_hybrid.py` now clamps the head's decode step count to `eagle_steps` (17.1 ms per step), arm label
+  A12.fix1. Neither the pass rule nor the evaluation design changed.

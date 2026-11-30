@@ -45,3 +45,13 @@ arms:
   A10:  # D-034 B2: script-gated byte-completion drafter with smoothed table (plug-in plugins/vllm)
     vllm: {method: bytecomp2_suffix, num_speculative_tokens: 24, suffix_decoding_max_cached_requests: 0,
            enable_adaptive_verification: true}
+  A11:  # D-035: H-ind, our EAGLE-3 head for Qwen3-4B trained on its own Indian-language answers, + AV
+    vllm: {method: eagle3, model: /home/pratyush/.cache/indicspec/d035/hind/head, num_speculative_tokens: 5,
+           enable_adaptive_verification: true}
+  A12:  # D-035: hybrid, per request and step the suffix draft or the H-ind draft (plug-in), + AV
+    vllm: {method: hybrid_eagle3_suffix, model: /home/pratyush/.cache/indicspec/d035/hind/head,
+           num_speculative_tokens: 24, suffix_decoding_max_cached_requests: 0,
+           enable_adaptive_verification: true, speculator_options: {eagle_steps: 5, margin: 0.0}}
+  A13:  # D-035: H-en, the matched English-only control head, + AV
+    vllm: {method: eagle3, model: /home/pratyush/.cache/indicspec/d035/hen/head, num_speculative_tokens: 5,
+           enable_adaptive_verification: true}
