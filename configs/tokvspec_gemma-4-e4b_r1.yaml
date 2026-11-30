@@ -1,0 +1,27 @@
+# EXPLORATORY (D-038): controlled rerun of C95 (tokenizer vs speculation). Same session for both models,
+# model order Qwen r1, Gemma r1, Gemma r2, Qwen r2; never-used report items (qa + translation, pool positions
+# 167-195, all unused by earlier runs); answers up to 1,024 tokens so most complete; cool-down to 78 C.
+run_name: tokvspec_gemma-4-e4b_r1
+engine: vllm
+model: gemma-4-e4b
+split: report
+languages: [en, hi, ta, te, kn, ml]
+tasks: [qa, translation]
+prompt_pool: {max_prompt_tokens: 3840, max_per_cell: 649}
+prompt_offset: 167
+cooldown_max_temp_c: 78
+arms:
+- arm: A0
+- arm: A7
+  label: triton
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [1, 8, 32]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 1024
+ignore_eos: false
+max_model_len: 6144
+max_prompts_per_cell: 29
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

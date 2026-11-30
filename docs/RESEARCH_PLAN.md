@@ -15,12 +15,17 @@ On this GPU, Qwen3-4B, a decoding step costs (C80, fitted on 36 cells, median er
 
 > step time ≈ 10.2 ms (read the weights once) + 0.14 ms × (tokens processed in the batch this step) + KV term
 
-- **Below ~73 tokens per step** (10.2 / 0.14) the fixed cost dominates: checking extra drafted tokens is almost
-  free, so speculative decoding cuts *time*, and Indian languages gain most (their tokens are predictable).
-- **Above it** the per-token compute dominates. A lossless decoder must run every output token through the
-  full model at least once (its KV entry is needed by every later token), so compute per output character is
-  at least *(tokens per character) × (compute per token)*. No lossless method goes below this floor.
-- Example: 8 users × (1 + 8 drafted tokens) = 72 tokens per step, which is the crossover we measured.
+- **Scale (fitted, not measured):** at a/b ≈ 73 tokens per step (10.2 / 0.14) the per-token term equals the
+  fixed term; well below it, checking extra drafted tokens is cheap, so speculative decoding cuts *time*, and
+  Indian languages gain most (their tokens are predictable). The fit is linear and cannot show where the GPU
+  actually turns compute-bound; on a data-centre GPU a/b is much larger.
+- **Break-even (same model):** with c users, k drafted tokens per request and τ tokens accepted per step,
+  speculation pays when τ > (a + b·c·(1+k)) / (a + b·c). On Qwen3-4B with k = 8 that is τ > ~1.8 at 8 users and
+  τ > ~3.4 at 32 users: the bar rises with load, so speculation's gain shrinks under load.
+- **Compute floor:** a lossless decoder must run every output token through the full model at least once (its
+  KV entry is needed by every later token), so compute per output character is at least
+  *(tokens per character) × (compute per token)*. This is a FLOP bound; it limits throughput only when the GPU is
+  compute-bound (many users), not at low load.
 
 **Consequence.** Speculative decoding refunds the token tax's *latency* at low load but not its *compute*
 under multi-user load. With Qwen3, a Telugu user costs about 7× the GPU work of an English user (C22, C91)

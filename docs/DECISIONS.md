@@ -957,3 +957,27 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   Indian-language text. Conclusion recorded for Paper 1: cheaply retrofitting a low-fertility vocabulary onto a
   trained high-fertility model does not preserve quality within single-GPU budgets; fixing the token tax needs
   tokenizer-aware (pre)training. Next: Paper 1 (owner-approved plan, D-037).
+
+### D-038 (2026-12-01) Controlled rerun of the tokenizer-vs-speculation comparison (audit of C95; design fixed before data)
+- **Why.** An audit found C95 used one of two ABBA repeats (pooled, the Dravidian range at 32 users is about
+  1.3-3.2x, not 2.3-3.2x), compared answers of different length (Qwen Telugu hit the 256-token cap 92% of the
+  time, Gemma 12%), mixed two runs with different thermal control, and reused report items.
+- **Design.** Qwen3-4B vs Gemma 4 E4B, each plain (A0) and with the tuned copier (A7), 1/8/32 users, in one session
+  in model order Qwen, Gemma, Gemma, Qwen (two repeats per model), cool-down to 78 C, answers up to 1,024 tokens;
+  QA and translation only (bounded answers); 29 report items per language at pool positions 167-195 of the
+  qa+translation pool, none used by any earlier run.
+- **Reported (no pass rule; exploratory):** per-user words/s pooled over repeats (geometric mean per prompt);
+  Gemma plain / Qwen best and Gemma best / Qwen best per language and load with bootstrap CIs over prompts and
+  the per-repeat values; share of answers ending before the cap; QA gold presence and translation chrF per model.
+  The comparison is labelled "Gemma 4 E4B vs Qwen3-4B" (model and tokenizer differ together), not a pure
+  tokenizer effect.
+- **Audit corrections (2026-12-01, before showing the work).** (1) C95 superseded by C97 (pooled repeats:
+  Dravidian 1.79-3.16x at 32 users, not 2.3-3.2x; labelled Gemma 4 E4B vs Qwen3-4B, not a pure tokenizer
+  effect); controlled rerun D-038. (2) C98: per-language heat drift up to 1.9x at 32 users; D-035's 8/32-user
+  ratios are heat-sensitive, its 1-user verdict is robust. (3) Cost-model wording: a/b is a fitted scale, not
+  a measured crossover; break-even is tau > (a + b c (1+k)) / (a + b c); laptop-specific; the compute floor
+  binds only when compute-bound (RESEARCH_PLAN section 2 rewritten; costmodel.py docstring corrected).
+  (4) The first 50 report items per language were reused across D-032, D-034, D-035 and C95: they are report
+  items reused for exploratory tests, not held-out. (5) D-037's conclusion is narrowed to: our three short
+  recipes (at most 3 GPU-hours, hard-label self-distillation, 18 QA items per language) did not hold quality;
+  it does not show that retrofits cannot work. (6) D-035 at 1 user is 1.097x (bar 1.10), written as such.

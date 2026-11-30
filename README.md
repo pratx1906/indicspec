@@ -31,9 +31,10 @@ Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; Qwen3
 - **What we built:** a tuned copier (1.37× over the stock one, holds up under load), `fastserve` (auto-picks the
   fastest safe setting), `taxcheck` (measures any tokenizer's tax), and our own Indian-language draft head + hybrid
   (3.7× faster than plain decoding for one user, but slower than the copier with many users).
-- **The deeper finding:** speculative decoding refunds the token tax's *delay*, not its *compute*. With 32 users, a
-  model with an Indian-friendly tokenizer (Gemma 4, plain) answers Dravidian text **2.3–3.2× faster** than Qwen3
-  with its best drafter.
+- **The deeper finding:** speculative decoding refunds the token tax's *delay*, not its *compute*. With 32 users,
+  Gemma 4 (an Indian-friendly tokenizer, no drafter) answers Dravidian text **1.8–3.2× faster** per user than
+  Qwen3-4B with its best drafter; with one user Qwen3 + drafter is faster. Exploratory; a controlled rerun is
+  running ([C97](docs/CLAIMS.md), D-038).
 - **Everything is traceable:** pre-registered tests, append-only raw logs, and a [claim ledger](docs/CLAIMS.md) row
   for every number.
 
@@ -48,14 +49,15 @@ Speed-up over plain decoding (higher is better) on Qwen3, greedy decoding, 256-t
 | Public EAGLE-3 head (Hindi/Gujarati) | 0.97–1.12× | 0.85–0.96× | 1.34× | Confirmed, 8B |
 | DFlash (strongest learned drafter) | 1.11–1.56× | 0.76–1.00× | **2.26×** | Confirmed, 4B |
 | Stock n-gram copier | 2.97–3.11× | 1.95–2.17× | 1.40× | Confirmed, 4B |
-| **Tuned copier** (ours) | 3.40× | **2.58×** | 1.43× | Exploratory, 4B, held-out |
-| **Indian draft head** (ours) | 2.91× | 2.32× | 1.17× | Exploratory, 4B, held-out |
-| **Hybrid: copier + Indian head** (ours) | **3.73×** | 2.22× | 1.44× | Exploratory, 4B, held-out · fails under load |
+| **Tuned copier** (ours) | 3.40× | **2.58×** | 1.43× | Exploratory, 4B, report items |
+| **Indian draft head** (ours) | 2.91× | 2.32× | 1.17× | Exploratory, 4B, report items |
+| **Hybrid: copier + Indian head** (ours) | **3.73×** | 2.22× | 1.44× | Exploratory, 4B, report items · fails under load |
 
 > Confirmed rows: 100 held-out prompts per language × 3 repeats, pass rules [frozen in advance](docs/PREREG.md).
-> Our systems: pre-set test on 50 held-out prompts per language, ABBA repeats ([C89](docs/CLAIMS.md)). The hybrid
-> beats the copier only for one user (1.10×) and is slower at 8 and 32 users (0.86×, 0.80×), so it fails its pass
-> rule; the tuned copier remains the recommended setup. Compare rows within the same evidence type.
+> Our systems: pre-set test on the first 50 report items per language (reused across our exploratory tests), ABBA
+> repeats ([C89](docs/CLAIMS.md), [C98](docs/CLAIMS.md)). The hybrid beats the copier only for one user (1.097×,
+> bar 1.10) and is slower at 8 and 32 users (0.86×, 0.80×; heat-sensitive), so it fails its pass rule; the tuned
+> copier remains the recommended setup. Compare rows within the same evidence type.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/confirm-load-dark.svg">
@@ -93,9 +95,9 @@ validity are in the **[technical summary](docs/TECHNICAL.md)**.
 | **`fastserve`** | Measures every safe setting on *your* model and prompts, picks the fastest that is never slower | Picks the right setting on two unseen models | [`fastserve.py`](src/indicspec/fastserve.py) |
 | **Indian training set** | 92,400 licence-clean prompts, leakage-checked against the benchmark; Qwen3's own answers, audited for loops and wrong language | 44,796 Indian-head conversations | [`train_data.py`](src/indicspec/drafters/train_data.py) |
 | **Indian draft head** | EAGLE-3 head for Qwen3-4B trained on Qwen3's own Indian-language answers | **4.3–4.5 tokens per step** on Dravidian (public heads: 1.1–1.25) | [`d035_train.sh`](scripts/d035_train.sh) |
-| **Hybrid drafter** | Per request: copy when the answer repeats the input (10+ token match), else use the head; skips the head on copy steps | 1.10× over the tuned copier at 1 user, 0.80–0.86× under load (fails) | [`vllm_hybrid.py`](src/indicspec/drafters/vllm_hybrid.py) |
+| **Hybrid drafter** | Per request: copy when the answer repeats the input (10+ token match), else use the head; skips the head on copy steps | 1.097× the tuned copier at 1 user, 0.80–0.86× under load (fails) | [`vllm_hybrid.py`](src/indicspec/drafters/vllm_hybrid.py) |
 | **`taxcheck`** | Measures any tokenizer's cost per language (GPT-4/4o via tiktoken, any Hugging Face model) on parallel text | Reproduces published GPT-4, GPT-4o and Sarvam figures within 0.1 | [`taxcheck.py`](src/indicspec/tokens/taxcheck.py) |
-| **Vocabulary swap** (research) | Adds 24,000 Indian word tokens to Qwen3-4B and retrains only new rows + adapters | 0.39× tokens per word, but quality drops; cheap retrofits do not hold quality (no-go) | [`d037_swap.py`](scripts/d037_swap.py) |
+| **Vocabulary swap** (research) | Adds 24,000 Indian word tokens to Qwen3-4B and retrains only new rows + adapters | 0.39× tokens per word, but quality drops; our three short recipes (≤3 GPU-hours) did not hold it (no-go) | [`d037_swap.py`](scripts/d037_swap.py) |
 
 **Use today:** on vLLM, the tuned copier
 `{"method": "suffix", "num_speculative_tokens": 24, "enable_adaptive_verification": true}` with
@@ -145,10 +147,11 @@ flowchart LR
    (Qwen3) to 1.03–1.12× (Sarvam, Gemma 4), whose tokenizers need 2.5–3 tokens per word instead of 11.7.
 6. **Different tasks need different drafters.** Copying wins summaries and QA (up to 6×); our head wins
    translation (2.5× vs 1.3×). The hybrid exists to pick per request.
-7. **Speculation refunds delay, not compute.** On this GPU a step costs ~10 ms fixed + 0.14 ms per token in the
-   batch (Qwen3-4B; 8B: 19 ms + 0.24 ms), so drafted tokens are nearly free only below ~75 tokens per step. With
-   32 users, Gemma 4's tokenizer (3 tokens per Telugu word) beats Qwen3's 11 tokens per word plus its best drafter
-   by 2.3–3.2× on Dravidian text ([C95, C96](docs/CLAIMS.md), [research plan](docs/RESEARCH_PLAN.md)).
+7. **Speculation refunds delay, not compute.** On this laptop GPU a step costs ~10 ms fixed + 0.14 ms per token
+   in the batch (Qwen3-4B, fitted; 8B: 19 ms + 0.24 ms, holdout error ~20%), so the acceptance needed to break
+   even rises with load. With 32 users, Gemma 4 E4B (3 tokens per Telugu word) without a drafter is 1.8–3.2×
+   faster per user on Dravidian text than Qwen3-4B (11 tokens per word) with its best drafter; with one user the
+   drafter wins (exploratory, [C96, C97](docs/CLAIMS.md), [research plan](docs/RESEARCH_PLAN.md)).
 8. **Holds under other settings:** sampling, 1,024-token answers and SGLang give the same picture. Thinking mode
    differs: Qwen3 reasons in English even when asked in Tamil.
 

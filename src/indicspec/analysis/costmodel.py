@@ -15,7 +15,8 @@ speed-up of every cell of *test* runs from its measured acceptance:
 
 Model drafters (EAGLE-3, DFlash) add their own forward pass, which this model does not price, so
 their predictions are upper bounds. Arms using vLLM adaptive verification (A7, A8) verify fewer than
-1 + k tokens per step; their q is taken from the logged drafted/verified counts when available.
+1 + k tokens per step; this model still uses q = 1 + k for them (design() below), so their predicted
+cost is an overestimate (the 2026-12-01 audit found earlier wording here claimed otherwise).
 
 Usage: python -m indicspec.analysis.costmodel --fit confirm_vllm_4b --test explore_p1_lookup_vllm_4b
 Writes results/tables/costmodel_<fit>.json and costmodel_<fit>_predictions.csv.
