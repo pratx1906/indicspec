@@ -1,0 +1,10 @@
+{
+ "new_token_types_seen_in_training": 21641,
+ "new_token_types_total": 24000,
+ "heldout_new_token_uses_by_training_frequency": {
+  "never seen": 0.024,
+  "seen 1-9x": 0.134,
+  "seen 10-99x": 0.321,
+  "seen 100x+": 0.521
+ }
+}

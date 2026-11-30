@@ -934,3 +934,10 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   twice as often in Indian languages. Under the rule fixed in D-037 the method stops here. Not tested: whether a
   full epoch or more adapter capacity closes the gap (training covered about a third of an epoch in 150 min);
   any further attempt would be a new decision with its own rule, made before its data.
+- **Probe (2026-12-01, C93): more training with this recipe does not help.** Held-out loss on Indian-language
+  text is 2.4x the original's and got worse with 30 more minutes (0.299 -> 0.321 nats/char) while the training
+  loss looked fine; English also drifted (0.046 -> 0.049 -> 0.051). The new words were seen in training, so data
+  coverage is not the cause. Likely causes: the recipe (hard-label next-token loss on the model's own outputs,
+  constant learning rate, no guard against drift) and undersized new embeddings. A longer run of the same recipe
+  is not justified. Any redesign (norm-matched init, KL to the original model, decaying rate, held-out loss
+  tracked during training) is a new decision with its own rule.

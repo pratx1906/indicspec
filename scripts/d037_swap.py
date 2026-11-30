@@ -16,6 +16,7 @@ import collections
 import glob
 import json
 import math
+import os
 import random
 import re
 import sys
@@ -32,7 +33,10 @@ QWEN = sorted(glob.glob(str(HOME / ".cache/huggingface/hub/models--Qwen--Qwen3-4
 ]
 N_NEW = 24000
 MIN_COUNT = 3
-MAX_MIN = 150  # training wall-clock cap, minutes
+MAX_MIN = float(os.environ.get("D037_MAX_MIN", "150"))  # training wall-clock cap, minutes
+BASE = os.environ.get("D037_BASE", QWEN)  # continue from a swapped model (probe step 4)
+START = int(os.environ.get("D037_START", "0"))  # first training row (continue on unseen rows)
+OUT_NAME = os.environ.get("D037_OUT", "model")
 INDIC = "ऀ-ൿ"  # Devanagari .. Malayalam blocks
 WORD = re.compile(f"( ?)([{INDIC}]+)")
 ASSIST = "<|im_start|>assistant\n"
@@ -126,14 +130,18 @@ def run_train() -> None:
     v0, n_new = enc.v0, len(new)
     torch.manual_seed(0)
     random.seed(0)
-    model = AutoModelForCausalLM.from_pretrained(QWEN, dtype=torch.bfloat16).cuda()
+    model = AutoModelForCausalLM.from_pretrained(BASE, dtype=torch.bfloat16).cuda()
     model.config.use_cache = False
     emb_w = model.get_input_embeddings().weight.data[:v0].clone()  # tied input/output matrix
     for p in model.parameters():
         p.requires_grad_(False)
-    init = torch.stack(
-        [emb_w[base_tok.encode(s, add_special_tokens=False)].float().mean(0) for s in new]
-    )
+    full_w = model.get_input_embeddings().weight.data
+    if full_w.shape[0] >= v0 + n_new:  # continuing from a swapped model: keep its trained rows
+        init = full_w[v0 : v0 + n_new].float().clone()
+    else:
+        init = torch.stack(
+            [emb_w[base_tok.encode(s, add_special_tokens=False)].float().mean(0) for s in new]
+        )
     new_rows = nn.Parameter(init.cuda())  # fp32 master copy (bf16 Adam updates lose precision)
 
     class ExtEmbed(nn.Module):
@@ -195,7 +203,8 @@ def run_train() -> None:
     accum, step, t0, seen_tok, new_tok = 8, 0, time.time(), 0, 0
     skipped_rows = skipped_steps = 0
     model.train()
-    for i, r in enumerate(data):
+    print(f"base {BASE} start row {START} cap {MAX_MIN} min", flush=True)
+    for i, r in enumerate(data[START:], start=START):
         prefix, ans = r["text"].rsplit(ASSIST, 1)
         p_ids = enc.encode(prefix + ASSIST)
         a_ids = enc.encode(ans)
@@ -261,7 +270,7 @@ def run_train() -> None:
     model.config.vocab_size = full.shape[0]
     model.config.tie_word_embeddings = True
     model.config.use_cache = True
-    out = WORK / "model"
+    out = WORK / OUT_NAME
     model.save_pretrained(out)
     tok = base_tok
     from tokenizers import AddedToken
