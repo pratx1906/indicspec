@@ -134,7 +134,7 @@ def run_train() -> None:
     init = torch.stack(
         [emb_w[base_tok.encode(s, add_special_tokens=False)].float().mean(0) for s in new]
     )
-    new_rows = nn.Parameter(init.to(torch.bfloat16).cuda())
+    new_rows = nn.Parameter(init.cuda())  # fp32 master copy (bf16 Adam updates lose precision)
 
     class ExtEmbed(nn.Module):
         def forward(self, ids):
@@ -142,12 +142,12 @@ def run_train() -> None:
             out = nn.functional.embedding(ids.clamp(max=v0 - 1), emb_w)
             if is_new.any():
                 out = out.clone()
-                out[is_new] = new_rows[ids[is_new] - v0]
+                out[is_new] = new_rows[ids[is_new] - v0].to(out.dtype)
             return out
 
     class ExtHead(nn.Module):
         def forward(self, h):
-            return torch.cat([h @ emb_w.T, h @ new_rows.T], dim=-1)
+            return torch.cat([h @ emb_w.T, h @ new_rows.to(h.dtype).T], dim=-1)
 
     class LoRA(nn.Module):
         def __init__(self, base: nn.Linear, r: int = 16, alpha: int = 32):
@@ -193,16 +193,25 @@ def run_train() -> None:
     random.shuffle(data)
     print(f"train rows {len(data)} (indic {len(indic)}), new tokens {n_new}", flush=True)
     accum, step, t0, seen_tok, new_tok = 8, 0, time.time(), 0, 0
+    skipped_rows = skipped_steps = 0
     model.train()
     for i, r in enumerate(data):
         prefix, ans = r["text"].rsplit(ASSIST, 1)
         p_ids = enc.encode(prefix + ASSIST)
         a_ids = enc.encode(ans)
+        if (
+            len(p_ids) >= 2000 or not a_ids
+        ):  # no answer tokens inside the window -> NaN loss (try 1)
+            skipped_rows += 1
+            continue
         ids = (p_ids + a_ids)[:2048]
         labels = ([-100] * len(p_ids) + a_ids)[:2048]
         x = torch.tensor([ids], device="cuda")
         y = torch.tensor([labels], device="cuda")
         loss = model(input_ids=x, labels=y).loss / accum
+        if not torch.isfinite(loss):
+            skipped_rows += 1
+            continue
         loss.backward()
         seen_tok += len(a_ids)
         new_tok += sum(1 for t in a_ids if t >= v0)
@@ -210,7 +219,11 @@ def run_train() -> None:
             warm = min(1.0, (step + 1) / 50)
             for g, base_lr in zip(opt.param_groups, (2e-4, 5e-4), strict=True):
                 g["lr"] = base_lr * warm
-            torch.nn.utils.clip_grad_norm_([*lora_params, new_rows], 1.0)
+            gnorm = torch.nn.utils.clip_grad_norm_([*lora_params, new_rows], 1.0)
+            if not torch.isfinite(gnorm):
+                opt.zero_grad(set_to_none=True)
+                skipped_steps += 1
+                continue
             opt.step()
             opt.zero_grad(set_to_none=True)
             step += 1
@@ -218,7 +231,8 @@ def run_train() -> None:
                 el = time.time() - t0
                 print(
                     f"step {step} rows {i + 1} loss {loss.item() * accum:.3f} new-token share "
-                    f"{new_tok / max(1, seen_tok):.2f} {el / 60:.1f} min",
+                    f"{new_tok / max(1, seen_tok):.2f} {el / 60:.1f} min "
+                    f"skipped rows {skipped_rows} steps {skipped_steps}",
                     flush=True,
                 )
             if time.time() - t0 > MAX_MIN * 60:
@@ -235,7 +249,7 @@ def run_train() -> None:
             ):
                 for nm in names:
                     setattr(parent, nm, getattr(parent, nm).base)
-        full = torch.cat([emb_w, new_rows.data], dim=0)
+        full = torch.cat([emb_w, new_rows.data.to(torch.bfloat16)], dim=0)
         emb = nn.Embedding(full.shape[0], full.shape[1], dtype=torch.bfloat16, device="cuda")
         emb.weight.data.copy_(full)
         model.model.embed_tokens = emb

@@ -928,3 +928,9 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   **Reported, not gating:** word-level similarity to the original answers (exact agreement is not used as the
   gate: even lossless drafters reproduce only ~55% of greedy answers exactly because of bf16 near-ties, C89).
   If it passes: vLLM serving at 1/8/32 users (plain and with the tuned copier). If not: stop and report.
+- **Outcome, kill test (2026-11-30, C92): fail.** The token cut works (Dravidian 0.39x the tokens per word,
+  within the 0.40 bar), but quality does not hold: Indian-language QA drops 6-17 points and chrF 3-13 points, and
+  English chrF drops 8 points (answers shorter and paraphrased; English QA unchanged). The swapped model loops about
+  twice as often in Indian languages. Under the rule fixed in D-037 the method stops here. Not tested: whether a
+  full epoch or more adapter capacity closes the gap (training covered about a third of an epoch in 150 min);
+  any further attempt would be a new decision with its own rule, made before its data.
