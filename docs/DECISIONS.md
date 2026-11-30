@@ -869,3 +869,32 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   unchanged:** the tuned copier (A7) remains the recommended setup. Diagnosis for any follow-up: the hybrid's
   extra cost per step under batching outweighs its higher tau; the head does not help on copy-heavy tasks.
   Attribution (A11 vs A13) is not tested. Qwen3-8B and SGLang are not run (the rule ties them to a pass).
+
+### D-036 (2026-11-30) Owner directive: a novel, model- and hardware-agnostic drafter that wins with many users; stage 0 = offline replay (plan fixed before data)
+- **Why.** D-035 failed under load: the hybrid's head costs ~3 ms per step and loses to the near-free copier at 8
+  and 32 users (C89). The owner's target is multi-user serving. Prior work: cross-tokenizer lossless verification
+  (Timor et al., ICML 2025; TokenTiming) is English-only, untrained drafters, batch 1; phrase heads (arXiv
+  2611.12464) read one target's hidden states; device-aware control (UniSpec, Nightjar, TurboSpec) exists.
+- **Idea.** Draft in *text* with a small low-fertility Indic-capable drafter, re-tokenise with the target's
+  tokenizer and verify as usual (lossless for greedy and for deterministic drafts under sampling). One drafter
+  token covers ~4 target tokens on Dravidian text (2.5-3 vs 11.7 tokens per word), so drafter cost per accepted
+  target token falls with the target's token tax; the drafter sees only text, so it works with any target.
+- **Stage 0 (this record): offline replay, no training.** Qwen3-4B greedy answers (256 tokens, thinking off) to
+  the first 64 tuning items per language (seeded as the sweeps); report items are not used. Drafters: Qwen3-0.6B
+  (same tokenizer, control), Sarvam-1 (base), Gemma 4 E4B, Lumma-0.6B if it runs in vLLM; the n-gram copier;
+  an oracle that drafts the next W words exactly (ceiling). Acceptance is counted in target tokens whose bytes
+  are fully covered by the drafted bytes that match the answer (optimistic) and minus one token at the frontier
+  (conservative). Drafter decode cost is measured on this GPU at 1, 8 and 32 sequences; target step cost from a
+  model fitted on the D-035 test cells (A0, A7). Projected speed-up at 1/8/32 users =
+  tau x s_plain / (s_verify + s_draft).
+- **Go rule (stage 1 = train a multi-target text drafter and build the vLLM plug-in).** Some drafter (or a
+  copier + text-drafter combination) projects at least 1.10x the copier's projected speed at 8 users on
+  Dravidian text, conservative count, with its replayed tau validated by the copier replay matching the measured
+  copier tau within 15%. Otherwise no-go, recorded as such.
+- **Outcome, stage 0 (2026-11-30, C90): no-go for off-the-shelf text drafters.** Untrained text drafters reach
+  3.5-3.8 Dravidian target tokens per step (copier 5.55) and cost 7-14 ms per drafter token on this GPU, so they
+  project below plain decoding at 8 users. The idea's ceiling is large (a correct next word is worth 11.5 target
+  tokens per step; one-word oracle 5.76x at 8 users), so the bottleneck is drafter accuracy and cost, not the
+  verification scheme. Requirement for a stage 1 to beat the copier by 10% at 8 users (same cost model): a drafter
+  costing about 2 ms per step that predicts Qwen3's next Dravidian word with roughly 37% top-1 accuracy (Gemma 4
+  E4B: 23%, C76). Stage 1 (training a small multi-target text drafter) is not started; owner decision.
