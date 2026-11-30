@@ -5,37 +5,76 @@
   <img alt="IndicSpec: the word Telugu is 2 tokens in English but తెలుగు is 9 tokens for Qwen3" src="docs/assets/banner-light.svg" width="100%">
 </picture>
 
-**How well does speculative decoding survive Indic scripts, and why not?**<br>
+**How well does speculative decoding survive Indic scripts, why not, and how to fix it**<br>
 EAGLE-3 · DFlash · n-gram drafters &nbsp;·&nbsp; vLLM · SGLang &nbsp;·&nbsp; Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; one 24 GB laptop GPU
 
 [![CI](https://github.com/pratx1906/indicspec/actions/workflows/ci.yml/badge.svg)](https://github.com/pratx1906/indicspec/actions/workflows/ci.yml)
-![Status](https://img.shields.io/badge/status-D--035%20testing-eda100)
+![Status](https://img.shields.io/badge/status-final%20test%20running-eda100)
 ![Python](https://img.shields.io/badge/python-3.11%2B-2a78d6)
 ![vLLM](https://img.shields.io/badge/vLLM-0.34.0-2a78d6)
 ![SGLang](https://img.shields.io/badge/SGLang-0.5.23-2a78d6)
 ![GPU](https://img.shields.io/badge/GPU-RTX%205090%20Laptop%20%C2%B7%20sm__120-1baf7a)
 [![License](https://img.shields.io/badge/license-Apache--2.0-52514e)](LICENSE)
 
-[Short version](#the-short-version) · [New: Indic draft head](#new-a-trained-indic-draft-head--copier-hybrid-d-035-in-testing) · [Results](#results) · [Why it happens](#why-it-happens) · [Engineering](#engineering) · [Status](#engine--drafter-status) · [Reproduce](#quickstart) · [Roadmap](#roadmap) · [Docs](docs/README.md)
+[In one minute](#in-one-minute) · [Journey](#the-journey) · [What to use](#what-should-i-use) · [Short version](#the-short-version) · [New: Indic draft head](#new-a-trained-indic-draft-head--copier-hybrid-d-035-in-testing) · [Results](#results) · [Why it happens](#why-it-happens) · [Engineering](#engineering) · [Status](#engine--drafter-status) · [Reproduce](#quickstart) · [Roadmap](#roadmap) · [Docs](docs/README.md)
 
 </div>
 
 ---
 
-> [!IMPORTANT]
-> **Update, 30 November 2026: new work in testing (D-035).** We trained our own Indian-language draft head for
-> Qwen3-4B and combined it with the copier. On tuning prompts the combination is **3.8× faster than plain decoding
-> and 1.26× faster than the best previous drafter** at one user on Dravidian text. These are exploratory tuning
-> numbers; the pre-set test on report items has not been run yet. [Details below](#new-a-trained-indic-draft-head--copier-hybrid-d-035-in-testing).
-
 > [!NOTE]
-> **Status, 29 November 2026: all experiments are finished,** including the correctness checks and the fix experiments (D-031 to D-034); the recommended setup and the `fastserve` tool are in the [final report](docs/REPORT/final-report.md).
-> Two pre-registered (confirmatory) studies on Qwen3-4B and Qwen3-8B, plus four smaller exploratory checks. *Confirmatory* means the test and its pass/fail
-> rule were [written down and frozen](docs/PREREG.md) before the data existed; *exploratory* means they were not,
-> so treat those results as strong hints rather than proof. Every number traces to a raw log through the
-> [claim ledger](docs/CLAIMS.md). Full write-up: **[final report](docs/REPORT/final-report.md)**.
+> **Status, 30 November 2026.** The research study is finished (two pre-registered tests on Qwen3-4B and 8B).
+> The fixes we built are working; the newest one, our own Indian-language draft head, is **in its final test**.
+> Every number on this page traces to a raw log through the [claim ledger](docs/CLAIMS.md).
+> *Confirmed* = test and pass rule [frozen in advance](docs/PREREG.md). *Exploratory* = strong hint, not proof.
 
-## The problem
+## In one minute
+
+**The problem.** AI chatbots write one small word-piece (a *token*) at a time. Indian languages need **4–7× more
+tokens than English** for the same sentence, so answers in Tamil, Telugu, Kannada, Malayalam and Hindi are slower
+and cost more.
+
+**The usual fix.** *Speculative decoding*: a fast helper (a *drafter*) guesses the next few tokens and the big
+model checks them all at once. Right guesses mean several tokens for the price of one, with the same answer.
+
+**What we found.**
+- The drafters people actually deploy were built for English. On Dravidian languages the popular trained ones give
+  **almost no speed-up (0.97–1.12×)**, and the strongest one gets **slower than no drafter** once 8 users share the GPU.
+- The reason is the tokenizer: most Tamil or Telugu tokens are **pieces of a single letter**, and English-trained
+  drafters cannot even propose them.
+- Surprisingly, a **simple "copy from earlier text" drafter works best** on Dravidian text (~3×), because those
+  letter-pieces repeat a lot.
+
+**What we built.**
+- A **tuned copier setup** that is 1.4× faster again on Dravidian text and holds up under load (passes on 3 models).
+- **`fastserve`**, one command that measures every safe setting on your GPU and picks the fastest.
+- **Our own Indian-language draft head** for Qwen3-4B, plus a **hybrid** that copies when the answer repeats the
+  input and uses the head otherwise: **3.8× faster than no drafter, 1.26× faster than the best previous setup**
+  (one user, tuning test). Final test running now.
+
+## The journey
+
+| # | Step | What happened | Evidence |
+|---|---|---|---|
+| 1 | **Measure the problem** | Qwen3 needs 4.5× (Hindi) to 7.3× (Malayalam) the tokens of English; 52–81% of Indian-language tokens are fragments of one letter. | Confirmed · [why it happens](#why-it-happens) |
+| 2 | **Test the drafters people use** | On Qwen3-4B and 8B, in vLLM under real load: copier ~3× on Dravidian (1.4× English); DFlash 2.3× English but 1.1–1.6× Dravidian and slower than nothing at 8+ users; public EAGLE-3 heads ~1.0× on Dravidian. | Confirmed · [results](#results) |
+| 3 | **Explain why** | The EAGLE-3 heads' vocabularies hold 0–12.6% of the tokens that start a Dravidian letter, so even a perfect head is capped at 1.46–1.75 tokens per step. Models with Indian-friendly tokenizers (Gemma 4, Sarvam) make the gap almost vanish. | Confirmed + exploratory |
+| 4 | **Check it holds up** | Same picture with sampling, longer answers, a second engine (SGLang) and 17 open models. Thinking mode differs: Qwen3 reasons in English. | Exploratory |
+| 5 | **Fix 1: tune the copier** | vLLM's suffix drafter with *adaptive verification* (drafts less when the GPU is busy): **1.37× faster than the old copier** on Dravidian at 1 user, 2.23× at 8 users; passes on Qwen3-4B, Qwen3-8B and Gemma 4. | Exploratory · [D-032](docs/DECISIONS.md), C77–C79 |
+| 6 | **Fix 2: fill the copier's gaps** | A byte-completion drafter that finishes half-written letters when there is nothing to copy: real but small (+4–7%), below our 10% bar. | Exploratory · [D-034](docs/DECISIONS.md), C81–C84 |
+| 7 | **Fix 3: `fastserve`** | One command measures plain, copier, tuned copier and byte-completion on *your* model and prompts and picks the fastest setting that is never slower. Validated on two models not used elsewhere. | Exploratory · [D-033](docs/DECISIONS.md), C85 |
+| 8 | **Fix 4: train our own Indian head** | 92,400 audited, licence-clean prompts; Qwen3-4B's own answers; an EAGLE-3 head that gets **4.3–4.5 tokens per step** on Dravidian text (public heads: 1.1–1.25). A hybrid picks copier or head per request. | **In testing** · [details](#new-a-trained-indic-draft-head--copier-hybrid-d-035-in-testing) |
+
+## What should I use?
+
+| Your situation | Use | Why |
+|---|---|---|
+| Serving Indian languages on vLLM today | Tuned copier: `{"method": "suffix", "num_speculative_tokens": 24, "enable_adaptive_verification": true}` with `--attention-backend TRITON_ATTN` | Best fully tested setup; faster than no drafter at every load we tested on Qwen3-4B |
+| A different model or GPU | `python -m indicspec.fastserve tune --model <path>` | Measures on your hardware and prompts, picks the fastest safe setting |
+| Qwen3-4B, few users, mixed tasks | The copier + Indian head hybrid (arm A12) | 1.26× over the tuned copier at 1 user in tuning; final test pending |
+| Choosing a drafter in general | Check its vocabulary covers the script, measure per language and at your real load | English benchmark numbers do not carry over |
+
+## The problem in detail
 
 Chatbots write one token (a word piece) at a time. For the same sentence, Indian languages need **4–7× more
 tokens than English**, so Indian-language users wait longer and pay more for every answer.
@@ -494,6 +533,10 @@ On an NVIDIA RTX 5090 Laptop GPU (24 GB, `sm_120`), Qwen3 in bf16:
 | A3 | [`RedHatAI/Qwen3-8B-speculator.eagle3`](https://huggingface.co/RedHatAI/Qwen3-8B-speculator.eagle3), English, pruned vocab | ✅ | ❌ [unsupported variant](docs/ENGINE_STATUS.md) |
 | A4 | [`SwitchXDDD/multilingual-eagle3-qwen3-8b`](https://huggingface.co/SwitchXDDD/multilingual-eagle3-qwen3-8b), Hindi/Gujarati, pruned vocab | ✅ | ✅ |
 | A5 | [`z-lab/Qwen3-{4B,8B}-DFlash-b16`](https://huggingface.co/z-lab/Qwen3-8B-DFlash-b16), full vocab | ✅ ✅ | ✅ ✅ |
+| A7 | tuned copier: suffix decoding + adaptive verification (Triton attention) | ✅ | ❌ fixed draft count |
+| A9, A10 | byte-completion fallback on the tuned copier (our plug-in) | ✅ | ✅ external-corpus variant |
+| A11 | our Indian-language EAGLE-3 head for Qwen3-4B (H-ind) | ✅ | not yet tested |
+| A12 | our hybrid: tuned copier or H-ind per request (plug-in) | ✅ | ❌ needs a vLLM plug-in API |
 
 ## Quickstart
 
@@ -519,6 +562,9 @@ indicspec/
 │   ├── harness/     server launcher · VRAM guard · load generator · sweep runner · telemetry · equality checks
 │   ├── analysis/    token tax · coverage · oracle ceiling · per-position acceptance · pilot noise ·
 │   │                tuning · confirmatory tests · figures
+│   ├── drafters/    our vLLM plug-ins (script-aware copier, byte-completion, hybrid) · training-set builder
+│   │                and audit for the Indian draft head
+│   ├── fastserve.py one-command tuner: measures every safe setting on your GPU, picks the fastest
 │   └── data/        IndicSpec-Bench builders (FLORES via IndicGenBench · XQuAD-IN · Belebele · Aya)
 ├── configs/         pinned models, arms, engines, data sources, sweep configs
 ├── schemas/         JSON Schemas for request logs and run manifests
