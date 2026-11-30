@@ -26,6 +26,7 @@ Config::
 
 from __future__ import annotations
 
+import time
 from typing import TYPE_CHECKING, Any
 
 import torch
@@ -33,6 +34,8 @@ from vllm.logger import init_logger
 from vllm.v1.worker.gpu.spec_decode.eagle.config import Eagle3SpeculatorConfig
 from vllm.v1.worker.gpu.spec_decode.eagle.speculator import EagleSpeculator
 from vllm.v1.worker.gpu.spec_decode.suffix.speculator import SuffixSpeculator
+
+from indicspec.drafters.governor import DrafterBandit
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -87,6 +90,17 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
         self.suffix_min = float(opts.get("suffix_min", 2.0))
         self.heavy_reqs = int(opts.get("heavy_reqs", 4))
         self.suffix_len = int(opts.get("suffix_len", 0))
+        # mode "govern" (D-039): like "skip", but on steps where some requests need the head, a
+        # bandit picks head "on"/"off" per batch-size bucket from measured tokens per ms
+        # (indicspec.drafters.governor); no cost model to calibrate.
+        self.bandit = DrafterBandit(
+            min_samples=int(opts.get("gov_min_samples", 20)),
+            explore=float(opts.get("gov_explore", 0.05)),
+            ema=float(opts.get("gov_ema", 0.1)),
+        )
+        self._gov_pending: tuple[int, str, float] | None = None
+        self._last_tokens: int | None = None
+        self._gov_steps = 0
         self.suffix = SuffixSpeculator(vllm_config, device, req_states)
         self.used_suffix = torch.zeros(self.max_num_reqs, dtype=torch.bool, device=device)
         self.minus_one = torch.tensor(-1, dtype=torch.int32, device=device)
@@ -147,6 +161,8 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
         # The head's estimator learns only from steps that verified the head's draft.
         n = idx_mapping.shape[0]
         used = self.used_suffix[idx_mapping[:n].to(torch.int64)]
+        if self.mode == "govern" and n > 0:
+            self._last_tokens = int(num_sampled[:n].sum().item())
         zero = torch.zeros_like(num_sampled[:n])
         super().observe_verification(
             idx_mapping,
@@ -178,7 +194,7 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
         k = self.num_speculative_steps if num_speculative_tokens is None else num_speculative_tokens
         ke = max(1, min(self.eagle_steps, k))
         n = input_batch.num_reqs
-        if self.mode in ("gate", "skip") and not dummy_run and n > 0 and k > 0:
+        if self.mode in ("gate", "skip", "govern") and not dummy_run and n > 0 and k > 0:
             return self._propose_gated(
                 input_batch,
                 attn_metadata,
@@ -313,7 +329,21 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
                     expected_accepted(s_conf) >= self.suffix_min
                 )
             ke_run = 1 if bool(use.all()) else ke
-        if self.mode == "skip" and ke_run == 1:
+        if self.mode == "govern":
+            now = time.perf_counter()
+            if self._gov_pending is not None and self._last_tokens is not None:
+                pn, pmode, pt = self._gov_pending
+                self.bandit.update(pn, pmode, self._last_tokens, (now - pt) * 1000.0)
+            self._gov_pending = None
+            if ke_run != 1:  # some request needs the head: let the bandit decide
+                mode = self.bandit.choose(n)
+                self._gov_pending = (n, mode, now)
+                if mode == "off":
+                    ke_run = 1  # skip the head; those requests get the copier's draft
+            self._gov_steps += 1
+            if self._gov_steps % 5000 == 0:
+                logger.info("govern: %s", self.bandit.summary())
+        if self.mode in ("skip", "govern") and ke_run == 1:
             # skip mode: the head does not run at all on steps where every request uses the
             # suffix draft (its draft KV for those positions is left unwritten; drafts stay
             # lossless, the head may accept less right after a switch back to it)

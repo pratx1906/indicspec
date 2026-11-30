@@ -1,0 +1,35 @@
+# EXPLORATORY (D-039): drafter governor (A14) vs the tuned copier (A7) and the D-035 hybrid (A12), tuning split
+# (64 items per language as D-036, never report items), 1/8/32 users, ABBA (A7, A14, A14, A7) plus A12 once,
+# cool-down to 78 C.
+run_name: govern_d039_vllm_4b
+engine: vllm
+model: qwen3-4b
+split: tuning
+languages: [en, hi, ta, te, kn, ml]
+tasks: [chat, qa, summarisation, translation]
+cooldown_max_temp_c: 78
+arms:
+- arm: A7
+  label: abba1
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A14
+  label: abba1
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A12
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A14
+  label: abba2
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A7
+  label: abba2
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [1, 8, 32]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 256
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 32
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

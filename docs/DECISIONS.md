@@ -981,3 +981,18 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   items reused for exploratory tests, not held-out. (5) D-037's conclusion is narrowed to: our three short
   recipes (at most 3 GPU-hours, hard-label self-distillation, 18 QA items per language) did not hold quality;
   it does not show that retrofits cannot work. (6) D-035 at 1 user is 1.097x (bar 1.10), written as such.
+
+### D-039 (2026-12-01) Drafter governor: choose the drafter per step from measured speed (rule fixed before data)
+- **Why.** The D-035 hybrid lost to the copier under load (C89). Per-step cost beyond plain verification
+  (final_d035 cells): head alone 3.9 / 3.5 / ~0 ms at 1 / 8 / 32 users, hybrid 3.7 / 8.3 / 10.6 ms, so the
+  hybrid's cost under load is not the head's forward pass alone (extra verification of rejected drafts, two
+  drafters per step) and a fixed cost model mispredicts it.
+- **Design.** `src/indicspec/drafters/governor.py` (pure Python, CI-tested) and mode `govern` in
+  `vllm_hybrid.py` (arm A14): as A12 (copier when its match runs >= 10 tokens, head otherwise, head skipped
+  on all-copy steps), but on steps where some request would use the head, an epsilon-greedy bandit per
+  batch-size bucket (1, 2-3, 4-7, 8-15, 16-31, 32-63, 64+) picks head on/off from the measured tokens per ms
+  of earlier steps (20 samples per mode per bucket first, then 5% exploration).
+- **Test (tuning split only):** `configs/govern_d039_vllm_4b.yaml`, A7 and A14 in ABBA order, A12 once, 1/8/32
+  users, cool-down to 78 C. **Pass (to move to a report-item test):** Dravidian A14 / A7 at least 1.05 at 1 user
+  and at least 0.97 at 8 and 32 users (point estimates, per-repeat values reported), and A14 at least A12 at
+  8 and 32 users. Runs after D-038 finishes.
