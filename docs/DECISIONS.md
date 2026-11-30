@@ -1002,3 +1002,10 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   2.4-3.8x at 32). At 1 user Qwen + copier beats Gemma plain (0.60-0.85x). Repeats agree within 1-14%
   (heat controlled). Gemma's Indian-language translations score higher (chrF 58-63 vs 25-32), QA is similar,
   and none of its answers hit the 1,024-token cap (Qwen 9-21% on Dravidian). Supersedes C97 for the README.
+- **Outcome (2026-12-01, C101): fail.** The governor keeps the hybrid's gain at one user (1.07x the copier) and
+  beats the hybrid at 32 users (1.08x), but stays below the copier at 8 and 32 users (0.88x, 0.80x). Hypothesis:
+  a standing cost of carrying an EAGLE-3 head in the engine (extracting the target's auxiliary hidden states every
+  step, the plug-in's bookkeeping) that no per-step choice can remove. Diagnostic before any further governor
+  work: the same plug-in with the head forced off on every step (`gov_force: off`), against the copier, at 8 and
+  32 users. If it is still clearly below the copier, the overhead is structural and the fix belongs in request
+  routing (IndicRoute), not in-engine drafter selection.
