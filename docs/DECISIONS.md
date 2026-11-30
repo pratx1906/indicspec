@@ -905,3 +905,26 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   (same 384 tuning answers, same replay, same cost model) plus next-word top-1 accuracy on Dravidian answers.
   **Go rule (to build the vLLM plug-in):** projected Dravidian speed at 8 users >= 1.10x the copier's projection
   under the same assumptions (conservative count, best-case verify truncation for both). Reported either way.
+- **Stage 1 stopped (2026-11-30, owner).** The small text drafter was stopped at step ~5,400 of 11,238
+  (validation loss 2.38 at step 5,000) when the direction changed (D-037); it was not evaluated. Stage 1 has no
+  result.
+
+### D-037 (2026-11-30) Owner directive: the token tax is a compute problem; two papers (plan fixed before data)
+- **Reasoning** (full text: `docs/RESEARCH_PLAN.md`). From the fitted step cost (C80: 10.2 ms fixed + 0.14 ms
+  per token in the batch), speculative decoding saves time only below ~73 tokens per step; a lossless decoder
+  must process every output token through the full model, so compute per character has a floor of
+  (tokens per character) × (compute per token). Speculation refunds the token tax's latency at low load but
+  not its compute under multi-user load. The lever at every load is fewer tokens per word.
+- **Paper 1 (analysis):** the decomposition, the lossless floor, predicted vs measured crossovers, all D-0xx
+  drafters as tests of the bound. No new GPU data except one validation run.
+- **Paper 2 (method), kill test, fixed now:** extend Qwen3-4B's vocabulary with Indian-language word/syllable
+  tokens chosen by tokens saved on the D-035 answers (hi, ta, te, kn, ml); initialise new rows as the mean of
+  their constituent embeddings; train only new rows + LoRA adapters by self-distillation on the D-035 answers
+  (answer tokens only), at most ~3 GPU-hours. Evaluate on the D-036 tuning items (64 per language), greedy,
+  thinking off, against the original Qwen3-4B answers already generated (`results/raw/replay_d036/answers.jsonl`).
+  **Pass (all three):** (1) Dravidian tokens per word on the swapped model's own answers at most 0.4× the
+  original's; (2) quality non-inferior: translation chrF against references and QA gold-answer presence each
+  within 2 points of the original model's; (3) English chrF/QA within 2 points (no English regression).
+  **Reported, not gating:** word-level similarity to the original answers (exact agreement is not used as the
+  gate: even lossless drafters reproduce only ~55% of greedy answers exactly because of bf16 near-ties, C89).
+  If it passes: vLLM serving at 1/8/32 users (plain and with the tuned copier). If not: stop and report.
