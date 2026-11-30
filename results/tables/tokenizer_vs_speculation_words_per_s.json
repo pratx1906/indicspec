@@ -1,0 +1,146 @@
+[
+ {
+  "lang": "en",
+  "users": 1,
+  "qwen_plain": 62.219461204812575,
+  "qwen_copier": 95.6591449252858,
+  "gemma_plain": 52.112384655884085,
+  "gemma_copier": 70.659654498381
+ },
+ {
+  "lang": "en",
+  "users": 8,
+  "qwen_plain": 50.00868119596211,
+  "qwen_copier": 64.02411008813023,
+  "gemma_plain": 47.67336253129394,
+  "gemma_copier": 58.100016872236004
+ },
+ {
+  "lang": "en",
+  "users": 32,
+  "qwen_plain": 29.95395339621241,
+  "qwen_copier": 33.451288207406,
+  "gemma_plain": 31.1248606010982,
+  "gemma_copier": 43.21873519587729
+ },
+ {
+  "lang": "hi",
+  "users": 1,
+  "qwen_plain": 17.840774502539823,
+  "qwen_copier": 44.18695667717222,
+  "gemma_plain": 47.23914684727955,
+  "gemma_copier": 70.40461392471387
+ },
+ {
+  "lang": "hi",
+  "users": 8,
+  "qwen_plain": 14.513291968444726,
+  "qwen_copier": 32.10491166797596,
+  "gemma_plain": 39.96435255993168,
+  "gemma_copier": 64.96754228962948
+ },
+ {
+  "lang": "hi",
+  "users": 32,
+  "qwen_plain": 12.14399773493165,
+  "qwen_copier": 22.901888164046287,
+  "gemma_plain": 37.25847839564402,
+  "gemma_copier": 44.749391873500386
+ },
+ {
+  "lang": "ta",
+  "users": 1,
+  "qwen_plain": 8.555169964164715,
+  "qwen_copier": 32.60311819413122,
+  "gemma_plain": 28.100137982152674,
+  "gemma_copier": 46.345706254598085
+ },
+ {
+  "lang": "ta",
+  "users": 8,
+  "qwen_plain": 6.8501791535725465,
+  "qwen_copier": 19.9201033292887,
+  "gemma_plain": 24.75536618571755,
+  "gemma_copier": 42.68922531767134
+ },
+ {
+  "lang": "ta",
+  "users": 32,
+  "qwen_plain": 4.150340526704532,
+  "qwen_copier": 7.466320045388655,
+  "gemma_plain": 17.070753251892917,
+  "gemma_copier": 21.06946505961876
+ },
+ {
+  "lang": "te",
+  "users": 1,
+  "qwen_plain": 7.5805265476102734,
+  "qwen_copier": 27.80284903410421,
+  "gemma_plain": 24.010252530112986,
+  "gemma_copier": 41.67126016631355
+ },
+ {
+  "lang": "te",
+  "users": 8,
+  "qwen_plain": 6.819149280013693,
+  "qwen_copier": 15.264754164310954,
+  "gemma_plain": 22.44209845583587,
+  "gemma_copier": 38.672509632880704
+ },
+ {
+  "lang": "te",
+  "users": 32,
+  "qwen_plain": 4.906174359360679,
+  "qwen_copier": 5.748217065084241,
+  "gemma_plain": 18.333697190181063,
+  "gemma_copier": 24.901104399395546
+ },
+ {
+  "lang": "kn",
+  "users": 1,
+  "qwen_plain": 7.460359592548651,
+  "qwen_copier": 30.809291325812957,
+  "gemma_plain": 22.03203641841772,
+  "gemma_copier": 38.60674622738884
+ },
+ {
+  "lang": "kn",
+  "users": 8,
+  "qwen_plain": 5.873038594262571,
+  "qwen_copier": 19.633196036578855,
+  "gemma_plain": 19.822908773116993,
+  "gemma_copier": 34.95450017050537
+ },
+ {
+  "lang": "kn",
+  "users": 32,
+  "qwen_plain": 3.459623737016277,
+  "qwen_copier": 7.090182449147486,
+  "gemma_plain": 17.002642122510878,
+  "gemma_copier": 23.525741994526218
+ },
+ {
+  "lang": "ml",
+  "users": 1,
+  "qwen_plain": 6.8185623600635745,
+  "qwen_copier": 24.50124575957906,
+  "gemma_plain": 21.29144302373226,
+  "gemma_copier": 37.70569195827908
+ },
+ {
+  "lang": "ml",
+  "users": 8,
+  "qwen_plain": 5.2157386891523325,
+  "qwen_copier": 15.207875307851461,
+  "gemma_plain": 19.222581800159755,
+  "gemma_copier": 35.38389120988231
+ },
+ {
+  "lang": "ml",
+  "users": 32,
+  "qwen_plain": 3.214170669613562,
+  "qwen_copier": 5.865591997876522,
+  "gemma_plain": 15.891789950099554,
+  "gemma_copier": 23.04824645056499
+ }
+]

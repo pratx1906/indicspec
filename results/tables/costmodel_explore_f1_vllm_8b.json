@@ -1,0 +1,20 @@
+{
+  "fit_run": "explore_f1_vllm_8b",
+  "coef_ms": {
+    "a": 19.3353,
+    "b_per_token": 0.242215,
+    "e_per_kctx": 0.449605
+  },
+  "runs": {
+    "explore_f1_vllm_8b": {
+      "cells": 54,
+      "median_abs_rel_error": 0.170954,
+      "rank_corr": 0.781742
+    },
+    "explore_b1_vllm_qwen3-8b": {
+      "cells": 54,
+      "median_abs_rel_error": 0.198121,
+      "rank_corr": 0.785401
+    }
+  }
+}
