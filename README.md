@@ -15,7 +15,7 @@ Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; Qwen3
 ![GPU](https://img.shields.io/badge/GPU-RTX%205090%20Laptop%20%C2%B7%20sm__120-1baf7a)
 [![License](https://img.shields.io/badge/license-Apache--2.0-52514e)](LICENSE)
 
-[TL;DR](#tldr) · [Main results](#main-results) · [What we built](#what-we-built) · [Findings](#key-findings) · [Reproduce](#reproduce) · [Status](#status) · [Full report](docs/REPORT/final-report.md)
+[TL;DR](#tldr) · [Main results](#main-results) · [Objective](#objective) · [What we built](#what-we-built) · [Findings](#key-findings) · [Reproduce](#reproduce) · [Status](#status) · [Technical summary](docs/TECHNICAL.md) · [Full report](docs/REPORT/final-report.md)
 
 </div>
 
@@ -56,6 +56,26 @@ Speed-up over plain decoding (higher is better) on Qwen3, greedy decoding, 256-t
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/confirm-load-dark.svg">
   <img alt="DFlash speed-up at 1, 8 and 32 users. English 2.26, 1.33, 0.73; Hindi 1.82, 1.16, 0.69; Tamil 1.56, 1.00, 0.51; Telugu 1.50, 0.96, 0.53; Kannada 1.30, 0.88, 0.51; Malayalam 1.11, 0.76, 0.40" src="docs/assets/confirm-load-light.svg" width="100%">
 </picture>
+
+## Objective
+
+**Inference engineering** is the work of making a trained model answer faster and cheaper on real hardware,
+without changing its answers: batching, memory, kernels, and the decoding algorithm itself. Its main cost is
+that a large language model writes **one token per forward pass**, and each pass is limited by reading the
+weights from memory, not by compute.
+
+**Speculative decoding** breaks that limit. A cheap drafter proposes the next *k* tokens; the target model scores
+all *k* in **one** forward pass and keeps the longest prefix it agrees with, plus one token of its own. Output is
+unchanged (exactly, under greedy decoding; in distribution, under rejection sampling). The gain depends on one
+number, **τ, the tokens accepted per step**, and on what drafting and verifying cost at the current load.
+
+**This project asks** whether that works for the languages where generation is most expensive. Indian scripts
+cost 4–7× more tokens per sentence, so they should benefit most, but they also break the assumptions drafters are
+built on. The goals: (1) measure it rigorously in production engines under load, (2) explain it from the
+tokenizer up, and (3) build drafters that close the gap.
+
+For researchers: definitions, estimators, the mechanism, training recipe, algorithms, protocol and threats to
+validity are in the **[technical summary](docs/TECHNICAL.md)**.
 
 ## What we built
 
