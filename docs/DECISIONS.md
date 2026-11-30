@@ -941,3 +941,19 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   constant learning rate, no guard against drift) and undersized new embeddings. A longer run of the same recipe
   is not justified. Any redesign (norm-matched init, KL to the original model, decaying rate, held-out loss
   tracked during training) is a new decision with its own rule.
+- **Amendment 1, recipe v2 pilot (2026-12-01, owner: option A; rule fixed before its data).** Recipe v2: the
+  original Qwen3-4B weights are frozen (no adapters), so English text cannot drift; new words get separate input
+  and output rows (untied, original rows stay tied); input rows start as the mean of their pieces rescaled to the
+  original rows' median norm; output rows start as a copy of the word's first piece; one decaying learning rate
+  (cosine); the D-037 probe's held-out per-character loss is measured at step 0 and every 100 updates on a fixed
+  subset (80 Indian-language, 20 English answers). Variant v2b (only if v2a stalls): v2a plus rank-16 adapters at
+  a 10x lower rate. **Go rule for a long run:** within a 40-minute pilot the held-out Indian-language loss falls at
+  successive checks and ends at least 25% below the first recipe's 0.299 nats/char (<= 0.224), with English within
+  2% of the original (<= 0.047). Otherwise the method stops and Paper 1 is written.
+- **Outcome, recipe v2 pilots (2026-12-01, C94): no-go; the tokenizer-swap method stops.** Freezing the model
+  protects English (it even improves, 0.046 -> 0.036), but the held-out Indian-language loss falls too slowly:
+  0.594 nats/char after 40 minutes with adapters (bar 0.224; original model 0.126), and 1.17 without adapters.
+  Across all three recipes the swapped model stays 2.4-4.7x worse per character than the original on held-out
+  Indian-language text. Conclusion recorded for Paper 1: cheaply retrofitting a low-fertility vocabulary onto a
+  trained high-fertility model does not preserve quality within single-GPU budgets; fixing the token tax needs
+  tokenizer-aware (pre)training. Next: Paper 1 (owner-approved plan, D-037).

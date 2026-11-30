@@ -1,0 +1,11 @@
+eval step 0 {'indic': 1.5809581079867194, 'en': 0.04636191534747947}
+eval step 100 4.9 min {'indic': 1.309703326308189, 'en': 0.046353568843699657} skipped 28
+eval step 200 9.3 min {'indic': 1.1727886864669215, 'en': 0.04635925073969266} skipped 48
+[2026-12-01T00:55:14+05:30] v2a stopped early by plan at step ~200 (held-out indic 1.58 -> 1.31 -> 1.17, target 0.224 out of reach)
+eval step 0 {'indic': 1.5809581079867194, 'en': 0.04636191534747947}
+eval step 100 7.9 min {'indic': 0.86026374167572, 'en': 0.04502311191166143} skipped 28
+eval step 200 15.0 min {'indic': 0.7541298960073226, 'en': 0.037793013218764895} skipped 48
+eval step 300 22.8 min {'indic': 0.6761162282912402, 'en': 0.03596787981870763} skipped 66
+eval step 400 30.0 min {'indic': 0.6312305267339406, 'en': 0.03567376284218586} skipped 94
+eval step 500 36.2 min {'indic': 0.6019258014283804, 'en': 0.03554940701730441} skipped 113
+eval final step 552 {'indic': 0.5937810289704546, 'en': 0.03557127980309737}
