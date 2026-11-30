@@ -80,6 +80,12 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
         opts: dict[str, Any] = dict(spec.speculator_options or {})
         self.eagle_steps = max(1, min(int(opts.get("eagle_steps", 5)), self.num_speculative_steps))
         self.margin = float(opts.get("margin", 0.0))
+        # mode "gate" (v2): decide from the suffix draft first; when every request in the batch
+        # takes the suffix draft, the head only runs its first step (keeps its KV cache current)
+        # and skips its multi-step decode. Above ``heavy_reqs`` requests the head is always used.
+        self.mode = str(opts.get("mode", "both"))
+        self.suffix_min = float(opts.get("suffix_min", 2.0))
+        self.heavy_reqs = int(opts.get("heavy_reqs", 4))
         self.suffix = SuffixSpeculator(vllm_config, device, req_states)
         self.used_suffix = torch.zeros(self.max_num_reqs, dtype=torch.bool, device=device)
         self.minus_one = torch.tensor(-1, dtype=torch.int32, device=device)
@@ -113,6 +119,13 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
     def _decode(self, *args: Any, **kwargs: Any) -> None:
         args = self._clamp_steps(args, kwargs)
         super()._decode(*args, **kwargs)
+
+    def _run_multi_step_decode(self, *args: Any, **kwargs: Any) -> None:
+        # gate mode: a one-token head draft needs no multi-step decode (and no graph replay)
+        steps = kwargs.get("num_speculative_steps", args[-1] if args else None)
+        if steps is not None and int(steps) <= 1:
+            return
+        super()._run_multi_step_decode(*args, **kwargs)
 
     # --- request lifecycle: forward to both drafters ---
     def add_request(self, req_index: int) -> None:
@@ -164,6 +177,27 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
         k = self.num_speculative_steps if num_speculative_tokens is None else num_speculative_tokens
         ke = max(1, min(self.eagle_steps, k))
         n = input_batch.num_reqs
+        if self.mode == "gate" and not dummy_run and n > 0 and k > 0:
+            return self._propose_gated(
+                input_batch,
+                attn_metadata,
+                slot_mappings,
+                last_hidden_states,
+                aux_hidden_states,
+                num_sampled,
+                num_rejected,
+                last_sampled,
+                next_prefill_tokens,
+                temperature,
+                seeds,
+                dp_sync_state,
+                mm_inputs,
+                is_profile,
+                num_speculative_tokens,
+                k,
+                ke,
+                n,
+            )
         head = super().propose(
             input_batch,
             attn_metadata,
@@ -218,6 +252,87 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
         req = input_batch.idx_mapping[:n].to(torch.int64)
         self.used_suffix[req] = use
         # The suffix drafter's statistics learn only from steps that verified its draft.
+        lb = self.suffix.last_bucket
+        lb[req] = torch.where(use, lb[req], self.minus_one)
+        return self.draft_tokens[:n]
+
+    def _propose_gated(
+        self,
+        input_batch: InputBatch,
+        attn_metadata: Any,
+        slot_mappings: Any,
+        last_hidden_states: torch.Tensor,
+        aux_hidden_states: list[torch.Tensor] | None,
+        num_sampled: torch.Tensor,
+        num_rejected: torch.Tensor,
+        last_sampled: torch.Tensor,
+        next_prefill_tokens: torch.Tensor,
+        temperature: torch.Tensor,
+        seeds: torch.Tensor,
+        dp_sync_state: Any,
+        mm_inputs: Any,
+        is_profile: bool,
+        num_speculative_tokens: int | None,
+        k: int,
+        ke: int,
+        n: int,
+    ) -> torch.Tensor:
+        """Suffix first; the head drafts its full chain only if a request in the batch needs it."""
+        self.suffix.propose(
+            input_batch,
+            attn_metadata,
+            slot_mappings,
+            last_hidden_states,
+            aux_hidden_states,
+            num_sampled,
+            num_rejected,
+            last_sampled,
+            next_prefill_tokens,
+            temperature,
+            seeds,
+            dp_sync_state,
+            False,
+            False,
+            mm_inputs,
+            is_profile,
+            num_speculative_tokens,
+        )
+        s_conf = self.suffix.draft_token_confidence_probs[:n]
+        if n > self.heavy_reqs:
+            use = torch.zeros(n, dtype=torch.bool, device=s_conf.device)
+            ke_run = ke
+        else:
+            use = (self.suffix.num_valid[:n] > 0) & (expected_accepted(s_conf) >= self.suffix_min)
+            ke_run = 1 if bool(use.all()) else ke
+        super().propose(
+            input_batch,
+            attn_metadata,
+            slot_mappings,
+            last_hidden_states,
+            aux_hidden_states,
+            num_sampled,
+            num_rejected,
+            last_sampled,
+            next_prefill_tokens,
+            temperature,
+            seeds,
+            dp_sync_state,
+            False,
+            False,
+            mm_inputs,
+            is_profile,
+            ke_run,
+        )
+        conf = self.draft_token_confidence_probs
+        if ke_run < self.num_speculative_steps:
+            self.draft_tokens[:n, ke_run:] = self.draft_tokens[:n, ke_run - 1 : ke_run]
+            conf[:n, ke_run:] = 0.0
+        self.draft_tokens[:n] = torch.where(
+            use[:, None], self.suffix.drafts[:n], self.draft_tokens[:n]
+        )
+        conf[:n] = torch.where(use[:, None], s_conf, conf[:n])
+        req = input_batch.idx_mapping[:n].to(torch.int64)
+        self.used_suffix[req] = use
         lb = self.suffix.last_bucket
         lb[req] = torch.where(use, lb[req], self.minus_one)
         return self.draft_tokens[:n]

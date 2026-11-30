@@ -25,6 +25,18 @@ arms:
 - arm: A12
   label: fix1
   server_args: [--attention-backend, TRITON_ATTN]
+# gate: suffix decided first; head runs its full chain only when needed; head always above 4 requests
+- arm: A12
+  label: gate
+  spec_override:
+    speculator_options: {eagle_steps: 5, mode: gate, suffix_min: 2.0, heavy_reqs: 4}
+  server_args: [--attention-backend, TRITON_ATTN]
+# gate2: gate never chose the suffix (its statistics only learn from its own drafts and started below 2.0)
+- arm: A12
+  label: gate2
+  spec_override:
+    speculator_options: {eagle_steps: 5, mode: gate, suffix_min: 0.3, heavy_reqs: 4}
+  server_args: [--attention-backend, TRITON_ATTN]
 concurrency: [1, 8]
 repeats: 1
 load_mode: closed_loop
