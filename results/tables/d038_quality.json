@@ -1,0 +1,74 @@
+{
+ "gemma-4-e4b|en": {
+  "capped": 0.0,
+  "chrf": 66.7,
+  "qa_gold": 94.4,
+  "n": 58
+ },
+ "gemma-4-e4b|hi": {
+  "capped": 0.0,
+  "chrf": 65.0,
+  "qa_gold": 66.7,
+  "n": 58
+ },
+ "gemma-4-e4b|kn": {
+  "capped": 0.0,
+  "chrf": 59.3,
+  "qa_gold": 88.9,
+  "n": 58
+ },
+ "gemma-4-e4b|ml": {
+  "capped": 0.0,
+  "chrf": 61.8,
+  "qa_gold": 66.7,
+  "n": 58
+ },
+ "gemma-4-e4b|ta": {
+  "capped": 0.0,
+  "chrf": 62.5,
+  "qa_gold": 88.9,
+  "n": 58
+ },
+ "gemma-4-e4b|te": {
+  "capped": 0.0,
+  "chrf": 58.3,
+  "qa_gold": 66.7,
+  "n": 58
+ },
+ "qwen3-4b|en": {
+  "capped": 0.0,
+  "chrf": 57.6,
+  "qa_gold": 94.4,
+  "n": 58
+ },
+ "qwen3-4b|hi": {
+  "capped": 3.4,
+  "chrf": 45.7,
+  "qa_gold": 50.0,
+  "n": 58
+ },
+ "qwen3-4b|kn": {
+  "capped": 20.7,
+  "chrf": 25.0,
+  "qa_gold": 88.9,
+  "n": 58
+ },
+ "qwen3-4b|ml": {
+  "capped": 20.7,
+  "chrf": 25.9,
+  "qa_gold": 61.1,
+  "n": 58
+ },
+ "qwen3-4b|ta": {
+  "capped": 6.9,
+  "chrf": 32.1,
+  "qa_gold": 88.9,
+  "n": 58
+ },
+ "qwen3-4b|te": {
+  "capped": 13.8,
+  "chrf": 31.4,
+  "qa_gold": 66.7,
+  "n": 58
+ }
+}

@@ -32,9 +32,9 @@ Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; Qwen3
   fastest safe setting), `taxcheck` (measures any tokenizer's tax), and our own Indian-language draft head + hybrid
   (3.7× faster than plain decoding for one user, but slower than the copier with many users).
 - **The deeper finding:** speculative decoding refunds the token tax's *delay*, not its *compute*. With 32 users,
-  Gemma 4 (an Indian-friendly tokenizer, no drafter) answers Dravidian text **1.8–3.2× faster** per user than
-  Qwen3-4B with its best drafter; with one user Qwen3 + drafter is faster. Exploratory; a controlled rerun is
-  running ([C97](docs/CLAIMS.md), D-038).
+  Gemma 4 (an Indian-friendly tokenizer, no drafter) answers Dravidian text **1.9–2.6× faster** per user than
+  Qwen3-4B with its best drafter, with better translations and no truncated answers; with one user Qwen3 +
+  drafter is faster. Controlled rerun, exploratory ([C99, C100](docs/CLAIMS.md)).
 - **Everything is traceable:** pre-registered tests, append-only raw logs, and a [claim ledger](docs/CLAIMS.md) row
   for every number.
 
@@ -150,9 +150,10 @@ flowchart LR
    translation (2.5× vs 1.3×). The hybrid exists to pick per request.
 7. **Speculation refunds delay, not compute.** On this laptop GPU a step costs ~10 ms fixed + 0.14 ms per token
    in the batch (Qwen3-4B, fitted; 8B: 19 ms + 0.24 ms, holdout error ~20%), so the acceptance needed to break
-   even rises with load. With 32 users, Gemma 4 E4B (3 tokens per Telugu word) without a drafter is 1.8–3.2×
-   faster per user on Dravidian text than Qwen3-4B (11 tokens per word) with its best drafter; with one user the
-   drafter wins (exploratory, [C96, C97](docs/CLAIMS.md), [research plan](docs/RESEARCH_PLAN.md)).
+   even rises with load. With 32 users, Gemma 4 E4B (3 tokens per Telugu word) without a drafter is 1.9–2.6×
+   faster per user on Dravidian text than Qwen3-4B (11 tokens per word) with its best drafter (2.4–3.8× with the
+   copier on both); with one user the drafter wins. Same session, fresh prompts, two repeats; Gemma's
+   translations also score higher (exploratory, [C96, C99, C100](docs/CLAIMS.md), [research plan](docs/RESEARCH_PLAN.md)).
 8. **Holds under other settings:** sampling, 1,024-token answers and SGLang give the same picture. Thinking mode
    differs: Qwen3 reasons in English even when asked in Tamil.
 
@@ -181,7 +182,7 @@ Checked against prior work on 2026-12-01 (search log and links in [docs/RESEARCH
 
 | Finding | Status | Closest prior work |
 |---|---|---|
-| A good-tokenizer model without a drafter beats a high-fertility model with its best drafter once many users share the GPU (crossover near 8 users) | **New**, nothing similar found | Token-tax counts ([arXiv 2611.13058](https://arxiv.org/abs/2611.13058)) measure tokens, not serving |
+| A good-tokenizer model without a drafter beats a high-fertility model with its best drafter once many users share the GPU (crossover between 8 and 32 users) | **New**, nothing similar found | Token-tax counts ([arXiv 2611.13058](https://arxiv.org/abs/2611.13058)) measure tokens, not serving |
 | Speculation refunds the token tax's latency, not its compute | **New** framing | Linear step-cost models ([SmartSpec](https://arxiv.org/html/2406.14066v1)); speculation fading at high batch ([MagicDec](https://arxiv.org/abs/2408.11049)) |
 | Dravidian scripts under 1/8/32 users in production engines; character-start coverage of EAGLE-3 draft vocabularies; copier wins because byte fragments repeat | Partly new | Hindi/Gujarati EAGLE-3 head ([SwitchXDDD](https://huggingface.co/SwitchXDDD/multilingual-eagle3-qwen3-8b)), fertility-aware n-gram drafting for Ukrainian ([DictSpec](https://aclanthology.org/2026.unlp-1.15/)), batch-1 multilingual studies ([arXiv 2605.30580](https://arxiv.org/html/2605.30580v1)) |
 | Load-aware speculation, vocabulary retrofits, token-tax tools, cross-tokenizer drafting | Already known; we use or reproduce them | vLLM adaptive verification, [Nightjar](https://arxiv.org/html/2512.22420v2), [Tejaswi et al. 2024](https://arxiv.org/html/2406.14670v2), [tokentax](https://pypi.org/project/tokentax/), [TokenTiming](https://arxiv.org/abs/2510.15545) |

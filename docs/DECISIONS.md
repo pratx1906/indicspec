@@ -996,3 +996,9 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   users, cool-down to 78 C. **Pass (to move to a report-item test):** Dravidian A14 / A7 at least 1.05 at 1 user
   and at least 0.97 at 8 and 32 users (point estimates, per-repeat values reported), and A14 at least A12 at
   8 and 32 users. Runs after D-038 finishes.
+- **Outcome (2026-12-01, C99, C100).** The controlled rerun confirms the direction and gives defensible
+  numbers: at 32 users Gemma 4 E4B without a drafter is 1.9-2.6x faster per user on Dravidian text than
+  Qwen3-4B with the tuned copier; with the copier on both, Gemma leads at every load (1.15-1.75x at 1 user,
+  2.4-3.8x at 32). At 1 user Qwen + copier beats Gemma plain (0.60-0.85x). Repeats agree within 1-14%
+  (heat controlled). Gemma's Indian-language translations score higher (chrF 58-63 vs 25-32), QA is similar,
+  and none of its answers hit the 1,024-token cap (Qwen 9-21% on Dravidian). Supersedes C97 for the README.
