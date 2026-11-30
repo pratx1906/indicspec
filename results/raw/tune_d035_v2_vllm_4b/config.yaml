@@ -1,0 +1,75 @@
+# EXPLORATORY (D-035, tuning split): choose the final hybrid setting before the pre-set test.
+# Copier (A7), head alone (A11 k5), gated hybrid (A12 gate2) and the skip hybrid (head not run on steps
+# where every request uses the suffix draft), at 1, 8 and 32 users; pre-cell cool-down to 78 C; the
+# copier and the skip hybrid are run twice in ABBA order (A7, skip, skip, A7) to expose thermal drift.
+run_name: tune_d035_v2_vllm_4b
+engine: vllm
+model: qwen3-4b
+split: tuning
+languages: [en, hi, ta, te, kn, ml]
+tasks: [chat, qa, summarisation, translation]
+cooldown_max_temp_c: 78
+arms:
+- arm: A0
+- arm: A7
+  label: abba1
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A12
+  label: skip-abba1
+  spec_override:
+    speculator_options: {eagle_steps: 5, mode: skip, suffix_min: 0.3, heavy_reqs: 4}
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A11
+  label: k5
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A12
+  label: gate2
+  spec_override:
+    speculator_options: {eagle_steps: 5, mode: gate, suffix_min: 0.3, heavy_reqs: 4}
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A12
+  label: skip-abba2
+  spec_override:
+    speculator_options: {eagle_steps: 5, mode: skip, suffix_min: 0.3, heavy_reqs: 4}
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A7
+  label: abba2
+  server_args: [--attention-backend, TRITON_ATTN]
+# skip3 (added after the first pass): no load switch (copier wins QA/summaries at every load) and a higher
+# suffix bar so translation goes to the head
+- arm: A12
+  label: skip3
+  spec_override:
+    speculator_options: {eagle_steps: 5, mode: skip, suffix_min: 2.5, heavy_reqs: 999}
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A12
+  label: skip-t10
+  spec_override:
+    speculator_options: {eagle_steps: 5, mode: skip, suffix_min: 1.0, heavy_reqs: 999}
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A12
+  label: skip-t15
+  spec_override:
+    speculator_options: {eagle_steps: 5, mode: skip, suffix_min: 1.5, heavy_reqs: 999}
+  server_args: [--attention-backend, TRITON_ATTN]
+# match-length rule: copier when its match continues for >= suffix_len tokens, else the head
+- arm: A12
+  label: len4
+  spec_override:
+    speculator_options: {eagle_steps: 5, mode: skip, suffix_len: 4, heavy_reqs: 999}
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A12
+  label: len10
+  spec_override:
+    speculator_options: {eagle_steps: 5, mode: skip, suffix_len: 10, heavy_reqs: 999}
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [1, 8, 32]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 256
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 16
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

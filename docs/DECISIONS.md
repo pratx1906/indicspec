@@ -851,3 +851,13 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   head ran all K = 24 steps whatever step count was requested (27.7 ms per step vs 16.6 for the head alone);
   `vllm_hybrid.py` now clamps the head's decode step count to `eagle_steps` (17.1 ms per step), arm label
   A12.fix1. Neither the pass rule nor the evaluation design changed.
+- **Amendment 3 (2026-11-30, before any report item is run with a D-035 drafter).** *Final hybrid setting*
+  (tuning split, `tune_d035_v2_vllm_4b`, C88): `mode: skip, suffix_len: 10, eagle_steps: 5`. Per request and step
+  the suffix draft is used when the suffix drafter's match continues for at least 10 tokens, otherwise the head's;
+  the head is not run on steps where every request uses the suffix draft. Rejected on the tuning split: forcing
+  the head above 4 requests (loses the copier's QA/summary gains under load), and choosing by the suffix
+  drafter's online confidences (they only update when the suffix draft is chosen, so they freeze; thresholds 0.3,
+  1.0, 1.5, 2.5 all fail). A12 in `configs/arms.yaml` carries this setting; the pre-set test is
+  `configs/final_d035_vllm_4b.yaml` (A0, A7 ABBA, A12 ABBA, A11, A13). *H-en:* trained on the same number of
+  training tokens as H-ind (first rows of its set), one epoch (`scripts/d035_final_chain.sh`). Neither has run yet
+  (owner: do not start training yet).

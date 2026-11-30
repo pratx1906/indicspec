@@ -86,6 +86,7 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
         self.mode = str(opts.get("mode", "both"))
         self.suffix_min = float(opts.get("suffix_min", 2.0))
         self.heavy_reqs = int(opts.get("heavy_reqs", 4))
+        self.suffix_len = int(opts.get("suffix_len", 0))
         self.suffix = SuffixSpeculator(vllm_config, device, req_states)
         self.used_suffix = torch.zeros(self.max_num_reqs, dtype=torch.bool, device=device)
         self.minus_one = torch.tensor(-1, dtype=torch.int32, device=device)
@@ -177,7 +178,7 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
         k = self.num_speculative_steps if num_speculative_tokens is None else num_speculative_tokens
         ke = max(1, min(self.eagle_steps, k))
         n = input_batch.num_reqs
-        if self.mode == "gate" and not dummy_run and n > 0 and k > 0:
+        if self.mode in ("gate", "skip") and not dummy_run and n > 0 and k > 0:
             return self._propose_gated(
                 input_batch,
                 attn_metadata,
@@ -302,8 +303,25 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
             use = torch.zeros(n, dtype=torch.bool, device=s_conf.device)
             ke_run = ke
         else:
-            use = (self.suffix.num_valid[:n] > 0) & (expected_accepted(s_conf) >= self.suffix_min)
+            if self.suffix_len > 0:
+                # match-length rule: the suffix draft is used when the copier found a match of at
+                # least ``suffix_len`` tokens (copying text); unlike its online confidences this
+                # signal does not depend on the suffix draft having been chosen before
+                use = self.suffix.num_valid[:n] >= self.suffix_len
+            else:
+                use = (self.suffix.num_valid[:n] > 0) & (
+                    expected_accepted(s_conf) >= self.suffix_min
+                )
             ke_run = 1 if bool(use.all()) else ke
+        if self.mode == "skip" and ke_run == 1:
+            # skip mode: the head does not run at all on steps where every request uses the
+            # suffix draft (its draft KV for those positions is left unwritten; drafts stay
+            # lossless, the head may accept less right after a switch back to it)
+            req = input_batch.idx_mapping[:n].to(torch.int64)
+            self.draft_tokens[:n] = self.suffix.drafts[:n]
+            self.draft_token_confidence_probs[:n] = s_conf
+            self.used_suffix[req] = True
+            return self.draft_tokens[:n]
         super().propose(
             input_batch,
             attn_metadata,

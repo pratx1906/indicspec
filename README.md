@@ -9,18 +9,24 @@
 EAGLE-3 · DFlash · n-gram drafters &nbsp;·&nbsp; vLLM · SGLang &nbsp;·&nbsp; Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; one 24 GB laptop GPU
 
 [![CI](https://github.com/pratx1906/indicspec/actions/workflows/ci.yml/badge.svg)](https://github.com/pratx1906/indicspec/actions/workflows/ci.yml)
-![Status](https://img.shields.io/badge/status-final%20checks-eda100)
+![Status](https://img.shields.io/badge/status-D--035%20testing-eda100)
 ![Python](https://img.shields.io/badge/python-3.11%2B-2a78d6)
 ![vLLM](https://img.shields.io/badge/vLLM-0.34.0-2a78d6)
 ![SGLang](https://img.shields.io/badge/SGLang-0.5.23-2a78d6)
 ![GPU](https://img.shields.io/badge/GPU-RTX%205090%20Laptop%20%C2%B7%20sm__120-1baf7a)
 [![License](https://img.shields.io/badge/license-Apache--2.0-52514e)](LICENSE)
 
-[Short version](#the-short-version) · [Results](#results) · [Why it happens](#why-it-happens) · [Engineering](#engineering) · [Status](#engine--drafter-status) · [Reproduce](#quickstart) · [Roadmap](#roadmap) · [Docs](docs/README.md)
+[Short version](#the-short-version) · [New: Indic draft head](#new-a-trained-indic-draft-head--copier-hybrid-d-035-in-testing) · [Results](#results) · [Why it happens](#why-it-happens) · [Engineering](#engineering) · [Status](#engine--drafter-status) · [Reproduce](#quickstart) · [Roadmap](#roadmap) · [Docs](docs/README.md)
 
 </div>
 
 ---
+
+> [!IMPORTANT]
+> **Update, 30 November 2026: new work in testing (D-035).** We trained our own Indian-language draft head for
+> Qwen3-4B and combined it with the copier. On tuning prompts the combination is **3.8× faster than plain decoding
+> and 1.26× faster than the best previous drafter** at one user on Dravidian text. These are exploratory tuning
+> numbers; the pre-set test on report items has not been run yet. [Details below](#new-a-trained-indic-draft-head--copier-hybrid-d-035-in-testing).
 
 > [!NOTE]
 > **Status, 29 November 2026: all experiments are finished,** including the correctness checks and the fix experiments (D-031 to D-034); the recommended setup and the `fastserve` tool are in the [final report](docs/REPORT/final-report.md).
@@ -64,6 +70,46 @@ script, measure it per language, and measure it at your real load. An English be
 - **Dravidian:** Tamil (ta), Telugu (te), Kannada (kn), Malayalam (ml). Also tested: Hindi (hi), English (en).
 - **H1–H4, G1, G2:** the pre-registered hypotheses and gates in [PREREG](docs/PREREG.md).
 </details>
+
+## New: a trained Indic draft head + copier hybrid (D-035, in testing)
+
+> [!WARNING]
+> Exploratory, **tuning split only**. The design and pass rule were fixed in advance
+> ([D-035](docs/DECISIONS.md)), but the pre-set test on report items and the English-only control head are
+> still to run. Numbers: [C86, C87, C88](docs/CLAIMS.md).
+
+**What we built**
+
+| Piece | What it is |
+|---|---|
+| Training set | 92,400 prompts from licence-clean sources (Aya, IndicQA, IndicAlign, XorQA-IN, Wikipedia, UltraChat), checked against the benchmark for leakage; Qwen3-4B's own answers, audited for loops and wrong language. Indic head: 44,796 conversations (Tamil, Telugu, Kannada, Malayalam ~7,300-7,600 each, Hindi 3,000, English 12,000). |
+| H-ind head | An EAGLE-3 draft head for Qwen3-4B trained with vLLM Speculators on those answers (1 epoch, 24,689 steps, stopped when accuracy plateaued). Held-out accuracy: next token 0.78, two in a row 0.63, three in a row 0.53. |
+| Hybrid drafter | A vLLM plug-in ([`vllm_hybrid.py`](src/indicspec/drafters/vllm_hybrid.py)): per request and step it uses the copier when the copier has a match of 10+ tokens, otherwise the head; the head does not run on steps where every request copies. |
+
+**What it does** (Qwen3-4B, vLLM, tuning split, 16 prompts per language, chat/QA/summaries/translation, 256 tokens)
+
+| Dravidian (ta, te, kn, ml) | 1 user | 8 users | 32 users |
+|---|---|---|---|
+| Copier (suffix + adaptive verification, previous best) | 3.00× | 2.88× | 2.27× |
+| Head alone | 3.02× | 2.09× | 2.08× |
+| **Hybrid** | **3.78×** | 2.67× | 2.05× |
+| Hybrid ÷ copier [95% CI] | **1.26 [1.19, 1.34]** | 0.93 [0.85, 1.01] | 0.90 [0.79, 1.03] |
+
+Speed-ups are against plain decoding on the same prompts. English at 1 user: hybrid ÷ copier 1.10; Hindi 1.15.
+
+**What we learned**
+
+- The head learned Dravidian text: **τ 4.3-4.5** tokens accepted per step, against 1.10-1.25 for the public
+  English-trained EAGLE-3 heads ([C64-C67](docs/CLAIMS.md)).
+- The two drafters are good at different things: the copier wins when the answer repeats the input (summaries
+  5-6×, QA), the head wins when there is nothing to copy (translation 2.5× vs 1.3×). The hybrid's job is to pick.
+- Picking by the copier's learned confidence failed: those statistics only update when the copier is chosen, so
+  they froze. Picking by match length works.
+- Two engineering fixes on the way: vLLM's captured CUDA graph ran all 24 head steps per iteration (fixed by
+  clamping), and skipping the head entirely on copy steps removes its per-step cost.
+
+**Still to do:** the pre-set test on 50 report items per language with ABBA repeats (A0, A7, A11, A12), and the
+English-only control head (A13) to show whether the gain comes from the Indian-language training.
 
 ## Results
 
@@ -503,7 +549,9 @@ indicspec/
 - [x] Class-level acceptance from engine traces (H3, G2) and load crossover per language (H4)
 - [ ] Coverage-split acceptance for the EAGLE-3 heads · Nsight-backed cost model
 - [ ] Sampling-distribution correctness suite for every reported arm
-- [ ] If the gates justify it: byte-aware n-gram drafter · UTF-8-validity draft mask
+- [x] Byte-completion fallback drafter and `fastserve` tuner ([D-033, D-034](docs/DECISIONS.md))
+- [x] Trained Indian-language EAGLE-3 head for Qwen3-4B and copier + head hybrid, tuning split ([D-035](docs/DECISIONS.md))
+- [ ] D-035 pre-set test on report items · English-only control head (A13) · then Qwen3-8B and SGLang
 
 ## Related work
 
