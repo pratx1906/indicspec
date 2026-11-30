@@ -1,0 +1,32 @@
+# EXPLORATORY (D-039 diagnostic): does carrying an EAGLE-3 head cost speed even when it never drafts?
+# A7 (copier) vs A15 (hybrid plug-in, head forced off), ABBA, 8 and 32 users, tuning split, cool-down to 78 C.
+run_name: standing_d039_vllm_4b
+engine: vllm
+model: qwen3-4b
+split: tuning
+languages: [en, ta, te]
+tasks: [chat, qa, summarisation, translation]
+cooldown_max_temp_c: 78
+arms:
+- arm: A7
+  label: abba1
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A15
+  label: abba1
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A15
+  label: abba2
+  server_args: [--attention-backend, TRITON_ATTN]
+- arm: A7
+  label: abba2
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [8, 32]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 256
+ignore_eos: false
+max_model_len: 4096
+max_prompts_per_cell: 32
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

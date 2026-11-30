@@ -63,3 +63,8 @@ arms:
            num_speculative_tokens: 24, suffix_decoding_max_cached_requests: 0,
            enable_adaptive_verification: true,
            speculator_options: {eagle_steps: 5, mode: govern, suffix_len: 10, heavy_reqs: 999}}
+  A15:  # D-039 diagnostic: the A14 plug-in with the head forced off on every step (standing-cost check)
+    vllm: {method: hybrid_eagle3_suffix, model: /home/pratyush/.cache/indicspec/d035/hind/head,
+           num_speculative_tokens: 24, suffix_decoding_max_cached_requests: 0,
+           enable_adaptive_verification: true,
+           speculator_options: {eagle_steps: 5, mode: govern, suffix_len: 10, heavy_reqs: 999, gov_force: "off"}}

@@ -101,6 +101,7 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
         self._gov_pending: tuple[int, str, float] | None = None
         self._last_tokens: int | None = None
         self._gov_steps = 0
+        self.gov_force = opts.get("gov_force")  # "on"/"off": fixed mode (diagnostics)
         self.suffix = SuffixSpeculator(vllm_config, device, req_states)
         self.used_suffix = torch.zeros(self.max_num_reqs, dtype=torch.bool, device=device)
         self.minus_one = torch.tensor(-1, dtype=torch.int32, device=device)
@@ -336,7 +337,7 @@ class HybridEagleSuffixSpeculator(EagleSpeculator):
                 self.bandit.update(pn, pmode, self._last_tokens, (now - pt) * 1000.0)
             self._gov_pending = None
             if ke_run != 1:  # some request needs the head: let the bandit decide
-                mode = self.bandit.choose(n)
+                mode = self.gov_force or self.bandit.choose(n)
                 self._gov_pending = (n, mode, now)
                 if mode == "off":
                     ke_run = 1  # skip the head; those requests get the copier's draft

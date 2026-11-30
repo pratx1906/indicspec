@@ -1009,3 +1009,10 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   work: the same plug-in with the head forced off on every step (`gov_force: off`), against the copier, at 8 and
   32 users. If it is still clearly below the copier, the overhead is structural and the fix belongs in request
   routing (IndicRoute), not in-engine drafter selection.
+- **Diagnostic outcome (2026-12-01, C102): the overhead is structural.** With the head never drafting, the
+  plug-in is still slower than the plain copier at 32 users (0.47-0.89x) at the same acceptance, so per-step
+  drafter selection inside one engine cannot beat the copier under load. Consequences: (1) mixing a learned head
+  and a copier pays off only at low load; (2) the load-aware choice belongs in request routing (send low-load
+  traffic to a head-equipped server, high-load traffic to a copier-only server: IndicRoute); (3) an engine-level
+  fix would need vLLM to skip the head's per-step work (auxiliary hidden states, draft KV, bookkeeping) when the
+  head is idle; noted as a possible upstream item, not started.
