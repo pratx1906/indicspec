@@ -96,6 +96,7 @@ validity are in the **[technical summary](docs/TECHNICAL.md)**.
 | **Indian training set** | 92,400 licence-clean prompts, leakage-checked against the benchmark; Qwen3's own answers, audited for loops and wrong language | 44,796 Indian-head conversations | [`train_data.py`](src/indicspec/drafters/train_data.py) |
 | **Indian draft head** | EAGLE-3 head for Qwen3-4B trained on Qwen3's own Indian-language answers | **4.3–4.5 tokens per step** on Dravidian (public heads: 1.1–1.25) | [`d035_train.sh`](scripts/d035_train.sh) |
 | **Hybrid drafter** | Per request: copy when the answer repeats the input (10+ token match), else use the head; skips the head on copy steps | 1.097× the tuned copier at 1 user, 0.80–0.86× under load (fails) | [`vllm_hybrid.py`](src/indicspec/drafters/vllm_hybrid.py) |
+| **`speccheck`** | Checks whether an EAGLE-3 head's pruned draft vocabulary can draft a language: token and character-start coverage, oracle ceiling, warning | Public Qwen3-8B heads: 0.0-0.1% of Dravidian character starts, ceiling 1.45-1.74 vs 3.99 | [`speccheck.py`](src/indicspec/tokens/speccheck.py) |
 | **`taxcheck`** | Measures any tokenizer's cost per language (GPT-4/4o via tiktoken, any Hugging Face model) on parallel text | Reproduces published GPT-4, GPT-4o and Sarvam figures within 0.1 | [`taxcheck.py`](src/indicspec/tokens/taxcheck.py) |
 | **Vocabulary swap** (research) | Adds 24,000 Indian word tokens to Qwen3-4B and retrains only new rows + adapters | 0.39× tokens per word, but quality drops; our three short recipes (≤3 GPU-hours) did not hold it (no-go) | [`d037_swap.py`](scripts/d037_swap.py) |
 
@@ -173,6 +174,21 @@ Everything else (load curves, energy, task breakdown, thinking mode, 17-model te
 **[final report](docs/REPORT/final-report.md)** · [claim ledger](docs/CLAIMS.md).
 
 </details>
+
+## What's new here
+
+Checked against prior work on 2026-12-01 (search log and links in [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md)):
+
+| Finding | Status | Closest prior work |
+|---|---|---|
+| A good-tokenizer model without a drafter beats a high-fertility model with its best drafter once many users share the GPU (crossover near 8 users) | **New**, nothing similar found | Token-tax counts ([arXiv 2611.13058](https://arxiv.org/abs/2611.13058)) measure tokens, not serving |
+| Speculation refunds the token tax's latency, not its compute | **New** framing | Linear step-cost models ([SmartSpec](https://arxiv.org/html/2406.14066v1)); speculation fading at high batch ([MagicDec](https://arxiv.org/abs/2408.11049)) |
+| Dravidian scripts under 1/8/32 users in production engines; character-start coverage of EAGLE-3 draft vocabularies; copier wins because byte fragments repeat | Partly new | Hindi/Gujarati EAGLE-3 head ([SwitchXDDD](https://huggingface.co/SwitchXDDD/multilingual-eagle3-qwen3-8b)), fertility-aware n-gram drafting for Ukrainian ([DictSpec](https://aclanthology.org/2026.unlp-1.15/)), batch-1 multilingual studies ([arXiv 2605.30580](https://arxiv.org/html/2605.30580v1)) |
+| Load-aware speculation, vocabulary retrofits, token-tax tools, cross-tokenizer drafting | Already known; we use or reproduce them | vLLM adaptive verification, [Nightjar](https://arxiv.org/html/2512.22420v2), [Tejaswi et al. 2024](https://arxiv.org/html/2406.14670v2), [tokentax](https://pypi.org/project/tokentax/), [TokenTiming](https://arxiv.org/abs/2510.15545) |
+
+**Upstream drafts** (not posted yet): a vLLM feature request for adaptive verification on sm_120, a docs section
+on suffix decoding for high-fertility scripts, and an EAGLE-3 draft-vocabulary coverage check with a working
+tool (`python -m indicspec.tokens.speccheck`) — see [docs/upstream](docs/upstream/README.md).
 
 ## Reproduce
 
