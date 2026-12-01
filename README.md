@@ -80,6 +80,19 @@ produces with 96 users:
 > so words/s rise with the tokens saved (2.9× Telugu, 2.0× Hindi). Our short retraining of the swapped model lost
 > answer quality ([C92](docs/CLAIMS.md)), so this shows the size of the prize, not a ready model.
 
+**Across 7 models from 4 families** (exploratory, fixed 512-token answers, 64 users, [C114](docs/CLAIMS.md)):
+capacity follows tokens per word, not model size.
+
+| Model (family) | Telugu words/s | Tokens per Telugu word | Tamil words/s | Tokens per Tamil word |
+|---|---|---|---|---|
+| Sarvam-1 (Sarvam, 2.5B) | **2,208** | 2.1 | **2,181** | 2.2 |
+| Gemma 4 E4B (Gemma) | 1,089 | 2.8 | 1,316 | 2.4 |
+| Qwen3-4B (Qwen) | 277 | 11.4 | 313 | 10.1 |
+| Qwen2.5-7B (Qwen) | 207 | 11.4 | 239 | 10.1 |
+| Qwen3-8B (Qwen) | 131 | 11.4 | 149 | 10.1 |
+| Tamil-LLaMA-7B (Llama-2) | 126 | 8.1 | 596 | 1.8 |
+| OpenHathi-7B (Llama-2) | 44 | 19.6 | 86 | 10.9 |
+
 **Latency under random traffic** (Telugu, Poisson arrivals, exploratory, [C113](docs/CLAIMS.md)):
 
 | Requests/s | 4 | 8 | 12 |

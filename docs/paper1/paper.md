@@ -718,7 +718,7 @@ These works count tokens; we measure what the count costs in serving. Tokenizer 
 scripts are discussed in [When Tokenizers Fail](https://arxiv.org/html/2608.27658).
 
 **Speculative decoding under batching.** That speculation's gain fades as batch size grows is known in general
-([arXiv 2606.24937](https://arxiv.org/pdf/2606.24937); SPEED-Bench [3]; [Hydra](https://arxiv.org/pdf/2402.05109)),
+([Liu et al., arXiv 2601.11580](https://arxiv.org/abs/2601.11580); SPEED-Bench [3]; [Hydra](https://arxiv.org/pdf/2402.05109)),
 with MagicDec ([arXiv 2408.11049](https://arxiv.org/abs/2408.11049)) as a counterpoint for long-context regimes.
 Linear step-cost models are used by SmartSpec ([arXiv 2406.14066](https://arxiv.org/html/2406.14066v1)) to adapt
 speculation to load; load-aware speculation is also implemented in vLLM's adaptive verification, in Nightjar

@@ -51,7 +51,7 @@ that cuts compute and KV memory at every load is **fewer tokens per word**: the 
 - **Content:** the decomposition and the lossless compute floor; the crossover predicted per language and load
   from the step-cost model, checked against the pre-registered results (2 models, 2 engines), energy data,
   the 17-model tokenizer test, and every drafter we built as a test of the bound.
-- **Novelty check (2026-11-30):** speculation fading at high batch is known in general ([arXiv 2606.24937](https://arxiv.org/pdf/2606.24937),
+- **Novelty check (2026-11-30):** speculation fading at high batch is known in general ([Liu et al., arXiv 2601.11580](https://arxiv.org/abs/2601.11580),
   [SPEED-Bench](https://arxiv.org/html/2604.09557v1), [Hydra](https://arxiv.org/pdf/2402.05109), counterpoint
   [MagicDec](https://arxiv.org/html/2408.11049v5)); multilingual acceptance gaps are known
   ([Curse of Multilinguality](https://arxiv.org/html/2605.30580v2)); token-tax measurement is known
@@ -84,7 +84,7 @@ that cuts compute and KV memory at every load is **fewer tokens per word**: the 
 
 ## 6. Sources
 
-[arXiv 2606.24937](https://arxiv.org/pdf/2606.24937) · [arXiv 2605.30580](https://arxiv.org/html/2605.30580v2) ·
+[Liu et al., arXiv 2601.11580](https://arxiv.org/abs/2601.11580) · [arXiv 2605.30580](https://arxiv.org/html/2605.30580v2) ·
 [MagicDec](https://arxiv.org/html/2408.11049v5) · [SPEED-Bench](https://arxiv.org/html/2604.09557v1) ·
 [Hydra](https://arxiv.org/pdf/2402.05109) · [Recursive SD](https://arxiv.org/pdf/2402.14160) ·
 [Polish cross-family SD](https://arxiv.org/pdf/2604.16368) · [ZeTT](https://arxiv.org/pdf/2405.07883) ·

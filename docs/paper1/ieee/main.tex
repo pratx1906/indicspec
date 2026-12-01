@@ -1,0 +1,691 @@
+% IEEE conference version of docs/paper1/paper.md.
+% Every number traces to a row of docs/CLAIMS.md; see README.md in this folder for the mapping.
+% Claim IDs appear only in % comments, never in the typeset text.
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\x}{\ensuremath{\times}}
+
+\begin{document}
+
+\title{Speculation Refunds Latency, Not Compute:\\ The Token Tax Under Multi-User LLM Serving}
+
+\author{\IEEEauthorblockN{Pratyush Dixit}
+\IEEEauthorblockA{Independent Researcher\\
+Code and data: \url{https://github.com/pratx1906/indicspec}}}
+
+\maketitle
+
+% ---------------------------------------------------------------------------
+\begin{abstract}
+For the same content, Qwen3's tokenizer needs 4.46--7.31\x{} the tokens of English for Hindi, Tamil, Telugu,
+Kannada and Malayalam, so answers in these languages are slower and cost more GPU work. Speculative decoding is the
+usual remedy. We measure it on these five languages and English in vLLM and SGLang on one 24\,GB consumer GPU, with
+pre-registered tests on Qwen3-4B and Qwen3-8B and exploratory follow-ups. At one user a model-free copier gives
+about 3\x{} on Dravidian text, while English-trained EAGLE-3 heads give essentially nothing because their pruned
+vocabularies cannot propose the token that begins a Dravidian character. A head we trained on the target's own
+Indian-language answers accepts 4.15 tokens per step, yet alone or combined with the copier it is slower than the
+copier at 8 and 32 users. A fitted step-cost model explains why: speculation refunds latency, not compute. Under load
+the tokenizer sets capacity. At 96 users Gemma~4 E4B serves 2.43--2.95\x{} the Dravidian words per second of
+Qwen3-4B with its best drafter. Same-weights vocabulary extensions in two model families keep their per-token speed,
+and across seven models from four families Indian-language throughput ranks with tokens per word, not with size.
+\end{abstract}
+% C22, C52, C64, C35, C89, C80, C106, C109, C115, C114
+
+\begin{IEEEkeywords}
+speculative decoding, LLM serving, tokenization, Indian languages, multilingual inference, capacity planning
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+
+A large language model writes one token per forward pass. A language that the tokenizer splits into more tokens
+therefore pays more per word: in latency, because each user waits for more passes, and in GPU work, because each pass
+has to be computed. For Qwen3, whose tokenizer is identical to Qwen2.5's, the same FLORES-200 sentences need 4.46\x{}
+the English token count in Hindi, 6.18\x{} in Tamil, 7.02\x{} in Telugu, 6.95\x{} in Kannada and 7.31\x{} in
+Malayalam. Per word, Qwen3 spends 1.26 tokens on English, 4.78 on Hindi and 10.14--13.43 on the four Dravidian
+languages (Fig.~\ref{fig:tpw}). % C34, C22
+The cause is fragmentation: Qwen3's vocabulary contains 14 whole Telugu characters and no multi-character Dravidian
+token at all, so 63.5--80.6\% of the tokens in Dravidian reference text are partial UTF-8 byte sequences, against
+0.02\% in English. % C29, C19
+Following prior measurement work~\cite{tokentax2026} we call this cost the \emph{token tax}. It is not specific to
+Qwen: GPT-4's cl100k tokenizer needs 4.80--9.01\x{} English and GPT-4o's o200k 1.57--1.97\x{} on the same
+sentences. % C91
+
+The tax shows up directly in energy. Without speculation, Qwen3-4B at one user spends 274\,J of GPU energy per 100
+English output words and 2{,}502\,J per 100 Malayalam words, while the energy per 1{,}000 tokens is almost the same
+(2{,}001 vs.\ 2{,}034\,J). % C59
+
+The standard way to decode faster without changing the output is speculative decoding: a cheap drafter proposes
+several tokens and the target verifies them in one pass. Indian-language text looks like a good case for it, since
+many of its tokens are fragments of a character whose remaining bytes are predictable. This paper asks what
+speculative decoding can and cannot recover of the token tax when one GPU serves many users at once, which is how
+models are served in production.
+
+At one user, speculation recovers much of the latency, but only with the right drafter: a model-free n-gram copier
+gives about 3\x{} on Dravidian text, while drafters trained on English give 0.96--1.56\x{} (confirmatory). Under
+multi-user load every drafter's gain shrinks, and the drafters we built to close the Dravidian gap lose to the copier
+once 8 or more users share the GPU. % C52, C64, C89, C101
+A fitted step-cost model explains the pattern: speculation buys latency with spare compute, and under load there is
+none to spend. The lever that works at every load is fewer tokens per word. % C80
+Our contributions are:
+\begin{itemize}
+\item A pre-registered evaluation of public drafters (n-gram copier, DFlash, two EAGLE-3 heads) on five Indian
+languages and English in a production engine at 1--32 concurrent users, with a mechanism: pruned draft vocabularies
+cannot propose the tokens that begin a Dravidian character.
+\item Four drafters built for the gap and tested against rules fixed before their data (a tuned copier, a
+byte-completion fallback, a trained Indian-language EAGLE-3 head with a copier/head hybrid, and a load-aware
+governor). Only the tuned copier survives multi-user load.
+\item The observation that speculation refunds the token tax's latency but not its compute, stated with a fitted
+step-cost model and tested against capacity curves of two models up to 96 users.
+\item Same-weights vocabulary tests in two model families, an English-control decomposition and a seven-model,
+four-family comparison, which together show that the tokenizer explains most of the capacity difference.
+\item A capacity calculator that turns measured curves into GPU counts for a language mix and a per-user speed
+target, reported as ranges that expose its sensitivity.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Background}
+
+\subsection{Speculative decoding and acceptance length}
+A drafter proposes $k$ tokens; the target scores them in one forward pass, keeps the longest prefix that matches its
+own choice and adds one token of its own. Under greedy decoding the output is unchanged; under rejection sampling the
+output distribution is unchanged. The quantity that drives the gain is the acceptance length $\tau$, the number of
+tokens produced per verification step. We compute it as (accepted draft tokens $+$ verify steps)$/$verify steps from
+per-request engine counters, identically for both engines, because the engines' own reported values differ in
+definition. % C42 (definition note; no number)
+
+We use three families of drafters. \emph{Copiers} (n-gram prompt lookup, suffix decoding) match the most recent
+tokens against earlier text of the same request and cost almost nothing. \emph{Learned heads} (EAGLE-3) are small
+networks that read the target's hidden states and draft over a \emph{pruned} vocabulary: 32{,}000 of the target's
+151{,}936 tokens for the Qwen3-8B heads we test. % C26
+\emph{Block drafters} (DFlash~\cite{dflash}) draft a block over the full vocabulary.
+
+\subsection{Adaptive verification}
+vLLM's suffix drafter can run with \emph{adaptive verification}: per-slot acceptance confidences decide how many
+drafted tokens are worth verifying given the current batch, so speculation shrinks when the GPU is busy. On our GPU
+(compute capability 12.0) it requires vLLM's Triton attention backend. We call suffix decoding with adaptive
+verification and a 24-token draft budget the \emph{tuned copier}.
+
+\subsection{A step-cost model and the break-even bar}
+We fitted a linear model of engine step time on the confirmatory Qwen3-4B cells,
+\begin{equation}
+s = a + b\,T + e\,c\,L,
+\end{equation}
+with $T$ the tokens processed in the batch during the step, $c$ the number of concurrent requests and $L$ the
+context length. On our GPU $a = 10.2$\,ms, $b = 0.14$\,ms per token and $e = 0.41$\,ms per 1{,}000 context tokens per
+request; the median absolute error of predicted speed-ups is 8\% in sample and 11\% on a separate run of 90 cells
+(rank correlation 0.96). % C80
+A refit on Qwen3-8B gives 19.3\,ms $+$ 0.242\,ms per token, with a worse holdout error of 20\% (rank correlation
+0.78). % C96
+These are engine timings, not kernel traces, and they are specific to this laptop GPU. The ratio $a/b$ (about 73
+tokens per step on Qwen3-4B, 80 on Qwen3-8B) is a \emph{fitted scale}: the batch size at which the per-token term
+equals the fixed term. It is not a measured point at which the GPU turns compute-bound. % C80, C96
+
+Ignoring draft cost and the context term, a plain step with $c$ users processes $c$ tokens and produces $c$ tokens; a
+speculative step with $k$ drafted tokens per request processes $c(1+k)$ tokens and produces $c\tau$. Speculation pays
+only when
+\begin{equation}
+\tau > \frac{a + b\,c\,(1+k)}{a + b\,c}.
+\label{eq:breakeven}
+\end{equation}
+At one user the bar is close to 1 for any small $k$. With the Qwen3-4B fit and $k=8$ it rises to 1.79 at 8 users and
+3.44 at 32 users. % C111 (derived from C80)
+Adaptive verification lowers the effective $k$ under load, which lowers the bar; it cannot make verification free.
+
+\subsection{Why speculation cannot pay the tax at scale}
+A lossless decoder must run every output token through the full model at least once, since later tokens need its
+key-value entry. Compute per output word is therefore at least (tokens per word)$\times$(compute per token). This is a
+floor on work, not on time. At low load the GPU is limited by reading weights, speculation fills idle compute, and
+latency falls. Under heavy load the GPU is busy computing, the floor binds, and a language that needs 7\x{} the
+tokens needs at least 7\x{} the work whatever the drafter. Sections~\ref{sec:drafters}--\ref{sec:capacity} test this.
+
+% ---------------------------------------------------------------------------
+\section{Setup}
+
+\textbf{Benchmark.} IndicSpec-Bench holds parallel items in English, Hindi, Tamil, Telugu, Kannada and Malayalam over
+four tasks: chat (Aya prompts, machine-translated), extractive QA (XQuAD-IN), summarization and translation
+(FLORES-IN). The same item ids appear in every language. Items are split into pilot, tuning and report splits with a
+SHA-256 manifest, and the confirmatory analysis reads only report-split rows. Later exploratory tests also used report
+items; we call these \emph{report items reused for exploratory tests}. Runs that needed fresh items took them from
+pool positions no earlier run had used.
+
+\textbf{Hardware.} One NVIDIA RTX 5090 Laptop GPU (24{,}463\,MiB, compute capability 12.0) under WSL2, in its 175\,W
+performance mode. % C23, C43
+Sweeps refuse to start below a 140\,W enforced power limit, and a guard refuses launches that would spill into system
+memory. Laptop heat is a real confounder: cells split into fast and slow thermal regimes at 86--88\,$^\circ$C, so
+exploratory head-to-heads use ABBA arm order with a cool-down to 78\,$^\circ$C before each cell. % C82, C83, C99
+
+\textbf{Engines and models.} vLLM 0.34.0 is the primary engine; SGLang 0.5.23 is a cross-check. Targets are Qwen3-4B
+and Qwen3-8B in bf16 with thinking off (they share a byte-identical tokenizer), and Gemma~4 E4B and four further
+models in the tokenizer comparisons. % C28
+
+\textbf{Load.} Closed loop: $c$ users each send a request, wait for the answer and send the next. The confirmatory
+grid is 1--32 users on Qwen3-4B and 1--8 on Qwen3-8B; capacity curves extend to 96 users. Poisson arrivals are tested
+separately (Section~\ref{sec:poisson}).
+
+\textbf{Measures.} Three estimators are used and never mixed in one table: (i) \emph{confirmatory speed-up}, the
+mean over items of per-request tokens/s with the drafter divided by the same without, paired by item, with a paired
+bootstrap CI; (ii) \emph{exploratory head-to-heads}, the geometric mean over prompts of per-token latency ratios with
+2{,}000 bootstrap resamples; (iii) \emph{capacity}, per-user and total GPU words/s, with whitespace-separated words.
+Whitespace words are a crude unit for agglutinative languages, but they are the same unit across models and
+tokenizers, which is what the comparisons need. % C47 (caveat), C88, C89, C103
+
+\textbf{Pre-registration.} Hypotheses, thresholds and pass rules were frozen before the confirmatory data: H1 (pruned
+EAGLE-3 heads collapse on Dravidian text), H2 (full-vocabulary drafters do not), H3 (byte-fragment tokens are
+predictable), H4 (the load at which speculation stops paying differs by language), and gates G1 (is there a language
+gap?) and G2 (is it explained by the token-class mix?). Each confirmatory cell has 100 parallel items $\times$ 3
+repeats. Two amendments were made before the data they govern; the second replaced an output-equality near-tie rule
+that was below one bf16 logit step. % C52, C49-C51
+
+\textbf{Equality.} Drafted outputs differ from plain decoding only after bf16 near-ties: at 241 of 241 divergences the
+chosen token is the target's rank-2 or rank-3 candidate, and the plain model diverges from itself on 48 of 120 prompts
+when only its batch shape changes. Under the amended rule every drafter passes. % C50, C51
+
+% ---------------------------------------------------------------------------
+\section{Drafters on High-Fertility Text}
+\label{sec:drafters}
+
+\subsection{The drafter ranking flips with the language}
+Table~\ref{tab:confirm4b} gives the pre-registered Qwen3-4B result at one user. DFlash, the strongest learned
+drafter, is best on English and weakest on Malayalam; the n-gram copier does the opposite.
+
+\begin{table*}[t]
+\centering
+\caption{Speed-up over plain decoding, Qwen3-4B, vLLM, one user, report split, 100 items $\times$ 3 repeats
+(95\% paired-bootstrap CI). Confirmatory.}
+\label{tab:confirm4b}
+% C52
+\begin{tabular}{lcccccc}
+\toprule
+Drafter & en & hi & ta & te & kn & ml \\
+\midrule
+n-gram copier, $k=8$ & 1.40 [1.31, 1.48] & 2.31 [2.14, 2.47] & 3.11 [2.85, 3.36] & 3.00 [2.75, 3.25] & 3.11 [2.85, 3.38] & 2.97 [2.73, 3.21] \\
+DFlash, $k=15$ & 2.26 [2.11, 2.42] & 1.82 [1.74, 1.91] & 1.56 [1.49, 1.62] & 1.50 [1.46, 1.54] & 1.30 [1.26, 1.34] & 1.11 [1.09, 1.13] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Relative to its own English acceptance length, the copier accepts 2.46--2.59\x{} as many tokens per step on the four
+Dravidian languages, while DFlash keeps only 0.46--0.66; on Qwen3-8B DFlash keeps 0.40--0.53. H2 is therefore
+confirmed for the copier, falsified for DFlash, and inconclusive overall under the pre-registered multi-arm rule. G1 is
+YES for every drafter--model pair tested. % C53, C66, C67
+The DFlash gap is not engine-specific: on SGLang its acceptance length is within 0.04 of vLLM's in every language.
+While running that check we found that SGLang's n-gram drafter keeps one corpus of all earlier requests on the
+server; without a cache flush between cells, English acceptance was 4.70 and the speed-up 3.80\x, against 1.22 and
+0.97\x{} with a flush. Repeated-prompt benchmarks of that drafter are inflated unless the cache is flushed. % C57, C58
+
+\subsection{Pruned draft vocabularies cannot start a Dravidian character}
+On Qwen3-8B we tested two public EAGLE-3 heads, one trained on English and one retrained for Hindi and
+Gujarati~\cite{switchx}; both draft over 32{,}000-token vocabularies (Table~\ref{tab:eagle8b}). % C26
+
+\begin{table}[t]
+\centering
+\caption{Qwen3-8B, vLLM, one user, report split: speed-up over plain decoding and acceptance length $\tau$.
+Confirmatory.}
+\label{tab:eagle8b}
+% C64 (speed-up), C65 (tau)
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+Drafter & en & hi & ta & te & kn & ml \\
+\midrule
+English EAGLE-3, speed-up & 1.95 & 1.18 & 1.00 & 1.03 & 1.02 & 0.97 \\
+English EAGLE-3, $\tau$ & 2.44 & -- & 1.14 & 1.18 & 1.18 & 1.16 \\
+Hi/Gu EAGLE-3, speed-up & 1.34 & 1.75 & 0.99 & 1.12 & 1.07 & 0.97 \\
+Hi/Gu EAGLE-3, $\tau$ & 1.53 & 2.00 & 1.10 & 1.25 & 1.19 & 1.10 \\
+DFlash, speed-up & 2.28 & 1.70 & 1.29 & 1.13 & 1.24 & 0.96 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every Dravidian upper CI of $\tau$ is below the pre-registered collapse threshold of 1.5 and below 0.9\x{} the head's
+own English $\tau$: H1 is confirmed in all four languages. Baselines on Qwen3-8B moved by 2--3\% between sessions, so
+effects within a few percent of 1.0 read as ``no gain'', not as measured slowdowns. % C65, C67
+
+The mechanism is visible before any GPU run. Reading each head's draft vocabulary from its checkpoint and weighting by
+token frequency in Dravidian reference text, the English head covers 0.0--0.1\% of the tokens that \emph{begin} a
+Dravidian character and 91--93\% of continuation bytes; the Hindi/Gujarati head covers 0--12.6\% of lead bytes. Every
+Dravidian character begins with a token these heads cannot propose, so every accepted run ends at the next character
+boundary. % C35
+An oracle drafter restricted to each head's vocabulary is capped at $\tau \approx 1.46$--1.66 (English head) and
+1.61--1.75 (Hindi/Gujarati head) on Dravidian text, \emph{independent of draft length}, against 3.51 for English at
+$k=3$. The measured $\tau$ of 1.10--1.25 sits below that ceiling. % C39, C65
+
+\subsection{Why the copier wins: fragments repeat}
+Fragment sequences of frequent characters recur within an answer and between prompt and answer, so a copier can
+continue them. At Dravidian fragment-continuation positions the copier's acceptance rate is 0.675, against an English
+all-position rate of 0.212; DFlash's is 0.415 against 0.647. H3 is confirmed for the copier and falsified for DFlash;
+G2 is NO, because the copier has no English-minus-Dravidian gap to explain. % C55
+The copier's gain depends on the task: in exploratory breakdowns its Dravidian speed-up at one user is 3.8--4.1\x{} on
+QA and summarization, 2.2--2.4\x{} on chat and 1.3--1.6\x{} on translation, where the answer cannot copy the
+prompt. % C56
+
+\subsection{Robustness (exploratory)}
+With sampling at temperature 0.7, one-user speed-ups are unchanged (copier 2.97--3.19\x, DFlash 1.14--1.56\x{} on
+Dravidian text); at 8 users the copier's Dravidian/English advantage falls to 0.82 of its greedy value with unchanged
+acceptance. A sampling-distribution test on Qwen3-4B in float32 passes for both drafters. % C68, C73
+With thinking on, Qwen3-4B reasons in English even for Indian-language prompts (5--7\% of reasoning letters in the
+prompt's script), so the copier's Dravidian/English contrast falls by \x0.65. % C70, C71
+Across tokenizers, the copier's contrast falls with tokens per Dravidian word: Qwen3-4B 2.05 (11.7 tokens per word),
+Navarasa 1.40 (5.1), Gemma~4 E4B 1.12 (3.0), Sarvam-1 1.03 (2.5). The copier's unusual Dravidian advantage is largely
+a property of Qwen3's tokenizer. % C72
+
+\begin{figure}[t]
+\centering
+% Tokens per word on the 220 parallel FLORES-200 devtest sentences.
+% Qwen3: C22. Gemma 4 and Sarvam-1: results/tables/token_tax_tokenizers.csv (source file of C91);
+% Gemma 4 values also follow from C22 / C110; Sarvam-1 te, ta also in C114.
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=4pt,
+  width=\columnwidth, height=5.0cm,
+  ymin=0, ymax=15,
+  symbolic x coords={en,hi,ta,te,kn,ml},
+  xtick=data,
+  ylabel={Tokens per word},
+  ymajorgrids, grid style={gray!25},
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\footnotesize, draw=none, fill=white, fill opacity=0.8, text opacity=1},
+  legend cell align=left,
+  tick label style={font=\footnotesize},
+  label style={font=\footnotesize},
+  enlarge x limits=0.12,
+]
+\addplot[fill=blue!60!black, draw=none] coordinates {(en,1.26) (hi,4.78) (ta,10.14) (te,11.41) (kn,11.85) (ml,13.43)};
+\addplot[fill=orange!85!black, draw=none] coordinates {(en,1.23) (hi,1.38) (ta,2.35) (te,2.81) (kn,3.18) (ml,3.33)};
+\addplot[fill=teal!70, draw=none] coordinates {(en,1.43) (hi,1.39) (ta,2.16) (te,2.11) (kn,2.32) (ml,2.83)};
+\legend{Qwen3, Gemma 4, Sarvam-1}
+\end{axis}
+\end{tikzpicture}
+\caption{Tokens per whitespace word on the same 220 parallel FLORES-200 devtest sentences per language, for the
+Qwen3, Gemma~4 and Sarvam-1 tokenizers.}
+\label{fig:tpw}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\section{Load Decides}
+\label{sec:load}
+
+\subsection{Every drafter's gain shrinks with users}
+H4 asked whether the load at which speculation stops paying differs by language. The pre-registered crossover is the
+smallest grid concurrency whose Bonferroni-corrected upper bound on the speed-up is below 1. For DFlash on Qwen3-4B it
+is 32 users in English, 16 in Tamil and 8 in Telugu, Kannada and Malayalam; for the n-gram copier it is 8 in English
+and beyond 32 in every Dravidian language. H4 is confirmed. At 32 users DFlash runs at 0.73\x{} plain decoding on
+English and 0.40\x{} on Malayalam. % C54
+On Qwen3-8B at 8 users, both EAGLE-3 heads slow every Dravidian language (0.85--0.96\x) and DFlash gives
+0.66--0.83\x. % C64
+The energy picture follows: at 16 users DFlash spends 1.38--1.86\x{} the GPU energy per Dravidian output word of plain
+decoding. % C56
+These are the break-even curves of~\eqref{eq:breakeven} in action: a learned drafter with $\tau$ around 1.1--1.6 on
+Dravidian text clears the bar only at low load; the copier's higher Dravidian $\tau$ clears it for longer.
+
+\subsection{Longer drafts help only at low load}
+Longer copier drafts (exploratory, report items reused for exploratory tests) help at one user and hurt under load: a
+16-token n-gram copier gives \x1.25 the 8-token copier's Dravidian speed at one user but \x0.64 at 32 users, and
+vLLM's suffix drafter without adaptive verification \x1.26 and \x0.69. % C74
+The fitted step-cost model predicts this loss, although it overstates it for English at 32 users. % C80
+
+\subsection{Adaptive verification: the tuned copier}
+Against the 8-token n-gram copier, the tuned copier gives \x1.37 [1.33, 1.41], \x2.23 and \x1.14 on Dravidian text at
+1, 8 and 32 users on Qwen3-4B; \x1.21--1.45 on Qwen3-8B; and \x1.13--2.03 on Gemma~4 E4B (exploratory, report items
+reused for exploratory tests). Part of the 8-user gain on Qwen3-4B comes from the Triton backend itself: the plain
+n-gram copier on Triton is \x1.27 its FlashAttention speed at 8 users. The tuned copier is the best lossless setup we
+found and the reference for everything that follows. % C77, C78, C79
+
+\subsection{A trained Indian-language head: high acceptance, lost under load}
+Every gain so far on Dravidian text came from copying. To learn to \emph{continue} Dravidian text we trained an
+EAGLE-3 head for Qwen3-4B on the target's own greedy answers in five Indian languages and English, with hidden states
+generated on the fly by a vLLM server on the same GPU. We also built a vLLM plug-in, the \emph{hybrid}, that per
+request and step uses the copier's draft when its match continues for at least 10 tokens and the head's draft
+otherwise. Design, arms and pass rule were fixed before training: the hybrid needed at least 1.10\x{} the tuned
+copier on Dravidian text at one user (CI above 1) and a CI not entirely below 1 at 8 and 32 users.
+
+\begin{table}[t]
+\centering
+\caption{Pre-set head test, Qwen3-4B, vLLM, first 50 report items per language (report items reused for exploratory
+tests), 256 tokens, ABBA order. Dravidian speed-up over plain decoding, and $\tau$ at one user. Exploratory.}
+\label{tab:hybrid}
+% C89
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+System & 1 user & 8 users & 32 users & $\tau$, 1 user \\
+\midrule
+Tuned copier & 3.40 & 2.58 & 1.77 & 5.61 \\
+Indian-language head & 2.91 & 2.32 & 1.71 & 4.15 \\
+Hybrid (copier + head) & 3.73 & 2.22 & 1.42 & 6.28 \\
+\midrule
+Hybrid $\div$ copier & 1.097 & 0.86 & 0.80 & \\
+\quad 95\% CI & [1.06, 1.13] & [0.83, 0.90] & [0.76, 0.85] & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The head learns Dravidian text: $\tau$ 4.15, against 1.10--1.25 for the public heads (Table~\ref{tab:hybrid}). But
+the hybrid reaches 1.097\x{} the tuned copier at one user (bar 1.10), and its CI lies entirely below 1 at 8 and 32
+users, so it fails the pass rule. The head alone is slower than the copier at every load (0.86, 0.90, 0.97). % C89, C65
+A per-language analysis later found same-arm drift between ABBA repeats of up to 1.90\x{} at 32 users, so the 8- and
+32-user CIs are too narrow; the one-user verdict is stable (hybrid $\div$ copier 1.03--1.23 per repeat). % C98
+An English-only control head was not trained, so attributing the acceptance gain to Indian-language training is
+untested. % C89
+
+\subsection{A governor, and the standing cost of a head}
+If the head costs more than it returns under load, a controller could switch it off under load. Our governor uses
+the same plug-in, but an epsilon-greedy bandit per batch-size bucket chooses head on or off from the measured tokens
+per millisecond of earlier steps. On the tuning split it gives 1.07\x{} / 0.88\x{} / 0.80\x{} the tuned copier on
+Dravidian text at 1 / 8 / 32 users and fails its pre-set rule (at least 0.97\x{} under load). % C101
+A diagnostic explains why. With the head forced off on \emph{every} step, the plug-in still runs at 0.47--0.89\x{} the
+copier's per-token speed on English, Tamil and Telugu at 32 users, at the same acceptance. Carrying an EAGLE-3 head
+in the engine costs speed under load even when it never drafts; this rests on one repeat pair and is heat-sensitive
+at 8 users. % C102
+No per-step choice inside one engine can remove a standing cost, so the load-aware choice between a head and a copier
+belongs in request routing, not inside the engine.
+
+\subsection{What did not work}
+Each of these attempts was tested against a rule fixed before its data. A \emph{byte-completion fallback} that drafts
+the rest of the current UTF-8 character on steps where the copier finds no match raised replayed Dravidian tokens per
+step from 2.90 to 3.89 offline, but in vLLM on top of the tuned copier gave only \x1.065 [1.044, 1.087] at one user
+and \x0.885 at 8 users in its best version, missing the pre-set 1.10 bar: the tuned copier already drafts on about
+85\% of Dravidian steps. % C81, C82, C83
+\emph{Text-level drafting} with lower-fertility drafters, re-tokenized for the target, reached 3.05--3.78 Dravidian
+target tokens per step in an offline replay, against 5.55 for the copier, and projected 0.45--1.11\x{} plain decoding
+at 8 users; an oracle that drafts exactly the next word is worth 11.48 target tokens per step, so the bottleneck is
+drafter accuracy and cost. % C90
+A \emph{vocabulary swap} that added 24{,}000 Indian-language word tokens to Qwen3-4B cut Dravidian tokens per word to
+0.39\x{} the original's, but quality did not hold: translation chrF dropped by 3--13 points in the Indian languages,
+and across our three short recipes the swapped model stayed 2.4--4.7\x{} worse in loss per character on
+Indian-language text. This does not show that vocabulary retrofits cannot work, only that ours did not within a
+single-GPU budget. % C92, C93, C94
+
+% ---------------------------------------------------------------------------
+\section{Tokenizer vs.\ Speculation}
+\label{sec:tokenizer}
+
+The drafter cannot recover the tax under load, so the remaining lever is the tax itself. Gemma~4 E4B needs
+1.46--1.90\x{} English tokens on the four Dravidian languages, where Qwen3 needs 6.18--7.31\x, a 3.72--4.31\x{}
+difference in tokens per Dravidian word. % C91, C110
+
+\subsection{A controlled head-to-head}
+We compared Qwen3-4B and Gemma~4 E4B, each plain and with the tuned copier, in one session with model order Qwen,
+Gemma, Gemma, Qwen, a cool-down before each cell, 29 never-used report items per language (QA and translation) and
+answers up to 1{,}024 tokens; the two repeats per model agree within 1--14\%. At one user, Qwen3-4B with the copier is
+faster than Gemma without one (Gemma plain $\div$ Qwen best 0.60--0.85\x{} on Dravidian text). With 29 requests in
+flight the order reverses: Gemma with no drafter is 1.89--2.56\x{} faster per user than Qwen3-4B with its best drafter,
+and with the copier on both models Gemma leads at every load (1.15--1.75\x, 1.38--2.11\x{} and 2.36--3.80\x{} at 1, 8
+and 29 in flight). On English, Qwen3-4B with the copier stays slightly faster at 1 and 29 in flight (Gemma best $\div$
+Qwen best 0.91 and 0.85). % C99
+The comparison is not bought with worse answers: on the same items Gemma~4 E4B's translations score chrF 58.3--62.5
+into the four Dravidian languages against 25.0--32.1 for Qwen3-4B (our own sentence-level chrF, not sacreBLEU), and QA
+gold-answer presence is equal or higher for Gemma on 18 items per language. Qwen3-4B's Dravidian answers hit the
+1{,}024-token cap 9--21\% of the time; Gemma's never do. % C100, C99
+
+\subsection{Same weights, two vocabularies, two families}
+Gemma~4 E4B and Qwen3-4B differ in architecture and training as well as tokenizer. We isolate the tokenizer with the
+vocabulary-extended Qwen3-4B of the previous section: the same weights plus 24{,}000 Indian-language word tokens
+(175{,}669-token vocabulary). Its answers are worse, but the cost of a decoding step does not depend on answer quality.
+We ran both with identical prompt ids and 512 output tokens with end-of-sequence ignored, at 1--96 users in ABBA order,
+with a prediction set before the data: a GPU tokens/s ratio of about 1.0. The prediction held: the swapped model runs
+at 0.987--1.004\x{} the original's tokens/s at every load. Since words/s equals tokens/s divided by tokens per word,
+the gain at every load is 2.90--2.95\x{} for Telugu, 1.98--1.99\x{} for Hindi and 1.03--1.05\x{} for English, under
+the assumption of a swap that keeps answer quality, which ours does not. % C109, C92
+
+To check that this is not specific to one model, we added the same 24{,}000 tokens to OpenHathi-7B, a
+Llama-2-architecture model with a 48{,}064-token vocabulary, without training: a 50\% larger vocabulary, against 16\%
+for Qwen3-4B. Its GPU tokens/s stayed at 0.957--1.008\x{} the original's at 1--64 users across two ABBA repeats, so
+Telugu words/s rise 2.21--2.26\x. Even a 50\% larger output layer does not measurably change the per-token cost of a
+7B model. % C115
+
+\subsection{English as a control}
+Both tokenizers need about the same tokens per English word (Qwen3/Gemma ratio 1.02\x), so the English Gemma/Qwen
+throughput ratio estimates how much more efficient Gemma~4 E4B is as a model, independent of the tokenizer. Dividing
+each language's ratio by it leaves the part attributable to the language (Table~\ref{tab:capacity}). After removing
+Gemma's 1.35\x{} English edge, its lead on Indian languages is 2.63--3.45\x, against a tokens-per-word ratio of
+3.48--4.31\x. The method assumes the model-efficiency part is the same for every language; with that caveat, the
+tokenizer explains most of the capacity gap, not all of it. % C110
+
+\begin{table}[t]
+\centering
+\caption{Capacity at 96 users, Gemma~4 E4B vs.\ Qwen3-4B, pooled capacity curves. Row 1: best setting of each
+model. Rows 2--3: plain decoding, and the same divided by the English ratio. Row 4: Qwen3/Gemma tokens per word on
+FLORES. Exploratory.}
+\label{tab:capacity}
+% Row 1: C106. Rows 2-4: C110.
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lcccccc}
+\toprule
+Ratio & en & hi & ta & te & kn & ml \\
+\midrule
+GPU words/s, best & 1.03 & 2.61 & 2.48 & 2.95 & 2.43 & 2.81 \\
+GPU words/s, plain & 1.35 & 3.59 & 3.84 & 4.65 & 3.54 & 4.27 \\
+\quad $\div$ English ratio & 1.00 & 2.66 & 2.85 & 3.45 & 2.63 & 3.17 \\
+Tokens per word & 1.02 & 3.48 & 4.31 & 4.06 & 3.72 & 4.03 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Seven models, four families}
+We measured GPU tokens/s at fixed 512-token answers for Qwen3-4B, Qwen3-8B, Qwen2.5-7B, Gemma~4 E4B, two Llama-2
+derivatives (OpenHathi-7B, Tamil-LLaMA-7B) and Sarvam-1 (2.5B), and converted to words/s with each tokenizer's tokens
+per word (Fig.~\ref{fig:xfam}). Across models, Indian-language words/s rank with the inverse of tokens per word
+(Spearman $\rho$ 0.74--0.93 at every load for Hindi, Tamil and Telugu) and not with parameter count ($\rho$ $-0.27$ to
+$-0.61$). Writing log words/s as log tokens/s minus log tokens per word, 53--86\% of the cross-model variance comes
+from the tokens-per-word term; this split ignores their covariance, since the fastest model here (Sarvam-1) also has
+the best tokenizer. The cleanest case is inside one model: Tamil-LLaMA, whose vocabulary was extended for Tamil only,
+serves 596 Tamil and 126 Telugu words/s at 64 users at similar tokens/s, because it needs 1.79 tokens per Tamil word
+and 8.10 per Telugu word. This comparison is one pass and mixes sizes and attention layouts. % C114
+
+\begin{figure}[t]
+\centering
+% Words/s at 64 users vs tokens per word, fixed 512-token answers, plain decoding, one pass.
+% Source: results/tables/d044_analysis.json (cross_family, users = 64) and d044_tokens_per_word.json; C114.
+\begin{tikzpicture}
+\begin{axis}[
+  xmode=log, ymode=log,
+  width=\columnwidth, height=5.6cm,
+  xmin=1.4, xmax=28, ymin=30, ymax=4000,
+  xlabel={Tokens per word (FLORES)},
+  ylabel={Words/s per GPU, 64 users},
+  log basis x=10, log basis y=10,
+  xtick={2,5,10,20}, xticklabels={2,5,10,20},
+  ytick={50,100,200,500,1000,2000}, yticklabels={50,100,200,500,1000,2000},
+  grid=major, grid style={gray!25},
+  legend style={at={(0.98,0.98)}, anchor=north east, font=\footnotesize, draw=none, fill=white, fill opacity=0.8, text opacity=1},
+  tick label style={font=\footnotesize},
+  label style={font=\footnotesize},
+]
+\addplot[only marks, mark=*, mark size=2.2pt, blue!70!black] coordinates {
+  (2.107,2208) (2.809,1089) (11.41,277) (11.41,207) (11.41,131) (8.098,126) (19.592,44)};
+\addplot[only marks, mark=triangle*, mark size=2.8pt, orange!85!black] coordinates {
+  (2.157,2181) (2.352,1316) (10.144,313) (10.144,239) (10.144,149) (1.795,596) (10.926,86)};
+\legend{Telugu, Tamil}
+\node[font=\scriptsize, anchor=west] at (axis cs:2.25,2500) {Sarvam-1};
+\node[font=\scriptsize, anchor=west] at (axis cs:2.95,1000) {Gemma 4 E4B};
+\node[font=\scriptsize, anchor=south] at (axis cs:1.795,680) {Tamil-LLaMA (ta)};
+\node[font=\scriptsize, anchor=west] at (axis cs:11.6,86) {OpenHathi (ta)};
+\node[font=\scriptsize, anchor=east] at (axis cs:7.8,126) {Tamil-LLaMA (te)};
+\node[font=\scriptsize, anchor=west] at (axis cs:12.2,200) {Qwen family};
+\node[font=\scriptsize, anchor=east] at (axis cs:18.5,44) {OpenHathi (te)};
+\end{axis}
+\end{tikzpicture}
+\caption{Words per second one GPU produces at 64 users (plain decoding, fixed 512-token answers) against the model's
+tokens per word, log--log, for seven models from four families. The three Qwen models share one tokenizer and stack
+vertically (Qwen3-4B, Qwen2.5-7B, Qwen3-8B from top). Exploratory, one pass.}
+\label{fig:xfam}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\section{Capacity and Production}
+\label{sec:capacity}
+
+The question an operator asks is not ``how fast is one answer'' but ``how many users can one GPU serve at a given
+per-user speed''.
+
+\subsection{Capacity curves}
+Each cell runs $c$ closed-loop users with $\max(16, 2c)$ never-used report prompts so that every user stays busy, with
+answers up to 1{,}024 tokens. A second pass reverses the model order and covers all six languages up to 96 users. On
+the 84 cells both passes share, the median per-user words/s ratio is 0.99 (range 0.59--1.18); 10 cells differ by more
+than 15\%, 7 of them Qwen3-4B with the copier at 4--32 users, where its per-user speed falls off. % C106
+At one user, Qwen3-4B with the copier is faster than Gemma with the copier on English (110 vs.\ 91 words/s) but slower
+on Hindi (51 vs.\ 84) and Telugu (35 vs.\ 50). On Telugu, Qwen3-4B with the copier falls from 33 to 13 words/s per user
+between 8 and 16 users (Gemma with the copier: 45 to 28). % C103
+Gemma~4 E4B's total words/s levels off by about 48 users (Fig.~\ref{fig:capacity}). At 96 users one GPU serves
+2.43--2.95\x{} the Dravidian words per second and 2.61\x{} the Hindi words per second with Gemma~4 E4B as with Qwen3-4B
+and its best drafter, and about the same English words per second (1.03\x; Table~\ref{tab:capacity}). This
+saturated-throughput ratio is the robust headline of the capacity study. % C106
+
+\begin{figure}[t]
+\centering
+% Total GPU words/s, Telugu, pooled passes, best of A0 (plain) and A7 (tuned copier) per model and point.
+% Source: results/tables/d041_capacity_pooled.json; C106 (C103 for pass 1).
+\begin{tikzpicture}
+\begin{axis}[
+  xmode=log, log basis x=2,
+  width=\columnwidth, height=5.2cm,
+  xmin=0.8, xmax=120, ymin=0, ymax=700,
+  xtick={1,2,4,8,16,32,64,96}, xticklabels={1,2,4,8,16,32,64,96},
+  xlabel={Concurrent users},
+  ylabel={GPU words/s, Telugu},
+  grid=major, grid style={gray!25},
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\footnotesize, draw=none, fill=white, fill opacity=0.8, text opacity=1},
+  legend cell align=left,
+  tick label style={font=\footnotesize},
+  label style={font=\footnotesize},
+]
+\addplot[thick, mark=square*, mark size=1.8pt, orange!85!black] coordinates {
+  (1,38.7) (2,66.0) (4,104.3) (8,146.8) (16,293.0) (32,424.7) (48,610.5) (64,505.5) (96,652.5)};
+\addplot[thick, mark=*, mark size=1.8pt, blue!70!black] coordinates {
+  (1,30.8) (2,47.7) (4,99.2) (8,105.7) (16,137.7) (32,192.7) (48,209.7) (64,199.4) (96,220.9)};
+\legend{Gemma 4 E4B (best), Qwen3-4B (best)}
+\end{axis}
+\end{tikzpicture}
+\caption{Total GPU words/s on Telugu vs.\ concurrent closed-loop users (log$_2$ axis), pooled over two passes. At each
+point the faster of plain decoding and the tuned copier is shown for each model (the copier wins for Qwen3-4B at every
+load; for Gemma~4 E4B up to 32 users). Exploratory.}
+\label{fig:capacity}
+\end{figure}
+
+\subsection{A capacity calculator, with ranges}
+Our calculator interpolates the curves to find, for a language mix, a number of simultaneous users and a guaranteed
+per-user speed at the 10th percentile, how many GPUs each serving choice needs, assuming separate GPU pools per
+language. For 1{,}000 simultaneous users with a Hindi/English/Telugu mix of 50/30/20\% at 10 words/s, all on
+Qwen3-4B with the copier needs 39, 43 or 40 GPUs (pass 1, pass 2, pooled) against 21, 12 or 12 for the best Gemma~4
+setting. At 15 words/s the Qwen counts are 58, 239 and 76 against 24, 20 and 21, because Qwen3-4B's per-user speed
+falls off near that target. We therefore present calculator outputs as ranges and use the saturated-throughput ratio
+for comparisons. For a Dravidian-only mix at 10 words/s, the pooled curves give 115 GPUs on Qwen3-4B with the copier
+against 23 on Gemma~4 E4B. % C107
+
+\subsection{Routing between models adds little}
+The calculator comes with an OpenAI-compatible proxy that detects each request's script and sends it to the backend
+that is fastest for that language at the current load. Routing per language adds 1--4\% over the best single Gemma~4
+setting, because Gemma wins every language at the loads that bind. In a live test the proxy's own overhead is 0--5\%;
+both backend labels pointed at one server, because the two models do not fit in 24\,GB together. For these two
+models, the decision that matters is the model, chosen per deployment by its tokenizer, not per request. % C107, C105
+
+\subsection{Random arrivals}
+\label{sec:poisson}
+Production traffic arrives at random. At Poisson rates of 0.5--2 requests/s the GPU stays lightly loaded (at most
+about 110--155 of its roughly 600 Telugu saturated words/s), and the closed-loop ordering holds: on Telugu, Gemma with
+the copier reaches 42.4--46.8 words/s per user against 19.9--29.1 for Qwen3-4B with the copier, whose 90th-percentile
+time to first token is 0.23--0.32\,s against 0.09--0.11\,s; on English Qwen3-4B with the copier is fastest. At this
+light load Gemma \emph{with} the copier is about twice as fast per user on Telugu as Gemma plain (42.4--46.8 vs.\
+21.9--23.5): speculation still refunds latency when there is spare compute. % C108
+
+Raising the rate to 4, 8 and 12 requests/s shows the capacity gap as waiting time. Qwen3-4B with the copier saturates
+on Telugu at about 207 words/s; its per-user speed falls to 9.6, 4.1 and 3.4 words/s and its 90th-percentile time to
+first token rises to 0.62, 4.00 and 7.40\,s. Gemma~4 E4B with the copier carries the same rates at 36.4, 28.9 and 20.6
+words/s per user with first tokens within 0.22\,s, and is not yet saturated at 12 requests/s (437 GPU words/s). On
+English, Qwen3-4B with the copier leads at 4 requests/s (72.1 vs.\ 69.5 words/s per user) and falls behind from 8
+(49.4 vs.\ 60.7). For the same Indian-language traffic, one model meets a latency target that the other misses by an
+order of magnitude. % C113
+
+% ---------------------------------------------------------------------------
+\section{Related Work}
+
+\textbf{Token tax.} Measurements of tokenizer fertility across Indian languages~\cite{tokentax2026} establish the token
+counts we reproduce within 0.1 with our own tool, and token-tax packages exist~\cite{tokentaxpkg}; tokenizer failure
+modes for low-resource scripts are discussed in~\cite{tokenizersfail}. These works count tokens; we measure what the
+count costs in serving. % C91
+
+\textbf{Speculative decoding under batching.} That speculation's gain fades as batch size grows is known in
+general: Liu et al.~\cite{illusion} find that speculative-decoding speed-ups in vLLM shrink at higher batch
+sizes, as do~\cite{speedbench,hydra}, with MagicDec~\cite{magicdec} as a counterpoint for long contexts.
+Linear step-cost models are used by SmartSpec~\cite{smartspec} to adapt speculation to load; load-aware speculation is
+also implemented in vLLM's adaptive verification and in Nightjar~\cite{nightjar}. DFlash~\cite{dflash} and
+DSpark~\cite{dspark} are recent block drafters for Qwen3; model-free n-gram drafting is studied in
+SSSD~\cite{sssd}. We add the language axis.
+
+\textbf{Multilingual speculative decoding.} Paudel et al.~\cite{paudel} find near-1\x{} speed-ups across 11
+low-resource languages and that n-gram drafters beat small neural ones, without Dravidian languages.
+UniSpec~\cite{unispec} covers seven languages, none Indian. DictSpec~\cite{dictspec} uses dictionary n-gram drafting
+for high-fertility non-Latin scripts in vLLM and is the closest relative of our copier results. A public
+Hindi/Gujarati EAGLE-3 head for Qwen3-8B~\cite{switchx} rebuilds the draft vocabulary for Indic scripts; we show that
+this does not transfer to Dravidian scripts. A public EAGLE-3 head for Sarvam-30B~\cite{sarvamhead} is trained with
+Dravidian data on a lower-fertility target. The closest prior work is phrase-level speculative decoding on a frozen
+target~\cite{phrasesd}, which reports Telugu, Kannada and Hindi speed-ups on Qwen3-4B at batch one with Hugging Face
+\texttt{generate()}. It measures a single user and does not compare model choice; it also does not evaluate serving
+engines, concurrency or Malayalam. We study the same languages under multi-user load and ask whether a drafter or a
+different tokenizer recovers more capacity. Cross-tokenizer drafting is
+studied in TokenTiming~\cite{tokentiming}; our text-level replay is a multilingual, load-aware test of the same idea.
+
+\textbf{Vocabulary adaptation.} Zero-shot tokenizer transfer~\cite{zett}, in-place tokenizer
+expansion~\cite{inplace}, language-specific vocabulary extension~\cite{tejaswi}, a Nepali study showing that
+merge-based extension stalls at the pre-tokenizer~\cite{nepali} and BrahmicTokenizer-131K~\cite{brahmic} address the
+tax at its source. As far as our searches found, none evaluates the result under multi-user serving load; our
+same-weights tests supply that measurement for step cost.
+
+\textbf{What is new.} We found no prior work showing that a model with a better tokenizer and no drafter beats a
+high-fertility model with its best drafter once many users share a GPU, or stating that speculation refunds the token
+tax's latency but not its compute. Dravidian languages under load in production engines, character-start coverage of
+draft vocabularies and the copier's byte-fragment advantage are partly new. A negative search is not proof of
+absence.
+
+% ---------------------------------------------------------------------------
+\section{Limitations}
+
+\textbf{One consumer GPU.} Every measurement comes from one laptop GPU under WSL2. The step-cost parameters are
+laptop-specific; on a data-center GPU the fitted scale $a/b$ is expected to be larger (not measured here), so the
+break-even curves move. Ratios between drafters, languages and models are the result; absolute words/s are not.
+\textbf{Heat.} Thermal regimes split cells into fast and slow; ABBA order and a cool-down reduce but do not remove
+this, and same-arm drift reached 1.90\x{} in some 32-user cells. % C82, C98
+\textbf{Model comparison.} Gemma~4 E4B and Qwen3-4B differ in architecture, training and tokenizer at once; the
+same-weights tests and the English control isolate the tokenizer, and the English control assumes the
+model-efficiency part is equal across languages. The seven-model comparison is one pass and mixes sizes and attention
+layouts. \textbf{Swap quality.} The same-weights tests measure step cost; the words/s gain they imply needs a swap that
+keeps quality, which ours does not. \textbf{Calculator sensitivity.} GPU counts depend strongly on where a system's
+per-user speed falls relative to the target. \textbf{Load and samples.} Closed-loop load plus Poisson arrivals on
+English and Telugu only; confirmatory cells use 100 items $\times$ 3 repeats, most exploratory cells 16--50 items and
+one or two repeats; the controlled head-to-head's largest cells peaked at 29 requests in flight. \textbf{Item reuse.}
+The first 50 report items per language were reused across several exploratory tests; those results are not on unseen
+items. \textbf{Quality metrics.} Automatic proxies only (chrF against one reference, QA gold presence on 18 items per
+language); chat prompts are machine-translated. \textbf{Scope.} Confirmatory evidence covers Qwen3 only, and thinking
+mode changes the picture because Qwen3 reasons in English. \textbf{Equality.} ``Lossless'' holds up to bf16 near-ties,
+which plain decoding shows too.
+
+% ---------------------------------------------------------------------------
+\section{Conclusion}
+
+For languages a tokenizer splits finely, speculative decoding is worth deploying at low load, with a drafter that
+fits the text: a copier with adaptive verification, not an English-trained learned head, whose pruned vocabulary
+cannot start a Dravidian character. It does not change how much work each word costs. Under multi-user load the step
+cost leaves no spare compute for speculation, and the drafters we built to raise acceptance lose to the cheapest one.
+What sets how many users a GPU can serve is the number of tokens per word. Same-weights tests in two model families,
+an English control and a seven-model comparison indicate that the tokenizer explains most of a 2.4--3.0\x{} capacity
+difference between two small models on Dravidian text. % C106, C109, C110, C114, C115
+Teams serving these languages should measure fertility first, choose models by their capacity curves on their own
+traffic rather than by single-user speed, keep learned heads off servers that run under load, and size fleets with
+ranges. Model builders should treat tokenizer fertility as a serving cost. Code, configurations, raw logs, the
+pre-registration and every decision record are available in the repository.
+
+% ---------------------------------------------------------------------------
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
