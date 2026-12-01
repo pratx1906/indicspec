@@ -15,7 +15,7 @@ Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; Qwen3
 ![GPU](https://img.shields.io/badge/GPU-RTX%205090%20Laptop%20%C2%B7%20sm__120-1baf7a)
 [![License](https://img.shields.io/badge/license-Apache--2.0-52514e)](LICENSE)
 
-[TL;DR](#tldr) · [Main results](#main-results) · [Objective](#objective) · [What we built](#what-we-built) · [Findings](#key-findings) · [Reproduce](#reproduce) · [Status](#status) · [Technical summary](docs/TECHNICAL.md) · [Full report](docs/REPORT/final-report.md)
+[TL;DR](#tldr) · [Main results](#main-results) · [Objective](#objective) · [What we built](#what-we-built) · [Fixes](#how-the-fixes-work-architecture-and-execution) · [Findings](#key-findings) · [Reproduce](#reproduce) · [Status](#status) · [Technical summary](docs/TECHNICAL.md) · [Full report](docs/REPORT/final-report.md)
 
 </div>
 
@@ -23,25 +23,24 @@ Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; Qwen3
 
 ## TL;DR
 
-- **Indian languages cost 4–7× more tokens than English**, so chatbot answers in them are slower and more expensive.
-- **The drafters people deploy were built for English.** On Dravidian text they give 0.97–1.6×, and the strongest
-  one becomes *slower than no drafter* once 8 users share the GPU.
-- **The cause is the tokenizer:** 52–81% of Indian-language tokens are fragments of a single letter, which
-  English-trained drafters cannot even propose.
-- **What we built:** a tuned copier (1.37× over the stock one, holds up under load), `fastserve` (auto-picks the
-  fastest safe setting), `taxcheck` (measures any tokenizer's tax), and our own Indian-language draft head + hybrid
-  (3.7× faster than plain decoding for one user, but slower than the copier with many users).
-- **The deeper finding:** speculative decoding refunds the token tax's *delay*, not its *compute*. With 32 users,
-  Gemma 4 (an Indian-friendly tokenizer, no drafter) answers Dravidian text **1.9–2.6× faster** per user than
-  Qwen3-4B with its best drafter, with better translations and no truncated answers; with one user Qwen3 +
-  drafter is faster. Controlled rerun, exploratory ([C99, C100](docs/CLAIMS.md)).
-- **What it means for a fleet:** with 96 users, one GPU serves **2.4–3.0× more Dravidian words/s** with Gemma 4 than
-  with Qwen3-4B + its best drafter (two passes). **Same weights, Indian vocabulary:** Qwen3-4B with 24,000 added Indian
-  word tokens runs at the same tokens/s, so **2.9× more Telugu words/s** at every load: the tokenizer, not the model,
-  sets capacity. Under random arrivals at 8 requests/s, Telugu users wait up to **4 s** for a first word on Qwen3-4B +
-  copier vs **0.16 s** on Gemma 4. Per-request routing between models adds 1–4% ([C106–C113](docs/CLAIMS.md)).
-- **Everything is traceable:** pre-registered tests, append-only raw logs, and a [claim ledger](docs/CLAIMS.md) row
-  for every number.
+- **The problem.** Indian languages cost **4–7× more tokens** than English for the same content, so every answer
+  needs 4–7× more forward passes: slower for each user and fewer users per GPU.
+- **Speculative decoding, the standard fix, breaks.** English-trained drafters give **0.97–1.6×** on Dravidian
+  text and become *slower than no drafter* at 8+ users. Cause: 52–81% of the tokens are fragments of one letter,
+  which their pruned vocabularies cannot propose.
+- **We built the fixes and tested each against a rule fixed in advance.** A tuned copier (**3.4×** for one user,
+  the recommended drafter), our own Indian EAGLE-3 head (**4.15 tokens/step** vs 1.1–1.25 for public heads), a
+  hybrid (**3.73×**), a load-aware governor, byte completion and a vocabulary swap. Every learned drafter loses to
+  the copier once 8+ users share the GPU.
+- **Core finding: speculation refunds latency, not compute; the tokenizer sets capacity.** At 96 users one GPU
+  serves **2.4–3.0× more Dravidian words/s** with Gemma 4 (Indian-friendly tokenizer) than with Qwen3-4B + its best
+  drafter. With the *same Qwen3-4B weights* and 24,000 added Indian word tokens, speed per token is unchanged
+  (0.99–1.00×), so Telugu output rises **2.9×** at every load.
+- **In production terms:** under random traffic at 8 requests/s, Telugu users wait up to **4 s** for the first word
+  on Qwen3-4B + copier and **0.16 s** on Gemma 4. Pick the model by tokenizer for capacity; use the copier for
+  latency at low load. **IndicRoute** sizes the fleet (users per GPU for a language mix).
+- **Traceable:** pre-registered tests, append-only raw logs, and a [claim ledger](docs/CLAIMS.md) row for every
+  number. Paper draft: [docs/paper1](docs/paper1/paper.md).
 
 ## Main results
 
@@ -77,6 +76,13 @@ produces with 96 users:
 > The last row isolates the tokenizer: adding 24,000 Indian word tokens leaves the model's speed per token unchanged,
 > so words/s rise with the tokens saved (2.9× Telugu, 2.0× Hindi). Our short retraining of the swapped model lost
 > answer quality ([C92](docs/CLAIMS.md)), so this shows the size of the prize, not a ready model.
+
+**Latency under random traffic** (Telugu, Poisson arrivals, exploratory, [C113](docs/CLAIMS.md)):
+
+| Requests/s | 4 | 8 | 12 |
+|---|---|---|---|
+| Qwen3-4B + copier: words/s per user · first word (p90) | 9.6 · 0.62 s | 4.1 · **4.0 s** | 3.4 · **7.4 s** |
+| Gemma 4 E4B + copier: words/s per user · first word (p90) | 36.4 · 0.12 s | 28.9 · **0.16 s** | 20.6 · **0.22 s** |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/confirm-load-dark.svg">
@@ -114,7 +120,7 @@ validity are in the **[technical summary](docs/TECHNICAL.md)**.
 | **Byte-completion drafter** | Finishes half-written letters when there is nothing to copy (vLLM plug-in) | +4–7%: real, but under our 10% bar | [`vllm_bytecomp2.py`](src/indicspec/drafters/vllm_bytecomp2.py) |
 | **`fastserve`** | Measures every safe setting on *your* model and prompts, picks the fastest that is never slower | Picks the right setting on two unseen models | [`fastserve.py`](src/indicspec/fastserve.py) |
 | **Indian training set** | 92,400 licence-clean prompts, leakage-checked against the benchmark; Qwen3's own answers, audited for loops and wrong language | 44,796 Indian-head conversations | [`train_data.py`](src/indicspec/drafters/train_data.py) |
-| **Indian draft head** | EAGLE-3 head for Qwen3-4B trained on Qwen3's own Indian-language answers | **4.3–4.5 tokens per step** on Dravidian (public heads: 1.1–1.25) | [`d035_train.sh`](scripts/d035_train.sh) |
+| **Indian draft head** | EAGLE-3 head for Qwen3-4B trained on Qwen3's own Indian-language answers | **4.15 tokens per step** on Dravidian report items (4.3–4.5 on tuning; public heads: 1.1–1.25) | [`d035_train.sh`](scripts/d035_train.sh) |
 | **Hybrid drafter** | Per request: copy when the answer repeats the input (10+ token match), else use the head; skips the head on copy steps | 1.097× the tuned copier at 1 user, 0.80–0.86× under load (fails) | [`vllm_hybrid.py`](src/indicspec/drafters/vllm_hybrid.py) |
 | **`speccheck`** | Checks whether an EAGLE-3 head's pruned draft vocabulary can draft a language: token and character-start coverage, oracle ceiling, warning | Public Qwen3-8B heads: 0.0–6.2% of Dravidian character starts, ceiling 1.45–1.74 vs 3.99 ([C112](docs/CLAIMS.md)) | [`speccheck.py`](src/indicspec/tokens/speccheck.py) |
 | **`taxcheck`** | Measures any tokenizer's cost per language (GPT-4/4o via tiktoken, any Hugging Face model) on parallel text | Reproduces published GPT-4, GPT-4o and Sarvam figures within 0.1 | [`taxcheck.py`](src/indicspec/tokens/taxcheck.py) |
@@ -125,6 +131,42 @@ validity are in the **[technical summary](docs/TECHNICAL.md)**.
 **Use today:** on vLLM, the tuned copier
 `{"method": "suffix", "num_speculative_tokens": 24, "enable_adaptive_verification": true}` with
 `--attention-backend TRITON_ATTN`; on another model, run `python -m indicspec.fastserve tune --model <path>`.
+
+## How the fixes work: architecture and execution
+
+Every fix plugs into one of three places: **inside the engine's decode loop** (drafters), **in front of the
+engine** (routing), or **in the model itself** (tokenizer).
+
+```mermaid
+flowchart LR
+  U[Users / traffic] --> R[IndicRoute<br/>script detection · measured<br/>capacity curves · routing]
+  R --> V1[vLLM server A<br/>Gemma 4 · Indian-friendly tokenizer]
+  R --> V2[vLLM server B<br/>Qwen3 + tuned copier]
+  subgraph engine [Inside one vLLM engine, every decode step]
+    direction LR
+    P[Drafter proposes k tokens<br/>copier · byte-completion · EAGLE-3 head · hybrid · governor] --> AV[Adaptive verification<br/>shrinks k when the GPU is busy]
+    AV --> TV[Target verifies all k<br/>in one forward pass] --> AC[Accept longest agreeing prefix]
+  end
+  V2 -.-> P
+  T[Tokenizer: tokens per word<br/>vocabulary swap D-037/D-042] -.sets the number of steps.-> engine
+```
+
+**Execution.** Each fix had a design and a pass rule written in [DECISIONS](docs/DECISIONS.md) *before* its data,
+was tuned on the tuning split, and was then tested once on report items with ABBA ordering and heat control.
+
+| # | Fix (decision) | Idea | Result | Verdict |
+|---|---|---|---|---|
+| 1 | Tuned copier (D-032) | vLLM suffix decoding, 24 draft tokens, adaptive verification (`TRITON_ATTN` on sm_120) | 1.37× the stock copier at 1 user, 2.23× at 8; works on Qwen3-4B/8B, Gemma 4 | **Adopted** |
+| 2 | Script-aware copier (D-032) | Copier that matches whole Indian characters | Below the tuned copier at 1 user | No-go |
+| 3 | Byte completion (D-034) | Finish half-written letters from a byte table when nothing can be copied | +4–7%, under the 10% bar | No-go |
+| 4 | `fastserve` (D-033) | Measure every safe setting on the user's model and prompts, keep the fastest never-slower one | Picks correctly on two unseen models | **Adopted** |
+| 5 | Indian EAGLE-3 head (D-035) | Train a head on Qwen3's own 92k Indian-language answers (online hidden states) | τ 4.15 vs 1.1–1.25; 2.91× over plain at 1 user | Real, but 0.86–0.97× the copier at every load |
+| 6 | Hybrid copier + head (D-035) | Copy when the match runs 10+ tokens, else the head | 1.097× copier at 1 user (bar 1.10); 0.86× / 0.80× at 8 / 32 | **Fails** |
+| 7 | Text-level drafting (D-036) | Draft words with a low-fertility model, re-tokenise | Drafters too slow or inaccurate | No-go |
+| 8 | Vocabulary swap (D-037) | Add 24k Indian word tokens, train new rows + LoRA | 0.39× tokens per word, quality drops in 3 short recipes | No-go (as a model) |
+| 9 | Drafter governor (D-039) | Bandit turns the head on/off per batch size from measured tokens/ms | 0.88× / 0.80× copier at 8 / 32; head costs speed even when idle | **Fails** → move the choice to routing |
+| 10 | IndicRoute (D-040) | Route per request by script and load; size the fleet from capacity curves | Router overhead 0–5%; model choice beats routing (adds 1–4%) | **Adopted** (as sizing tool) |
+| 11 | Same weights, Indian vocabulary (D-042) | Serve the swapped model at fixed answer length | Same tokens/s → 2.9× Telugu words/s | Confirms the tokenizer lever |
 
 <details><summary><b>Engineering design</b></summary>
 
@@ -176,11 +218,11 @@ flowchart LR
    faster per user on Dravidian text than Qwen3-4B (11 tokens per word) with its best drafter (2.4–3.8× with the
    copier on both); with one user the drafter wins. Same session, fresh prompts, two repeats; Gemma's
    translations also score higher (exploratory, [C96, C99, C100](docs/CLAIMS.md), [research plan](docs/RESEARCH_PLAN.md)).
-8. **Capacity, not speed, is where the tokenizer pays.** At 48 users one GPU produces 3.0× (Telugu), 2.6×
-   (Hindi) and 1.3× (English) more words/s with Gemma 4 E4B than with Qwen3-4B + copier. Per user, Qwen3 +
-   copier on Telugu drops from 33 to 13 words/s between 8 and 16 users. A router that picks between the two per
-   request saves 0–2% over simply running Gemma: the model choice is the decision that matters
-   (exploratory, single pass, [C103, C104](docs/CLAIMS.md)).
+8. **Capacity, not speed, is where the tokenizer pays.** With 96 users one GPU produces 2.4–3.0× (Dravidian) and
+   2.6× (Hindi) more words/s with Gemma 4 E4B than with Qwen3-4B + its best drafter, and about the same on English;
+   two passes agree (median 0.99). Under random arrivals Qwen3-4B + copier saturates on Telugu at ~207 words/s and
+   first words take 4–7 s; Gemma stays under 0.22 s. Routing between the two models per request adds only 1–4%:
+   the model choice is the decision that matters (exploratory, [C106–C108, C113](docs/CLAIMS.md)).
 9. **The tokenizer itself sets capacity.** Same Qwen3-4B weights with a 24,000-token larger Indian vocabulary: GPU
    tokens/s 0.99–1.00× the original at 1–96 users, so words/s rise 2.9× (Telugu), 2.0× (Hindi). Comparing Gemma and
    Qwen with English as control leaves 2.6–3.5× of Gemma's lead, close to its 3.5–4.3× tokens-per-word advantage
