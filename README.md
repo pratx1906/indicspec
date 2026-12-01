@@ -139,16 +139,16 @@ engine** (routing), or **in the model itself** (tokenizer).
 
 ```mermaid
 flowchart LR
-  U[Users / traffic] --> R[IndicRoute<br/>script detection · measured<br/>capacity curves · routing]
-  R --> V1[vLLM server A<br/>Gemma 4 · Indian-friendly tokenizer]
-  R --> V2[vLLM server B<br/>Qwen3 + tuned copier]
-  subgraph engine [Inside one vLLM engine, every decode step]
-    direction LR
-    P[Drafter proposes k tokens<br/>copier · byte-completion · EAGLE-3 head · hybrid · governor] --> AV[Adaptive verification<br/>shrinks k when the GPU is busy]
-    AV --> TV[Target verifies all k<br/>in one forward pass] --> AC[Accept longest agreeing prefix]
+  U["Users and traffic"] --> R["IndicRoute<br/>script detection, capacity curves, routing"]
+  R --> A["vLLM server A<br/>Gemma 4, Indian-friendly tokenizer"]
+  R --> B["vLLM server B<br/>Qwen3 + tuned copier"]
+  B --> P
+  subgraph loop["Inside one engine, every decode step"]
+    P["Drafter proposes k tokens<br/>copier, byte completion, EAGLE-3 head, hybrid, governor"] --> AV["Adaptive verification<br/>smaller k when the GPU is busy"]
+    AV --> TV["Target checks all k tokens<br/>in one forward pass"]
+    TV --> AC["Keep the longest agreeing prefix"]
   end
-  V2 -.-> P
-  T[Tokenizer: tokens per word<br/>vocabulary swap D-037/D-042] -.sets the number of steps.-> engine
+  T["Tokenizer: tokens per word<br/>vocabulary swap D-037, D-042"] -.->|sets how many steps an answer needs| TV
 ```
 
 **Execution.** Each fix had a design and a pass rule written in [DECISIONS](docs/DECISIONS.md) *before* its data,
