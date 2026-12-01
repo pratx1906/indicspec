@@ -1041,3 +1041,14 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   production lever is model (tokenizer) choice, with the calculator as the sizing tool; per-request routing between
   these two models is not worth its complexity. The proxy itself costs 0-5% (live test). Both models cannot share
   this 24 GB GPU, so a two-model live test needs two GPUs (not run).
+
+## D-041: capacity curves pass 2, higher loads, random arrivals (2026-12-01)
+- **Why.** Before Paper 1: D-040 is one pass, covers only Telugu of the Dravidian languages, and Gemma 4 meets the
+  speed targets at its highest load (48), so its capacity is a bound, not a number. All runs so far are closed-loop.
+- **Runs (exploratory, set before data).** (1) `capacity_d041_*`: second pass with the model order reversed (Gemma
+  first), all six languages, 1-96 users, max(16, 2 x users) prompts per cell (up to 192, pool positions 196+; the
+  first 96 match D-040), engine batch cap 128. (2) `poisson_d041_*`: Poisson arrivals at 0.5 / 1 / 2 requests/s,
+  64 requests per cell, en and te, Gemma plain and + copier, Qwen3-4B + copier; measures per-user words/s and
+  time to first token under random arrivals. Chain `scripts/d041_chain.sh`.
+- **Analysis.** Pass-to-pass agreement on the shared cells (en/hi/te, 1-48 users) is reported; pooled curves feed
+  the calculator. A pass difference above 15% in a cell is flagged, not averaged away.

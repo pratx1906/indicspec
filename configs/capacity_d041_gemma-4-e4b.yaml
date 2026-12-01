@@ -1,0 +1,29 @@
+# EXPLORATORY (D-041): second pass of the D-040 capacity curves (models in reverse order), all six languages,
+# loads up to 96 users (engine batch cap 128). Same items as D-040 for its first 96 prompts (pool positions 196+).
+run_name: capacity_d041_gemma-4-e4b
+engine: vllm
+model: gemma-4-e4b
+languages: [en, hi, ta, te, kn, ml]
+arms:
+- arm: A0
+- arm: A7
+  label: triton
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [1, 2, 4, 8, 16, 32, 48, 64, 96]
+load_mode: closed_loop
+max_prompts_per_cell: 192
+prompts_per_user: 2
+min_prompts_per_cell: 16
+max_num_seqs: 128
+split: report
+tasks: [qa, translation]
+prompt_pool: {max_prompt_tokens: 3840, max_per_cell: 649}
+prompt_offset: 196
+cooldown_max_temp_c: 78
+repeats: 1
+max_tokens: 1024
+ignore_eos: false
+max_model_len: 6144
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140
