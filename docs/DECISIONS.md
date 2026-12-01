@@ -1116,3 +1116,10 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   the chain was stopped before any measurement. Rerun with `prompt_offset: 0` under run names `xfam_d044b_*` and
   `tokswap_d044b_*`; nothing else changed. Tokens per word (results/tables/d044_tokens_per_word.json) and the swap model
   from the first attempt are kept; Tamil-LLaMA is served from its local folder (its snapshot lacks README.md).
+- **Incident: laptop crash during the rerun (2026-12-01 18:25).** Windows logged an unexpected shutdown (Kernel-Power
+  41) about 5 minutes into `xfam_d044b_qwen3-4b`, after 3 of 16 cells (saved, 0 errors, start temperatures 60-68 C).
+  Most likely cause (owner observed high RAM use): WSL may use up to 40 GB + 12 GB swap of the laptop's 64 GB and keeps
+  file cache from the earlier OpenHathi swap build (13.5 GB loaded, 14 GB written) and tokenizer loads, then vLLM
+  started on top while Windows apps were open. A power or thermal trip cannot be excluded. **All runs paused by the
+  owner.** Before resuming: lower the WSL memory cap and enable cache reclaim (`.wslconfig`, owner's OK needed), drop
+  Navarasa-7B (fp32 weights, 32 GB) from the model list, and check free memory between models in the chain.
