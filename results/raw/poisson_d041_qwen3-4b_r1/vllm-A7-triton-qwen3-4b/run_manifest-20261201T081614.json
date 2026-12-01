@@ -1,0 +1,140 @@
+{
+  "schema_version": "1",
+  "run_id": "poisson_d041_qwen3-4b_r1/vllm-A7-triton-qwen3-4b",
+  "git_commit": "3115f4e4ae82fc10e7671ce2f2d3eacc3943a144",
+  "git_dirty": true,
+  "command": [
+    "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/src/indicspec/harness/sweep.py",
+    "--config",
+    "configs/poisson_d041_qwen3-4b_r1.yaml"
+  ],
+  "config_hash": "8a98de6ebae485ef25e65e9da7551ebfb00eb21183fc04266ff7b69a1f8208b1",
+  "config": {
+    "run_name": "poisson_d041_qwen3-4b_r1",
+    "engine": "vllm",
+    "model": "qwen3-4b",
+    "languages": [
+      "en",
+      "te"
+    ],
+    "arms": [
+      {
+        "arm": "A7",
+        "label": "triton",
+        "server_args": [
+          "--attention-backend",
+          "TRITON_ATTN"
+        ]
+      }
+    ],
+    "concurrency": [
+      128
+    ],
+    "load_mode": "poisson",
+    "request_rate": 1,
+    "max_prompts_per_cell": 64,
+    "max_num_seqs": 128,
+    "split": "report",
+    "tasks": [
+      "qa",
+      "translation"
+    ],
+    "prompt_pool": {
+      "max_prompt_tokens": 3840,
+      "max_per_cell": 649
+    },
+    "prompt_offset": 196,
+    "cooldown_max_temp_c": 78,
+    "repeats": 1,
+    "max_tokens": 1024,
+    "ignore_eos": false,
+    "max_model_len": 6144,
+    "temperature": 0.0,
+    "seed": 1234,
+    "min_enforced_power_w": 140,
+    "arm_cfg": {
+      "arm": "A7",
+      "label": "triton",
+      "server_args": [
+        "--attention-backend",
+        "TRITON_ATTN"
+      ]
+    },
+    "gpu_mem_util": 0.905
+  },
+  "engine": "vllm",
+  "engine_version": "0.34.0",
+  "engine_launch_cmd": [
+    "/home/pratyush/.cache/indicspec/venv-vllm/bin/vllm",
+    "serve",
+    "/home/pratyush/.cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c",
+    "--served-model-name",
+    "qwen3-4b",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8100",
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "6144",
+    "--gpu-memory-utilization",
+    "0.905",
+    "--seed",
+    "1234",
+    "--max-num-seqs",
+    "128",
+    "--speculative-config",
+    "{\"method\": \"suffix\", \"num_speculative_tokens\": 24, \"suffix_decoding_max_cached_requests\": 0, \"enable_adaptive_verification\": true}",
+    "--per-request-spec-decode-metrics",
+    "detailed",
+    "--attention-backend",
+    "TRITON_ATTN"
+  ],
+  "target": {
+    "repo": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "path": null,
+    "dtype": "bfloat16"
+  },
+  "drafter": null,
+  "dataset_manifest_sha256": "f9f075100cf6074c5970a5195261de61a83ee0a9eb3181e87b796f16ce76a3a0",
+  "gpu": {
+    "raw": {
+      "cmd": [
+        "nvidia-smi",
+        "--query-gpu=name,memory.total,driver_version,compute_cap,clocks.max.sm,clocks.max.mem,power.limit,power.max_limit,pcie.link.gen.max,pcie.link.width.max,persistence_mode",
+        "--format=csv,noheader"
+      ],
+      "ok": true,
+      "returncode": 0,
+      "stdout": "NVIDIA GeForce RTX 5090 Laptop GPU, 24463 MiB, 610.88, 12.0, 3090 MHz, 14001 MHz, [N/A], 175.00 W, 5, 16, Enabled",
+      "stderr": ""
+    },
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 5090 Laptop GPU",
+        "memory.total": "24463 MiB",
+        "driver_version": "610.88",
+        "compute_cap": "12.0",
+        "clocks.max.sm": "3090 MHz",
+        "clocks.max.mem": "14001 MHz",
+        "power.limit": "[N/A]",
+        "power.max_limit": "175.00 W",
+        "pcie.link.gen.max": "5",
+        "pcie.link.width.max": "16",
+        "persistence_mode": "Enabled"
+      }
+    ]
+  },
+  "telemetry_csv": null,
+  "thermal_summary": null,
+  "seeds": {
+    "engine": 1234,
+    "order": 149159773,
+    "prompt_selection": 1234
+  },
+  "start_utc": "2026-12-01T02:46:13.118011+00:00",
+  "end_utc": "2026-12-01T02:48:52.835276+00:00",
+  "notes": "{\"excluded_long_prompts\": {\"te\": 1}, \"power_state_start\": {\"enforced_power_limit_w\": 175.0, \"default_power_limit_w\": 95.0, \"sm_clock_mhz\": 1755, \"max_sm_clock_mhz\": 3090, \"temperature_c\": 70, \"throttle_reasons_hex\": \"0x0\", \"windows_power_scheme\": \"Turbo\"}}"
+}

@@ -1,0 +1,26 @@
+# EXPLORATORY (D-041): random (Poisson) arrivals at 1 requests/s, 64 requests per cell, no user cap below 128.
+run_name: poisson_d041_qwen3-4b_r1
+engine: vllm
+model: qwen3-4b
+languages: [en, te]
+arms:
+- arm: A7
+  label: triton
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [128]
+load_mode: poisson
+request_rate: 1
+max_prompts_per_cell: 64
+max_num_seqs: 128
+split: report
+tasks: [qa, translation]
+prompt_pool: {max_prompt_tokens: 3840, max_per_cell: 649}
+prompt_offset: 196
+cooldown_max_temp_c: 78
+repeats: 1
+max_tokens: 1024
+ignore_eos: false
+max_model_len: 6144
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

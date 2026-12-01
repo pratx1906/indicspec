@@ -1068,3 +1068,10 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   (the larger output layer adds ~15% vocabulary, a small share of a 4B model's step). Words/s gain = tokens/s ratio
   / tokens-per-word ratio from C92 (te 0.34, hi 0.50, en 0.96), i.e. about 2.9x (te) and 2.0x (hi) if the prediction
   holds. A tokens/s ratio below 0.9 at any load is reported as a cost of the larger vocabulary.
+
+- **D-041 outcome (2026-12-01, C106-C108).** Passes agree (median per-user ratio 0.99); 10/84 cells differ >15%, mostly
+  Qwen3-4B + copier near its fall-off. Gemma 4 E4B saturates by ~48 users; at 96 users it gives 2.4-3.0x Qwen3-4B's best
+  GPU words/s on Dravidian, 2.6x Hindi, 1.0x English. Calculator GPU counts are sensitive near a target (ranges in C107);
+  the saturated-throughput ratio is the paper's headline. Poisson rates (0.5-2 req/s) were too low to saturate the GPU;
+  at those light loads the same ordering holds (Telugu per-user 42 vs 20 words/s at 2 req/s). A saturating Poisson run
+  (4-12 req/s) is left for later.

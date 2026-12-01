@@ -1,0 +1,132 @@
+{
+  "schema_version": "1",
+  "run_id": "poisson_d041_gemma-4-e4b_r2/vllm-A0-default-gemma-4-e4b",
+  "git_commit": "3115f4e4ae82fc10e7671ce2f2d3eacc3943a144",
+  "git_dirty": true,
+  "command": [
+    "/mnt/c/Users/Pratyush Dixit/Desktop/Inference/src/indicspec/harness/sweep.py",
+    "--config",
+    "configs/poisson_d041_gemma-4-e4b_r2.yaml"
+  ],
+  "config_hash": "69bf419bc5925d52fb1e9a8244988f14985a4fe730e9b99c8f6a9dfd48d27a13",
+  "config": {
+    "run_name": "poisson_d041_gemma-4-e4b_r2",
+    "engine": "vllm",
+    "model": "gemma-4-e4b",
+    "languages": [
+      "en",
+      "te"
+    ],
+    "arms": [
+      {
+        "arm": "A0"
+      },
+      {
+        "arm": "A7",
+        "label": "triton",
+        "server_args": [
+          "--attention-backend",
+          "TRITON_ATTN"
+        ]
+      }
+    ],
+    "concurrency": [
+      128
+    ],
+    "load_mode": "poisson",
+    "request_rate": 2,
+    "max_prompts_per_cell": 64,
+    "max_num_seqs": 128,
+    "split": "report",
+    "tasks": [
+      "qa",
+      "translation"
+    ],
+    "prompt_pool": {
+      "max_prompt_tokens": 3840,
+      "max_per_cell": 649
+    },
+    "prompt_offset": 196,
+    "cooldown_max_temp_c": 78,
+    "repeats": 1,
+    "max_tokens": 1024,
+    "ignore_eos": false,
+    "max_model_len": 6144,
+    "temperature": 0.0,
+    "seed": 1234,
+    "min_enforced_power_w": 140,
+    "arm_cfg": {
+      "arm": "A0"
+    },
+    "gpu_mem_util": 0.904
+  },
+  "engine": "vllm",
+  "engine_version": "0.34.0",
+  "engine_launch_cmd": [
+    "/home/pratyush/.cache/indicspec/venv-vllm/bin/vllm",
+    "serve",
+    "/home/pratyush/.cache/huggingface/hub/models--google--gemma-4-E4B-it/snapshots/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+    "--served-model-name",
+    "gemma-4-e4b",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8100",
+    "--dtype",
+    "bfloat16",
+    "--max-model-len",
+    "6144",
+    "--gpu-memory-utilization",
+    "0.904",
+    "--seed",
+    "1234",
+    "--max-num-seqs",
+    "128"
+  ],
+  "target": {
+    "repo": "google/gemma-4-E4B-it",
+    "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+    "path": null,
+    "dtype": "bfloat16"
+  },
+  "drafter": null,
+  "dataset_manifest_sha256": "f9f075100cf6074c5970a5195261de61a83ee0a9eb3181e87b796f16ce76a3a0",
+  "gpu": {
+    "raw": {
+      "cmd": [
+        "nvidia-smi",
+        "--query-gpu=name,memory.total,driver_version,compute_cap,clocks.max.sm,clocks.max.mem,power.limit,power.max_limit,pcie.link.gen.max,pcie.link.width.max,persistence_mode",
+        "--format=csv,noheader"
+      ],
+      "ok": true,
+      "returncode": 0,
+      "stdout": "NVIDIA GeForce RTX 5090 Laptop GPU, 24463 MiB, 610.88, 12.0, 3090 MHz, 14001 MHz, [N/A], 175.00 W, 5, 16, Enabled",
+      "stderr": ""
+    },
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 5090 Laptop GPU",
+        "memory.total": "24463 MiB",
+        "driver_version": "610.88",
+        "compute_cap": "12.0",
+        "clocks.max.sm": "3090 MHz",
+        "clocks.max.mem": "14001 MHz",
+        "power.limit": "[N/A]",
+        "power.max_limit": "175.00 W",
+        "pcie.link.gen.max": "5",
+        "pcie.link.width.max": "16",
+        "persistence_mode": "Enabled"
+      }
+    ]
+  },
+  "telemetry_csv": null,
+  "thermal_summary": null,
+  "seeds": {
+    "engine": 1234,
+    "order": 739163833,
+    "prompt_selection": 1234
+  },
+  "start_utc": "2026-12-01T02:37:30.024321+00:00",
+  "end_utc": "2026-12-01T02:39:26.214805+00:00",
+  "notes": "{\"excluded_long_prompts\": {\"te\": 1}, \"power_state_start\": {\"enforced_power_limit_w\": 175.0, \"default_power_limit_w\": 95.0, \"sm_clock_mhz\": 1590, \"max_sm_clock_mhz\": 3090, \"temperature_c\": 68, \"throttle_reasons_hex\": \"0x0\", \"windows_power_scheme\": \"Turbo\"}}"
+}
