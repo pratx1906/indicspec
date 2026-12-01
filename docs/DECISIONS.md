@@ -1093,3 +1093,21 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   and 12 req/s users get 3-4 words/s and the 90th-percentile first token takes 4.0-7.4 s, while Gemma 4 E4B + copier
   gives 21-29 words/s with first tokens within 0.16-0.22 s and is not yet saturated (437 words/s at 12 req/s). On English
   Qwen3-4B + copier leads at 4 req/s and falls behind Gemma from 8 req/s. Only 125 requests per cell were available.
+
+## D-044: is the tokenizer effect model-independent? (2026-12-01)
+- **Why.** C106-C110 rest on one model pair (Gemma 4 E4B vs Qwen3-4B) and one same-weights swap (Qwen3-4B). The claim
+  "under load, capacity follows tokens per word" needs more model families.
+- **Item 1: same weights, second family.** OpenHathi-7B (Llama-2 architecture, 48,064-token vocabulary, full
+  multi-head attention) plus the same 24,000 Indian word tokens as D-037 (mean-of-pieces rows, no training: answers
+  are not meaningful, per-token cost is what is measured; vocabulary +50%, a stronger test than Qwen's +16%).
+  Identical prompt ids (sweep option `retokenize_with`), 512 output tokens with EOS ignored, en/hi/te, 1/8/32/64
+  users, ABBA order. Prediction (set before data): tokens/s ratio swap / original >= 0.9 at every load.
+- **Item 2: capacity across families.** Eight models, four families: Qwen3-4B, Qwen3-8B, Qwen2.5-7B, Gemma 4 E4B,
+  Gemma-7B (Navarasa 2.0), Llama-2 (OpenHathi-7B, Tamil-LLaMA-7B), Sarvam-1 (2B). Plain decoding, fixed 512-token
+  answers, en/hi/ta/te, 1/8/32/64 users, one pass, prompts re-encoded in each model's own format (prompt pool capped
+  at 800 Qwen tokens so every model fits a 4,096 context). Words/s = GPU tokens/s / tokens per word of the model's
+  tokenizer on the parallel FLORES sentences (`scripts/d044_fertility.py`).
+- **Analysis (set before data).** Per language and load, log(words/s) against log(tokens per word) across models,
+  with model size and architecture reported alongside (KV-cache size differs: Llama-2 models have no grouped-query
+  attention). The claim is supported if, at 32-64 users, the Indian-language words/s ranking across models follows
+  tokens per word more closely than parameter count (rank correlation reported), and the same-weights ratio holds.

@@ -1,0 +1,26 @@
+# EXPLORATORY (D-044): same weights, two vocabularies, second model family: OpenHathi-7B (Llama-2) vs + 24,000 Indian word
+# tokens (no training), identical prompt ids, fixed 512-token answers. Order original r1, swap r1, swap r2, original r2.
+run_name: tokswap_d044_openhathi-7b_r1
+engine: vllm
+model: openhathi-7b
+split: report
+languages: [en, hi, te]
+tasks: [qa, translation]
+prompt_pool: {max_prompt_tokens: 800, max_per_cell: 649}
+prompt_offset: 196
+cooldown_max_temp_c: 78
+arms:
+- arm: A0
+concurrency: [1, 8, 32, 64]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 512
+ignore_eos: true
+max_model_len: 4096
+max_prompts_per_cell: 128
+prompts_per_user: 2
+min_prompts_per_cell: 16
+max_num_seqs: 64
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

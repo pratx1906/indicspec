@@ -281,7 +281,11 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
         prompts = {lang: [enable_thinking(p) for p in ps] for lang, ps in prompts.items()}
     tgt0 = models["targets"][model]
     if tgt0.get("retokenize"):
-        prompts = retokenize(prompts, target_dir(tgt0), cfg["split"])
+        # retokenize_with: encode with another target's tokenizer (D-044: a vocabulary swap
+        # gets exactly the original model's prompt ids)
+        other = tgt0.get("retokenize_with")
+        enc_tgt = models["targets"][other] if other else tgt0
+        prompts = retokenize(prompts, target_dir(enc_tgt), cfg["split"])
     cells = [
         Cell(lang, c, rep)
         for rep in range(int(cfg["repeats"]))

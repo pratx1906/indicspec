@@ -7,6 +7,13 @@ targets:
   qwen3-4b-swap: {path: ~/.cache/indicspec/d037/model, dtype: bfloat16}
   # D-032 replication target (exploratory): prompts re-encoded with its own chat template
   gemma-4-e4b: {repo: google/gemma-4-E4B-it, revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c, dtype: bfloat16, retokenize: true}
+  # D-044 cross-family capacity (exploratory): prompts re-encoded with each model's own format
+  sarvam-1: {repo: sarvamai/sarvam-1, revision: e9607337286ddf496d4a2562b194e489dcf3feea, dtype: bfloat16, retokenize: true}
+  navarasa-7b: {repo: Telugu-LLM-Labs/Indic-gemma-7b-finetuned-sft-Navarasa-2.0, revision: 84d251f088d2954561a4348883ba28f6f3265182, dtype: bfloat16, retokenize: true}
+  openhathi-7b: {repo: sarvamai/OpenHathi-7B-Hi-v0.1-Base, revision: 2cb5807b852028defa07c56c96a7ff5c11f8df0e, dtype: bfloat16, retokenize: true}
+  tamil-llama-7b: {repo: abhinand/tamil-llama-7b-instruct-v0.2, revision: 94259494a475b9a6718e4463519d87b592dd50c5, dtype: bfloat16, retokenize: true}
+  # D-044: OpenHathi-7B (Llama-2) + the same 24,000 Indian word tokens as D-037, no training; original prompt ids
+  openhathi-7b-swap: {path: ~/.cache/indicspec/d044/openhathi_swap, dtype: bfloat16, retokenize: true, retokenize_with: openhathi-7b}
   # D-034 generality target (exploratory), not used before
   qwen2.5-7b: {repo: Qwen/Qwen2.5-7B-Instruct, revision: a09a35458c702b33eeacc393d103063234e8bc28, dtype: bfloat16, retokenize: true}
 tokenizer_sha256_prefix: aeb13307a71acd8f
