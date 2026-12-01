@@ -1052,3 +1052,19 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   time to first token under random arrivals. Chain `scripts/d041_chain.sh`.
 - **Analysis.** Pass-to-pass agreement on the shared cells (en/hi/te, 1-48 users) is reported; pooled curves feed
   the calculator. A pass difference above 15% in a cell is flagged, not averaged away.
+
+## D-042: same model, two tokenizers (2026-12-01)
+- **Why.** Gemma 4 E4B vs Qwen3-4B (C99, C103) changes the model family together with the tokenizer, so a reviewer
+  can attribute the capacity gap to Gemma being a more efficient model. Two checks, both exploratory:
+  1. **English as control (no GPU).** Both tokenizers need about the same tokens per English word, so the English
+     Gemma/Qwen ratio estimates the model-efficiency part; the Indian-language ratio divided by it is compared with
+     the tokens-per-word ratio. D-040, plain, 48 users: en 1.37x, hi 3.75x, te 4.57x -> after the English control
+     hi 2.7x, te 3.3x, vs Telugu tokens per word 11 vs 3 (~3.8x).
+  2. **Same weights, two vocabularies (GPU).** Qwen3-4B vs its D-037 swap (`~/.cache/indicspec/d037/model`,
+     175,669-token vocabulary; quality is worse, C92, but per-step cost does not depend on answer quality).
+     Identical prompt ids, 512 output tokens with EOS ignored, 1/8/32/64/96 users, en/hi/te, ABBA order
+     (`tokswap_d042_*`, after D-041 via `scripts/d042_after.sh`).
+- **Measures and prediction (set before data).** GPU tokens/s, swap / original, per load; prediction about 1.0
+  (the larger output layer adds ~15% vocabulary, a small share of a 4B model's step). Words/s gain = tokens/s ratio
+  / tokens-per-word ratio from C92 (te 0.34, hi 0.50, en 0.96), i.e. about 2.9x (te) and 2.0x (hi) if the prediction
+  holds. A tokens/s ratio below 0.9 at any load is reported as a cost of the larger vocabulary.

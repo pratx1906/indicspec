@@ -138,6 +138,14 @@ def select_pool_slice(
     return {x: [prompts[x][i] for i in keep] for x in langs}
 
 
+def target_dir(tgt: dict[str, Any]) -> str:
+    """Local directory of a target model: ``path`` (a local checkpoint, e.g. our D-037 vocabulary
+    swap) or the pinned Hugging Face snapshot (``repo`` + ``revision``)."""
+    if tgt.get("path"):
+        return str(Path(tgt["path"]).expanduser())
+    return str(local_snapshot(tgt["repo"], tgt["revision"]))
+
+
 def cell_prompt_count(n_cell: int, concurrency: int, per_user: int | None, floor: int) -> int:
     """Prompts a cell sends. Default: all ``n_cell``. With ``per_user`` (capacity curves, D-040):
     ``max(floor, per_user * concurrency)`` capped at ``n_cell``, so high-load cells keep every user
@@ -273,9 +281,7 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
         prompts = {lang: [enable_thinking(p) for p in ps] for lang, ps in prompts.items()}
     tgt0 = models["targets"][model]
     if tgt0.get("retokenize"):
-        prompts = retokenize(
-            prompts, str(local_snapshot(tgt0["repo"], tgt0["revision"])), cfg["split"]
-        )
+        prompts = retokenize(prompts, target_dir(tgt0), cfg["split"])
     cells = [
         Cell(lang, c, rep)
         for rep in range(int(cfg["repeats"]))
@@ -296,7 +302,7 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
         return status
 
     tgt = models["targets"][model]
-    target_path = str(local_snapshot(tgt["repo"], tgt["revision"]))
+    target_path = target_dir(tgt)
     drafter = None
     drafter_path = None
     dkey = arms["arms"][arm].get("drafter")
@@ -332,7 +338,12 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
         engine=engine,
         engine_version=engines[engine]["version"],
         engine_launch_cmd=plan.cmd,
-        target={"repo": tgt["repo"], "revision": tgt["revision"], "dtype": tgt["dtype"]},
+        target={
+            "repo": tgt.get("repo"),
+            "revision": tgt.get("revision"),
+            "path": tgt.get("path"),
+            "dtype": tgt["dtype"],
+        },
         drafter=(
             {"repo": drafter["repo"], "revision": drafter["revision"], "method": arm}
             if drafter

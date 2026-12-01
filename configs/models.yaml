@@ -3,6 +3,8 @@
 targets:
   qwen3-8b: {repo: Qwen/Qwen3-8B, revision: b968826d9c46dd6066d109eabc6255188de91218, dtype: bfloat16}
   qwen3-4b: {repo: Qwen/Qwen3-4B, revision: 1cfa9a7208912126459214e8b04321603b3df60c, dtype: bfloat16}
+  # D-042: Qwen3-4B with 24,000 added Indian word tokens (D-037 swap, 150-min model; local checkpoint)
+  qwen3-4b-swap: {path: ~/.cache/indicspec/d037/model, dtype: bfloat16}
   # D-032 replication target (exploratory): prompts re-encoded with its own chat template
   gemma-4-e4b: {repo: google/gemma-4-E4B-it, revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c, dtype: bfloat16, retokenize: true}
   # D-034 generality target (exploratory), not used before
