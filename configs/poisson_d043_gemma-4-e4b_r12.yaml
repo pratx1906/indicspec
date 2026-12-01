@@ -1,0 +1,27 @@
+# EXPLORATORY (D-043): Poisson arrivals at 12 requests/s, high enough to saturate the GPU (D-041 rates were light).
+run_name: poisson_d043_gemma-4-e4b_r12
+engine: vllm
+model: gemma-4-e4b
+languages: [en, te]
+arms:
+- arm: A0
+- arm: A7
+  label: triton
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [128]
+load_mode: poisson
+request_rate: 12
+max_prompts_per_cell: 192
+max_num_seqs: 128
+split: report
+tasks: [qa, translation]
+prompt_pool: {max_prompt_tokens: 3840, max_per_cell: 649}
+prompt_offset: 196
+cooldown_max_temp_c: 78
+repeats: 1
+max_tokens: 1024
+ignore_eos: false
+max_model_len: 6144
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

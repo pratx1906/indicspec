@@ -1081,3 +1081,11 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   tokens-per-word ratio of 3.5-4.3x; the tokenizer explains most of the Gemma/Qwen capacity gap. The two swap runs have no
   run manifest (the schema rejected a local model path at the end of each block; cells and requests were written first);
   the sweep now records local models as `local:<path>`.
+
+## D-043: saturating Poisson arrivals (2026-12-01)
+- **Why.** D-041's Poisson rates (0.5-2 req/s) left the GPU lightly loaded (C108). Telugu answers average ~53 words, so
+  Gemma 4 saturates near ~11 req/s and Qwen3-4B + copier near ~4 req/s (C106).
+- **Run (exploratory, set before data).** Poisson at 4 / 8 / 12 req/s, 192 requests per cell, en and te, Gemma 4 E4B plain
+  and + copier, Qwen3-4B + copier, client and engine cap 128 in flight; `poisson_d043_*`, chain `scripts/d043_chain.sh`.
+  Measures: per-user words/s (mean, p10), time to first token (median, p90), GPU words/s. Summarised with
+  `scripts/poisson_summary.py`.
