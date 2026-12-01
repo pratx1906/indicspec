@@ -1,0 +1,31 @@
+# EXPLORATORY (D-040): capacity curves for IndicRoute. Per-user speed and total throughput at 1-48 users,
+# plain (A0) and tuned copier (A7), en / hi / te. Every cell sends max(16, 2 x users) prompts (capped at 96)
+# so all users stay busy at high load (D-038 sent 29 prompts, so its "32 users" peaked at 29 in flight).
+# Report items at pool positions 196-291, unused by earlier runs; cool-down to 78 C; one pass per model.
+run_name: capacity_d040_gemma-4-e4b
+engine: vllm
+model: gemma-4-e4b
+split: report
+languages: [en, hi, te]
+tasks: [qa, translation]
+prompt_pool: {max_prompt_tokens: 3840, max_per_cell: 649}
+prompt_offset: 196
+cooldown_max_temp_c: 78
+arms:
+- arm: A0
+- arm: A7
+  label: triton
+  server_args: [--attention-backend, TRITON_ATTN]
+concurrency: [1, 2, 4, 8, 16, 32, 48]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 1024
+ignore_eos: false
+max_model_len: 6144
+max_num_seqs: 64  # engine default cap is 32, which would queue the 48-user cells
+max_prompts_per_cell: 96
+prompts_per_user: 2
+min_prompts_per_cell: 16
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

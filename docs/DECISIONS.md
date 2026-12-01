@@ -1016,3 +1016,21 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   traffic to a head-equipped server, high-load traffic to a copier-only server: IndicRoute); (3) an engine-level
   fix would need vLLM to skip the head's per-step work (auxiliary hidden states, draft KV, bookkeeping) when the
   head is idle; noted as a possible upstream item, not started.
+
+## D-040: capacity curves and IndicRoute (2026-12-01)
+- **What.** IndicRoute, the load- and language-aware router that D-038 and D-039 point to: an OpenAI-compatible
+  proxy that detects each request's script and sends it to the backend that is fastest for that language at the
+  current load, plus a capacity calculator (users per GPU at a per-user speed target, for a given language mix).
+- **Data it needs (exploratory, set before data).** Capacity curves for Qwen3-4B and Gemma 4 E4B, plain (A0) and
+  tuned copier (A7), at 1/2/4/8/16/32/48 users on en/hi/te; configs `capacity_d040_*`, chain
+  `scripts/d040_chain.sh`. Each cell sends max(16, 2 x users) prompts (capped at 96; new sweep option
+  `prompts_per_user`) so every user stays busy. Report items at pool positions 196-291 (unused by earlier runs).
+- **Caveat found while designing this.** D-038 sent 29 prompts per cell, so its "32 users" cells peaked at 29
+  requests in flight and then drained; C99's 32-user figures are for that load. Noted in C99; the capacity curves
+  measure the load directly.
+- **Measures.** Per-user words/s (median over requests), total words/s per GPU, per language, model, arm and load.
+  The calculator interpolates these; the router's rule is read off the same table (no new tuning on report data).
+- **Fix before the 48-user cells (2026-12-01 05:55).** The sweep launched every server with vLLM's batch cap
+  of 32 running requests (`max_num_seqs`, not configurable until now), which would queue 16 of 48 users.
+  Stopped gracefully after 6 cells (all at <= 16 users, where the cap does not bind), added `max_num_seqs`
+  to the sweep (64 for D-040) and resumed. Earlier runs never exceeded 32 users, so they are unaffected.

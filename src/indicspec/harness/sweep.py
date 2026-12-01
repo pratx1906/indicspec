@@ -138,6 +138,15 @@ def select_pool_slice(
     return {x: [prompts[x][i] for i in keep] for x in langs}
 
 
+def cell_prompt_count(n_cell: int, concurrency: int, per_user: int | None, floor: int) -> int:
+    """Prompts a cell sends. Default: all ``n_cell``. With ``per_user`` (capacity curves, D-040):
+    ``max(floor, per_user * concurrency)`` capped at ``n_cell``, so high-load cells keep every user
+    busy (more prompts than users) and low-load cells stay short."""
+    if not per_user:
+        return n_cell
+    return min(n_cell, max(floor, per_user * concurrency))
+
+
 def enable_thinking(p: Prompt) -> Prompt:
     """Same prompt with Qwen3 thinking mode on (the trailing empty think block removed)."""
     n = len(QWEN3_EMPTY_THINK)
@@ -312,6 +321,7 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
         drafter_path=drafter_path,
         max_model_len=int(cfg.get("max_model_len", 4096)),
         gpu_mem_util=frac,
+        max_num_seqs=int(cfg.get("max_num_seqs", 32)),  # engine batch cap (D-040: 64)
         seed=seed,
         overrides=arm_cfg.get("spec_override"),
         extra_args=arm_cfg.get("server_args"),
@@ -396,7 +406,14 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
             )
             p0 = gpu_guard.power_state()
             e0, t0 = _energy_mj(), time.time()
-            results, wall = asyncio.run(run_load(spec, prompts[cell.language], rng_seed=seed))
+            n_run = cell_prompt_count(
+                n_cell,
+                cell.concurrency,
+                cfg.get("prompts_per_user"),
+                int(cfg.get("min_prompts_per_cell", 16)),
+            )
+            cell_prompts = prompts[cell.language][:n_run]
+            results, wall = asyncio.run(run_load(spec, cell_prompts, rng_seed=seed))
             e1, t1 = _energy_mj(), time.time()
             # compress_raw is opt-in (see indicspec.rawio); the default stays plain JSONL.
             compress = bool(cfg.get("compress_raw", False))

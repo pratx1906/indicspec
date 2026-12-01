@@ -28,3 +28,13 @@ def test_select_pool_slice_keeps_items_parallel() -> None:
     out = select_pool_slice(prompts, limit=10, offset=1, n=2)  # item 1 too long in ta
     assert [p.prompt_id for p in out["en"]] == ["t:2", "t:3"]
     assert [p.prompt_id for p in out["ta"]] == ["t:2", "t:3"]
+
+
+def test_cell_prompt_count_scales_with_users() -> None:
+    from indicspec.harness.sweep import cell_prompt_count
+
+    assert cell_prompt_count(29, 32, None, 16) == 29  # default: every prompt, as before
+    assert cell_prompt_count(96, 1, 2, 16) == 16
+    assert cell_prompt_count(96, 16, 2, 16) == 32
+    assert cell_prompt_count(96, 48, 2, 16) == 96
+    assert cell_prompt_count(80, 48, 2, 16) == 80  # capped by the pool
