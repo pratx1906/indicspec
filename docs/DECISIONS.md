@@ -1034,3 +1034,10 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   of 32 running requests (`max_num_seqs`, not configurable until now), which would queue 16 of 48 users.
   Stopped gracefully after 6 cells (all at <= 16 users, where the cap does not bind), added `max_num_seqs`
   to the sweep (64 for D-040) and resumed. Earlier runs never exceeded 32 users, so they are unaffected.
+- **Outcome (2026-12-01, C103-C105).** Capacity: at 48 users Gemma 4 E4B gives 3.0x (te), 2.6x (hi) and 1.3x (en)
+  the GPU words/s of Qwen3-4B + copier; Qwen3 + copier stays fastest per user only for English at <= 8 users.
+  Calculator (1,000 users, hi/en/te 50/30/20, p10 >= 15 words/s): 58 GPUs on Qwen3-4B + copier vs 24 on Gemma +
+  copier; routing per language adds 0-2% because Gemma wins every language at the loads that bind. So the
+  production lever is model (tokenizer) choice, with the calculator as the sizing tool; per-request routing between
+  these two models is not worth its complexity. The proxy itself costs 0-5% (live test). Both models cannot share
+  this 24 GB GPU, so a two-model live test needs two GPUs (not run).

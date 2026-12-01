@@ -1,0 +1,248 @@
+{
+ "10": {
+  "target_wps": 10.0,
+  "stat": "p10",
+  "users": 1000,
+  "mix": {
+   "hi": 0.5,
+   "en": 0.3,
+   "te": 0.2
+  },
+  "capacity_per_gpu": {
+   "gemma-4-e4b|A0": {
+    "hi": {
+     "users": 48,
+     "at_limit": true
+    },
+    "en": {
+     "users": 48,
+     "at_limit": true
+    },
+    "te": {
+     "users": 48,
+     "at_limit": true
+    }
+   },
+   "gemma-4-e4b|A7": {
+    "hi": {
+     "users": 48,
+     "at_limit": true
+    },
+    "en": {
+     "users": 48,
+     "at_limit": true
+    },
+    "te": {
+     "users": 48,
+     "at_limit": true
+    }
+   },
+   "qwen3-4b|A0": {
+    "hi": {
+     "users": 18,
+     "at_limit": false
+    },
+    "en": {
+     "users": 48,
+     "at_limit": true
+    },
+    "te": {
+     "users": 0,
+     "at_limit": false
+    }
+   },
+   "qwen3-4b|A7": {
+    "hi": {
+     "users": 31,
+     "at_limit": false
+    },
+    "en": {
+     "users": 48,
+     "at_limit": true
+    },
+    "te": {
+     "users": 12,
+     "at_limit": false
+    }
+   }
+  },
+  "gpus_single_system": {
+   "gemma-4-e4b|A0": 20.833333333333332,
+   "gemma-4-e4b|A7": 20.833333333333332,
+   "qwen3-4b|A0": null,
+   "qwen3-4b|A7": 39.045698924731184
+  },
+  "best_single_system": "gemma-4-e4b|A0",
+  "route": {
+   "hi": "gemma-4-e4b|A0",
+   "en": "gemma-4-e4b|A0",
+   "te": "gemma-4-e4b|A0"
+  },
+  "gpus_routed": 20.833333333333332,
+  "saving_vs_best_single": 0.0
+ },
+ "15": {
+  "target_wps": 15.0,
+  "stat": "p10",
+  "users": 1000,
+  "mix": {
+   "hi": 0.5,
+   "en": 0.3,
+   "te": 0.2
+  },
+  "capacity_per_gpu": {
+   "gemma-4-e4b|A0": {
+    "hi": {
+     "users": 48,
+     "at_limit": true
+    },
+    "en": {
+     "users": 48,
+     "at_limit": true
+    },
+    "te": {
+     "users": 18,
+     "at_limit": false
+    }
+   },
+   "gemma-4-e4b|A7": {
+    "hi": {
+     "users": 48,
+     "at_limit": true
+    },
+    "en": {
+     "users": 48,
+     "at_limit": true
+    },
+    "te": {
+     "users": 29,
+     "at_limit": false
+    }
+   },
+   "qwen3-4b|A0": {
+    "hi": {
+     "users": 3,
+     "at_limit": false
+    },
+    "en": {
+     "users": 35,
+     "at_limit": false
+    },
+    "te": {
+     "users": 0,
+     "at_limit": false
+    }
+   },
+   "qwen3-4b|A7": {
+    "hi": {
+     "users": 20,
+     "at_limit": false
+    },
+    "en": {
+     "users": 38,
+     "at_limit": false
+    },
+    "te": {
+     "users": 8,
+     "at_limit": false
+    }
+   }
+  },
+  "gpus_single_system": {
+   "gemma-4-e4b|A0": 27.777777777777775,
+   "gemma-4-e4b|A7": 23.563218390804593,
+   "qwen3-4b|A0": null,
+   "qwen3-4b|A7": 57.89473684210526
+  },
+  "best_single_system": "gemma-4-e4b|A7",
+  "route": {
+   "hi": "gemma-4-e4b|A0",
+   "en": "gemma-4-e4b|A0",
+   "te": "gemma-4-e4b|A7"
+  },
+  "gpus_routed": 23.563218390804593,
+  "saving_vs_best_single": 0.0
+ },
+ "20": {
+  "target_wps": 20.0,
+  "stat": "p10",
+  "users": 1000,
+  "mix": {
+   "hi": 0.5,
+   "en": 0.3,
+   "te": 0.2
+  },
+  "capacity_per_gpu": {
+   "gemma-4-e4b|A0": {
+    "hi": {
+     "users": 46,
+     "at_limit": false
+    },
+    "en": {
+     "users": 47,
+     "at_limit": false
+    },
+    "te": {
+     "users": 1,
+     "at_limit": false
+    }
+   },
+   "gemma-4-e4b|A7": {
+    "hi": {
+     "users": 48,
+     "at_limit": true
+    },
+    "en": {
+     "users": 42,
+     "at_limit": false
+    },
+    "te": {
+     "users": 11,
+     "at_limit": false
+    }
+   },
+   "qwen3-4b|A0": {
+    "hi": {
+     "users": 0,
+     "at_limit": false
+    },
+    "en": {
+     "users": 27,
+     "at_limit": false
+    },
+    "te": {
+     "users": 0,
+     "at_limit": false
+    }
+   },
+   "qwen3-4b|A7": {
+    "hi": {
+     "users": 8,
+     "at_limit": false
+    },
+    "en": {
+     "users": 29,
+     "at_limit": false
+    },
+    "te": {
+     "users": 1,
+     "at_limit": false
+    }
+   }
+  },
+  "gpus_single_system": {
+   "gemma-4-e4b|A0": 217.25254394079556,
+   "gemma-4-e4b|A7": 35.741341991342,
+   "qwen3-4b|A0": null,
+   "qwen3-4b|A7": 272.84482758620686
+  },
+  "best_single_system": "gemma-4-e4b|A7",
+  "route": {
+   "hi": "gemma-4-e4b|A7",
+   "en": "gemma-4-e4b|A0",
+   "te": "gemma-4-e4b|A7"
+  },
+  "gpus_routed": 34.98146357188911,
+  "saving_vs_best_single": 0.02126048931338287
+ }
+}

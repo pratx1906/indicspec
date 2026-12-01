@@ -35,6 +35,9 @@ Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; Qwen3
   Gemma 4 (an Indian-friendly tokenizer, no drafter) answers Dravidian text **1.9–2.6× faster** per user than
   Qwen3-4B with its best drafter, with better translations and no truncated answers; with one user Qwen3 +
   drafter is faster. Controlled rerun, exploratory ([C99, C100](docs/CLAIMS.md)).
+- **What it means for a fleet:** serving 1,000 users (50% Hindi, 30% English, 20% Telugu) at ≥15 words/s each
+  takes **58 GPUs on Qwen3-4B + copier vs 24 on Gemma 4 + copier** (our capacity calculator, IndicRoute, on
+  measured 1–48-user curves). Choosing the model is the 2.4× lever; per-request routing adds 0–2% ([C103, C104](docs/CLAIMS.md)).
 - **Everything is traceable:** pre-registered tests, append-only raw logs, and a [claim ledger](docs/CLAIMS.md) row
   for every number.
 
@@ -98,6 +101,8 @@ validity are in the **[technical summary](docs/TECHNICAL.md)**.
 | **Hybrid drafter** | Per request: copy when the answer repeats the input (10+ token match), else use the head; skips the head on copy steps | 1.097× the tuned copier at 1 user, 0.80–0.86× under load (fails) | [`vllm_hybrid.py`](src/indicspec/drafters/vllm_hybrid.py) |
 | **`speccheck`** | Checks whether an EAGLE-3 head's pruned draft vocabulary can draft a language: token and character-start coverage, oracle ceiling, warning | Public Qwen3-8B heads: 0.0-0.1% of Dravidian character starts, ceiling 1.45-1.74 vs 3.99 | [`speccheck.py`](src/indicspec/tokens/speccheck.py) |
 | **`taxcheck`** | Measures any tokenizer's cost per language (GPT-4/4o via tiktoken, any Hugging Face model) on parallel text | Reproduces published GPT-4, GPT-4o and Sarvam figures within 0.1 | [`taxcheck.py`](src/indicspec/tokens/taxcheck.py) |
+| **Drafter governor** | Hybrid whose head runs only when a per-batch-size bandit measures it faster | Fails under load (0.88×/0.80× the copier); diagnostic: carrying a head costs speed even when idle, so the load-aware choice belongs in routing | [`governor.py`](src/indicspec/drafters/governor.py) |
+| **IndicRoute** | OpenAI-compatible router (picks a server per request by script and measured load) + capacity calculator (users per GPU for a language mix and speed target) | Router overhead 0–5% on a live vLLM server; calculator: 2.4× fewer GPUs by picking the right model | [`route/`](src/indicspec/route/) |
 | **Vocabulary swap** (research) | Adds 24,000 Indian word tokens to Qwen3-4B and retrains only new rows + adapters | 0.39× tokens per word, but quality drops; our three short recipes (≤3 GPU-hours) did not hold it (no-go) | [`d037_swap.py`](scripts/d037_swap.py) |
 
 **Use today:** on vLLM, the tuned copier
@@ -154,7 +159,12 @@ flowchart LR
    faster per user on Dravidian text than Qwen3-4B (11 tokens per word) with its best drafter (2.4–3.8× with the
    copier on both); with one user the drafter wins. Same session, fresh prompts, two repeats; Gemma's
    translations also score higher (exploratory, [C96, C99, C100](docs/CLAIMS.md), [research plan](docs/RESEARCH_PLAN.md)).
-8. **Holds under other settings:** sampling, 1,024-token answers and SGLang give the same picture. Thinking mode
+8. **Capacity, not speed, is where the tokenizer pays.** At 48 users one GPU produces 3.0× (Telugu), 2.6×
+   (Hindi) and 1.3× (English) more words/s with Gemma 4 E4B than with Qwen3-4B + copier. Per user, Qwen3 +
+   copier on Telugu drops from 33 to 13 words/s between 8 and 16 users. A router that picks between the two per
+   request saves 0–2% over simply running Gemma: the model choice is the decision that matters
+   (exploratory, single pass, [C103, C104](docs/CLAIMS.md)).
+9. **Holds under other settings:** sampling, 1,024-token answers and SGLang give the same picture. Thinking mode
    differs: Qwen3 reasons in English even when asked in Tamil.
 
 <details><summary>Detailed tables (confirmatory)</summary>
@@ -227,7 +237,9 @@ scripts/  tests/  env/
 > [!NOTE]
 > **1 December 2026.** The study and the fix experiments are finished. The tuned copier is the recommended setup.
 > The Indian draft head + hybrid (D-035), text-level drafting (D-036) and a vocabulary swap (D-037) were each tested
-> against rules fixed in advance and did not beat it under load. **Next:** Paper 1, *speculative decoding cannot
+> against rules fixed in advance and did not beat it under load; so did a load-aware drafter governor (D-039).
+> Capacity curves and IndicRoute (D-040) turn the findings into a sizing tool: the model's tokenizer sets how many
+> users a GPU holds. **Next:** Paper 1, *speculative decoding cannot
 > pay the token tax at scale* ([plan](docs/RESEARCH_PLAN.md)).
 
 - [x] Benchmark, token tax, fragmentation, vocabulary ceiling
@@ -237,6 +249,8 @@ scripts/  tests/  env/
 - [x] Indian draft head + hybrid: held-out test, fails under load (D-035)
 - [x] Text-level drafting replay (D-036) · vocabulary swap kill test and probes (D-037): no-go
 - [x] Tokenizer-vs-speculation comparison and cost model on Qwen3-8B (C95, C96)
+- [x] Drafter governor (D-039): fails under load; standing cost of carrying a head
+- [x] Capacity curves 1–48 users + IndicRoute router and calculator (D-040)
 - [ ] Paper 1 · English-only control head · Poisson arrivals · data-centre GPU
 
 <details><summary>Engine × drafter support</summary>

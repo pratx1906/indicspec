@@ -1,0 +1,236 @@
+{
+ "runs": [
+  {
+   "users": 1,
+   "lang": "en",
+   "via": "direct",
+   "rep": 0,
+   "n": 16,
+   "wall_s": 16.90168829099275,
+   "ttft_med_s": 0.04152672099007759,
+   "e2e_med_s": 0.9775534805085044,
+   "tokens_per_s_total": 74.96292548923705,
+   "backends": null
+  },
+  {
+   "users": 1,
+   "lang": "en",
+   "via": "proxy",
+   "rep": 1,
+   "n": 16,
+   "wall_s": 17.193366406019777,
+   "ttft_med_s": 0.03407559750485234,
+   "e2e_med_s": 1.004754473498906,
+   "tokens_per_s_total": 73.69121148702999,
+   "backends": {
+    "gemma": 0,
+    "qwen": 16
+   }
+  },
+  {
+   "users": 1,
+   "lang": "en",
+   "via": "proxy",
+   "rep": 2,
+   "n": 16,
+   "wall_s": 16.949403954989975,
+   "ttft_med_s": 0.033253593515837565,
+   "e2e_med_s": 0.9831477215047926,
+   "tokens_per_s_total": 74.75189117945294,
+   "backends": {
+    "gemma": 0,
+    "qwen": 16
+   }
+  },
+  {
+   "users": 1,
+   "lang": "en",
+   "via": "direct",
+   "rep": 3,
+   "n": 16,
+   "wall_s": 17.292509308987064,
+   "ttft_med_s": 0.034234140504850075,
+   "e2e_med_s": 0.9963537760049803,
+   "tokens_per_s_total": 73.26871868974673,
+   "backends": null
+  },
+  {
+   "users": 1,
+   "lang": "te",
+   "via": "direct",
+   "rep": 0,
+   "n": 16,
+   "wall_s": 35.02829835799639,
+   "ttft_med_s": 0.036972103494917974,
+   "e2e_med_s": 2.0685681690229103,
+   "tokens_per_s_total": 73.51199232354858,
+   "backends": null
+  },
+  {
+   "users": 1,
+   "lang": "te",
+   "via": "proxy",
+   "rep": 1,
+   "n": 16,
+   "wall_s": 34.77062252900214,
+   "ttft_med_s": 0.03425413399236277,
+   "e2e_med_s": 2.0535216925054556,
+   "tokens_per_s_total": 74.05677013266573,
+   "backends": {
+    "gemma": 0,
+    "qwen": 16
+   }
+  },
+  {
+   "users": 1,
+   "lang": "te",
+   "via": "proxy",
+   "rep": 2,
+   "n": 16,
+   "wall_s": 34.97613980600727,
+   "ttft_med_s": 0.03596036350063514,
+   "e2e_med_s": 2.0733425820071716,
+   "tokens_per_s_total": 73.62161788813914,
+   "backends": {
+    "gemma": 0,
+    "qwen": 16
+   }
+  },
+  {
+   "users": 1,
+   "lang": "te",
+   "via": "direct",
+   "rep": 3,
+   "n": 16,
+   "wall_s": 34.957344938011374,
+   "ttft_med_s": 0.033802171994466335,
+   "e2e_med_s": 2.0641467750101583,
+   "tokens_per_s_total": 73.66120065943672,
+   "backends": null
+  },
+  {
+   "users": 32,
+   "lang": "en",
+   "via": "direct",
+   "rep": 0,
+   "n": 22,
+   "wall_s": 2.6839928690169472,
+   "ttft_med_s": 0.2823680105211679,
+   "e2e_med_s": 1.4434162499965169,
+   "tokens_per_s_total": 682.9377310049873,
+   "backends": null
+  },
+  {
+   "users": 32,
+   "lang": "en",
+   "via": "proxy",
+   "rep": 1,
+   "n": 22,
+   "wall_s": 2.59817328499048,
+   "ttft_med_s": 0.19897759151353966,
+   "e2e_med_s": 1.3515471489954507,
+   "tokens_per_s_total": 705.1107832504376,
+   "backends": {
+    "gemma": 10,
+    "qwen": 12
+   }
+  },
+  {
+   "users": 32,
+   "lang": "en",
+   "via": "proxy",
+   "rep": 2,
+   "n": 22,
+   "wall_s": 2.6174318410048727,
+   "ttft_med_s": 0.20345501499832608,
+   "e2e_med_s": 1.3742983029951574,
+   "tokens_per_s_total": 699.5406609316141,
+   "backends": {
+    "gemma": 10,
+    "qwen": 12
+   }
+  },
+  {
+   "users": 32,
+   "lang": "en",
+   "via": "direct",
+   "rep": 3,
+   "n": 22,
+   "wall_s": 2.6093266640091315,
+   "ttft_med_s": 0.20324488550249953,
+   "e2e_med_s": 1.3649912050022976,
+   "tokens_per_s_total": 700.5638754295896,
+   "backends": null
+  },
+  {
+   "users": 32,
+   "lang": "te",
+   "via": "direct",
+   "rep": 0,
+   "n": 22,
+   "wall_s": 4.00308514299104,
+   "ttft_med_s": 0.23257121950155124,
+   "e2e_med_s": 2.516244664497208,
+   "tokens_per_s_total": 868.5800765661562,
+   "backends": null
+  },
+  {
+   "users": 32,
+   "lang": "te",
+   "via": "proxy",
+   "rep": 1,
+   "n": 22,
+   "wall_s": 4.122231172019383,
+   "ttft_med_s": 0.21556892999797128,
+   "e2e_med_s": 2.4940294874977553,
+   "tokens_per_s_total": 841.0493869274195,
+   "backends": {
+    "gemma": 5,
+    "qwen": 17
+   }
+  },
+  {
+   "users": 32,
+   "lang": "te",
+   "via": "proxy",
+   "rep": 2,
+   "n": 22,
+   "wall_s": 4.348736142012058,
+   "ttft_med_s": 0.23975181998685002,
+   "e2e_med_s": 2.7215334630018333,
+   "tokens_per_s_total": 797.9329825227135,
+   "backends": {
+    "gemma": 5,
+    "qwen": 17
+   }
+  },
+  {
+   "users": 32,
+   "lang": "te",
+   "via": "direct",
+   "rep": 3,
+   "n": 22,
+   "wall_s": 4.024753684992902,
+   "ttft_med_s": 0.21442117700644303,
+   "e2e_med_s": 2.5180660619807895,
+   "tokens_per_s_total": 861.4191752721172,
+   "backends": null
+  }
+ ],
+ "router_stats": {
+  "inflight": {
+   "gemma": 0,
+   "qwen": 0
+  },
+  "served": {
+   "gemma": {
+    "te": 20,
+    "en": 10
+   },
+   "qwen": {
+    "te": 56,
+    "en": 66
+   }
+  }
+ }
+}

@@ -1,0 +1,758 @@
+[
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 1,
+  "n": 16,
+  "mean_wps": 57.762,
+  "p10_wps": 50.211,
+  "total_wps": 58.38
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 2,
+  "n": 16,
+  "mean_wps": 53.178,
+  "p10_wps": 46.475,
+  "total_wps": 103.89
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 4,
+  "n": 16,
+  "mean_wps": 51.287,
+  "p10_wps": 46.622,
+  "total_wps": 170.6
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 8,
+  "n": 16,
+  "mean_wps": 51.024,
+  "p10_wps": 45.934,
+  "total_wps": 263.28
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 16,
+  "n": 32,
+  "mean_wps": 43.013,
+  "p10_wps": 34.135,
+  "total_wps": 549.76
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 32,
+  "n": 64,
+  "mean_wps": 40.504,
+  "p10_wps": 31.368,
+  "total_wps": 900.22
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 48,
+  "n": 96,
+  "mean_wps": 27.035,
+  "p10_wps": 19.713,
+  "total_wps": 1010.41
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 1,
+  "n": 16,
+  "mean_wps": 49.403,
+  "p10_wps": 42.455,
+  "total_wps": 49.9
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 2,
+  "n": 16,
+  "mean_wps": 44.271,
+  "p10_wps": 38.545,
+  "total_wps": 84.2
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 4,
+  "n": 16,
+  "mean_wps": 46.156,
+  "p10_wps": 39.738,
+  "total_wps": 167.19
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 8,
+  "n": 16,
+  "mean_wps": 43.959,
+  "p10_wps": 38.046,
+  "total_wps": 267.06
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 16,
+  "n": 32,
+  "mean_wps": 42.861,
+  "p10_wps": 35.346,
+  "total_wps": 580.07
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 32,
+  "n": 64,
+  "mean_wps": 36.495,
+  "p10_wps": 28.965,
+  "total_wps": 862.24
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 48,
+  "n": 96,
+  "mean_wps": 25.686,
+  "p10_wps": 19.179,
+  "total_wps": 1004.24
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 1,
+  "n": 16,
+  "mean_wps": 23.827,
+  "p10_wps": 21.198,
+  "total_wps": 23.81
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 2,
+  "n": 16,
+  "mean_wps": 22.106,
+  "p10_wps": 19.318,
+  "total_wps": 42.83
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 4,
+  "n": 16,
+  "mean_wps": 21.255,
+  "p10_wps": 18.184,
+  "total_wps": 75.47
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 8,
+  "n": 16,
+  "mean_wps": 21.294,
+  "p10_wps": 18.433,
+  "total_wps": 124.02
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 16,
+  "n": 32,
+  "mean_wps": 19.31,
+  "p10_wps": 15.673,
+  "total_wps": 252.06
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 32,
+  "n": 64,
+  "mean_wps": 16.461,
+  "p10_wps": 12.627,
+  "total_wps": 384.58
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 48,
+  "n": 96,
+  "mean_wps": 14.821,
+  "p10_wps": 11.493,
+  "total_wps": 581.03
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 1,
+  "n": 16,
+  "mean_wps": 90.857,
+  "p10_wps": 60.84,
+  "total_wps": 73.44
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 2,
+  "n": 16,
+  "mean_wps": 86.912,
+  "p10_wps": 57.469,
+  "total_wps": 129.65
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 4,
+  "n": 16,
+  "mean_wps": 89.999,
+  "p10_wps": 56.354,
+  "total_wps": 203.98
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 8,
+  "n": 16,
+  "mean_wps": 80.934,
+  "p10_wps": 51.796,
+  "total_wps": 288.91
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 16,
+  "n": 32,
+  "mean_wps": 64.729,
+  "p10_wps": 46.154,
+  "total_wps": 693.6
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 32,
+  "n": 64,
+  "mean_wps": 39.775,
+  "p10_wps": 28.087,
+  "total_wps": 849.71
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 48,
+  "n": 96,
+  "mean_wps": 26.885,
+  "p10_wps": 16.291,
+  "total_wps": 936.15
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 1,
+  "n": 16,
+  "mean_wps": 84.2,
+  "p10_wps": 54.771,
+  "total_wps": 72.15
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 2,
+  "n": 16,
+  "mean_wps": 84.437,
+  "p10_wps": 52.322,
+  "total_wps": 135.3
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 4,
+  "n": 16,
+  "mean_wps": 82.264,
+  "p10_wps": 51.401,
+  "total_wps": 214.36
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 8,
+  "n": 16,
+  "mean_wps": 76.68,
+  "p10_wps": 49.335,
+  "total_wps": 298.05
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 16,
+  "n": 32,
+  "mean_wps": 62.475,
+  "p10_wps": 44.816,
+  "total_wps": 677.5
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 32,
+  "n": 64,
+  "mean_wps": 39.842,
+  "p10_wps": 27.458,
+  "total_wps": 805.44
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 48,
+  "n": 96,
+  "mean_wps": 32.872,
+  "p10_wps": 22.4,
+  "total_wps": 1130.3
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 1,
+  "n": 16,
+  "mean_wps": 50.382,
+  "p10_wps": 25.706,
+  "total_wps": 38.52
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 2,
+  "n": 16,
+  "mean_wps": 50.073,
+  "p10_wps": 23.997,
+  "total_wps": 67.97
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 4,
+  "n": 16,
+  "mean_wps": 48.688,
+  "p10_wps": 23.54,
+  "total_wps": 105.67
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 8,
+  "n": 16,
+  "mean_wps": 44.576,
+  "p10_wps": 22.925,
+  "total_wps": 151.61
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 16,
+  "n": 32,
+  "mean_wps": 27.486,
+  "p10_wps": 17.712,
+  "total_wps": 292.15
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 32,
+  "n": 64,
+  "mean_wps": 23.919,
+  "p10_wps": 14.582,
+  "total_wps": 449.41
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 48,
+  "n": 96,
+  "mean_wps": 19.012,
+  "p10_wps": 11.276,
+  "total_wps": 622.05
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 1,
+  "n": 16,
+  "mean_wps": 69.078,
+  "p10_wps": 62.128,
+  "total_wps": 69.22
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 2,
+  "n": 16,
+  "mean_wps": 63.888,
+  "p10_wps": 55.275,
+  "total_wps": 124.83
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 4,
+  "n": 16,
+  "mean_wps": 56.253,
+  "p10_wps": 48.375,
+  "total_wps": 198.88
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 8,
+  "n": 16,
+  "mean_wps": 56.699,
+  "p10_wps": 52.346,
+  "total_wps": 303.06
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 16,
+  "n": 32,
+  "mean_wps": 41.227,
+  "p10_wps": 34.087,
+  "total_wps": 535.66
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 32,
+  "n": 64,
+  "mean_wps": 23.831,
+  "p10_wps": 16.052,
+  "total_wps": 603.45
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 48,
+  "n": 96,
+  "mean_wps": 19.626,
+  "p10_wps": 12.031,
+  "total_wps": 739.31
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 1,
+  "n": 16,
+  "mean_wps": 17.498,
+  "p10_wps": 15.927,
+  "total_wps": 17.66
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 2,
+  "n": 16,
+  "mean_wps": 17.82,
+  "p10_wps": 16.043,
+  "total_wps": 35.57
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 4,
+  "n": 16,
+  "mean_wps": 16.51,
+  "p10_wps": 14.535,
+  "total_wps": 58.64
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 8,
+  "n": 16,
+  "mean_wps": 14.928,
+  "p10_wps": 13.767,
+  "total_wps": 79.43
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 16,
+  "n": 32,
+  "mean_wps": 12.33,
+  "p10_wps": 10.33,
+  "total_wps": 152.63
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 32,
+  "n": 64,
+  "mean_wps": 10.707,
+  "p10_wps": 8.891,
+  "total_wps": 222.95
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 48,
+  "n": 96,
+  "mean_wps": 7.772,
+  "p10_wps": 6.13,
+  "total_wps": 267.64
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 1,
+  "n": 16,
+  "mean_wps": 7.581,
+  "p10_wps": 6.369,
+  "total_wps": 7.58
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 2,
+  "n": 16,
+  "mean_wps": 7.278,
+  "p10_wps": 6.085,
+  "total_wps": 13.87
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 4,
+  "n": 16,
+  "mean_wps": 6.544,
+  "p10_wps": 5.692,
+  "total_wps": 23.85
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 8,
+  "n": 16,
+  "mean_wps": 6.228,
+  "p10_wps": 5.117,
+  "total_wps": 39.07
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 16,
+  "n": 32,
+  "mean_wps": 5.332,
+  "p10_wps": 4.314,
+  "total_wps": 63.06
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 32,
+  "n": 64,
+  "mean_wps": 3.979,
+  "p10_wps": 3.03,
+  "total_wps": 102.97
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 48,
+  "n": 96,
+  "mean_wps": 3.463,
+  "p10_wps": 2.707,
+  "total_wps": 127.04
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 1,
+  "n": 16,
+  "mean_wps": 110.213,
+  "p10_wps": 70.281,
+  "total_wps": 90.4
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 2,
+  "n": 16,
+  "mean_wps": 96.528,
+  "p10_wps": 62.568,
+  "total_wps": 155.89
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 4,
+  "n": 16,
+  "mean_wps": 98.848,
+  "p10_wps": 63.742,
+  "total_wps": 248.82
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 8,
+  "n": 16,
+  "mean_wps": 91.974,
+  "p10_wps": 59.515,
+  "total_wps": 390.94
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 16,
+  "n": 32,
+  "mean_wps": 55.672,
+  "p10_wps": 37.688,
+  "total_wps": 619.08
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 32,
+  "n": 64,
+  "mean_wps": 29.097,
+  "p10_wps": 17.777,
+  "total_wps": 662.33
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 48,
+  "n": 96,
+  "mean_wps": 22.264,
+  "p10_wps": 11.952,
+  "total_wps": 775.17
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 1,
+  "n": 16,
+  "mean_wps": 50.986,
+  "p10_wps": 24.206,
+  "total_wps": 39.55
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 2,
+  "n": 16,
+  "mean_wps": 49.274,
+  "p10_wps": 21.839,
+  "total_wps": 68.42
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 4,
+  "n": 16,
+  "mean_wps": 47.547,
+  "p10_wps": 20.489,
+  "total_wps": 99.3
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 8,
+  "n": 16,
+  "mean_wps": 45.938,
+  "p10_wps": 20.207,
+  "total_wps": 134.36
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 16,
+  "n": 32,
+  "mean_wps": 35.078,
+  "p10_wps": 17.711,
+  "total_wps": 308.72
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 32,
+  "n": 64,
+  "mean_wps": 18.107,
+  "p10_wps": 9.907,
+  "total_wps": 361.03
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 48,
+  "n": 96,
+  "mean_wps": 13.618,
+  "p10_wps": 6.487,
+  "total_wps": 426.5
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 1,
+  "n": 16,
+  "mean_wps": 34.68,
+  "p10_wps": 20.007,
+  "total_wps": 31.62
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 2,
+  "n": 16,
+  "mean_wps": 31.466,
+  "p10_wps": 18.253,
+  "total_wps": 48.43
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 4,
+  "n": 16,
+  "mean_wps": 38.402,
+  "p10_wps": 18.341,
+  "total_wps": 106.19
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 8,
+  "n": 16,
+  "mean_wps": 33.055,
+  "p10_wps": 15.438,
+  "total_wps": 136.83
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 16,
+  "n": 32,
+  "mean_wps": 13.036,
+  "p10_wps": 6.841,
+  "total_wps": 143.01
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 32,
+  "n": 64,
+  "mean_wps": 11.196,
+  "p10_wps": 5.606,
+  "total_wps": 220.65
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 48,
+  "n": 96,
+  "mean_wps": 6.656,
+  "p10_wps": 3.018,
+  "total_wps": 210.12
+ }
+]
