@@ -1111,3 +1111,8 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   with model size and architecture reported alongside (KV-cache size differs: Llama-2 models have no grouped-query
   attention). The claim is supported if, at 32-64 users, the Indian-language words/s ranking across models follows
   tokens per word more closely than parameter count (rank correlation reported), and the same-weights ratio holds.
+- **First attempt had no prompts (2026-12-01 18:18).** Capping the prompt pool at 800 Qwen tokens leaves 131 items, so
+  `prompt_offset: 196` selected none; Qwen3-4B's 16 cells ran empty (`results/raw/xfam_d044_qwen3-4b`, 0 requests) and
+  the chain was stopped before any measurement. Rerun with `prompt_offset: 0` under run names `xfam_d044b_*` and
+  `tokswap_d044b_*`; nothing else changed. Tokens per word (results/tables/d044_tokens_per_word.json) and the swap model
+  from the first attempt are kept; Tamil-LLaMA is served from its local folder (its snapshot lacks README.md).

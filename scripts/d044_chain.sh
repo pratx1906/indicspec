@@ -4,10 +4,7 @@ set -uo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 cd "/mnt/c/Users/Pratyush Dixit/Desktop/Inference"
 LOG=~/.cache/indicspec/logs/d044.log
-echo "[$(date -Is)] start swap build" >> "$LOG"
-~/.cache/indicspec/venv-train/bin/python scripts/d044_swap.py >> "$LOG" 2>&1 || echo "[$(date -Is)] FAILED swap build" >> "$LOG"
-echo "[$(date -Is)] start fertility" >> "$LOG"
-PYTHONPATH=src ~/.cache/indicspec/venv-vllm/bin/python scripts/d044_fertility.py --out results/tables/d044_tokens_per_word.json >> "$LOG" 2>&1 || echo "[$(date -Is)] FAILED fertility" >> "$LOG"
+# swap build and tokens per word already done (first attempt, 2026-12-01 18:17)
 for m in qwen3-4b qwen3-8b qwen2.5-7b gemma-4-e4b navarasa-7b openhathi-7b tamil-llama-7b sarvam-1; do
   echo "[$(date -Is)] start xfam $m" >> "$LOG"
   bash scripts/sweep.sh "configs/xfam_d044_$m.yaml" >> "$LOG" 2>&1 || echo "[$(date -Is)] FAILED xfam $m" >> "$LOG"

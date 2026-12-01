@@ -1,13 +1,13 @@
 # EXPLORATORY (D-044): capacity across model families: GPU tokens/s at fixed 512-token answers (EOS ignored), plain decoding;
 # words/s = tokens/s / the model's tokens per word (scripts/d044_fertility.py).
-run_name: xfam_d044_navarasa-7b
+run_name: xfam_d044b_navarasa-7b
 engine: vllm
 model: navarasa-7b
 split: report
 languages: [en, hi, ta, te]
 tasks: [qa, translation]
 prompt_pool: {max_prompt_tokens: 800, max_per_cell: 649}
-prompt_offset: 196
+prompt_offset: 0
 cooldown_max_temp_c: 78
 arms:
 - arm: A0

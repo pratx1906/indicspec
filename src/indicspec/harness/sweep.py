@@ -273,6 +273,9 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
             seed,
         )
         prompts = select_pool_slice(prompts, limit, int(cfg.get("prompt_offset", 0)), n_cell)
+        if any(len(v) == 0 for v in prompts.values()):  # D-044: an offset past the pool end
+            sizes = {k: len(v) for k, v in prompts.items()}
+            raise ValueError(f"prompt pool slice is empty: {sizes}")
     else:
         prompts, excluded = load_prompts(
             REPO / "data/bench", cfg["split"], cfg["languages"], cfg["tasks"], limit, n_cell, seed
