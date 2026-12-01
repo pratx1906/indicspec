@@ -35,9 +35,10 @@ Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; Qwen3
   Gemma 4 (an Indian-friendly tokenizer, no drafter) answers Dravidian text **1.9–2.6× faster** per user than
   Qwen3-4B with its best drafter, with better translations and no truncated answers; with one user Qwen3 +
   drafter is faster. Controlled rerun, exploratory ([C99, C100](docs/CLAIMS.md)).
-- **What it means for a fleet:** serving 1,000 users (50% Hindi, 30% English, 20% Telugu) at ≥15 words/s each
-  takes **58 GPUs on Qwen3-4B + copier vs 24 on Gemma 4 + copier** (our capacity calculator, IndicRoute, on
-  measured 1–48-user curves). Choosing the model is the 2.4× lever; per-request routing adds 0–2% ([C103, C104](docs/CLAIMS.md)).
+- **What it means for a fleet:** with 96 users, one GPU serves **2.4–3.0× more Dravidian words/s** with Gemma 4 than
+  with Qwen3-4B + its best drafter (two passes). **Same weights, Indian vocabulary:** Qwen3-4B with 24,000 added Indian
+  word tokens runs at the same tokens/s, so **2.9× more Telugu words/s** at every load: the tokenizer, not the model,
+  sets capacity. Per-request routing between models adds 1–4% ([C106–C110](docs/CLAIMS.md)).
 - **Everything is traceable:** pre-registered tests, append-only raw logs, and a [claim ledger](docs/CLAIMS.md) row
   for every number.
 
@@ -164,7 +165,11 @@ flowchart LR
    copier on Telugu drops from 33 to 13 words/s between 8 and 16 users. A router that picks between the two per
    request saves 0–2% over simply running Gemma: the model choice is the decision that matters
    (exploratory, single pass, [C103, C104](docs/CLAIMS.md)).
-9. **Holds under other settings:** sampling, 1,024-token answers and SGLang give the same picture. Thinking mode
+9. **The tokenizer itself sets capacity.** Same Qwen3-4B weights with a 24,000-token larger Indian vocabulary: GPU
+   tokens/s 0.99–1.00× the original at 1–96 users, so words/s rise 2.9× (Telugu), 2.0× (Hindi). Comparing Gemma and
+   Qwen with English as control leaves 2.6–3.5× of Gemma's lead, close to its 3.5–4.3× tokens-per-word advantage
+   (exploratory, [C109, C110](docs/CLAIMS.md)). The swap itself lost answer quality in our short training (C92).
+10. **Holds under other settings:** sampling, 1,024-token answers and SGLang give the same picture. Thinking mode
    differs: Qwen3 reasons in English even when asked in Tamil.
 
 <details><summary>Detailed tables (confirmatory)</summary>
@@ -251,7 +256,8 @@ scripts/  tests/  env/
 - [x] Tokenizer-vs-speculation comparison and cost model on Qwen3-8B (C95, C96)
 - [x] Drafter governor (D-039): fails under load; standing cost of carrying a head
 - [x] Capacity curves 1–48 users + IndicRoute router and calculator (D-040)
-- [ ] Paper 1 · English-only control head · Poisson arrivals · data-centre GPU
+- [x] Second capacity pass, six languages, 1–96 users; light Poisson arrivals (D-041) · same-model tokenizer test (D-042)
+- [ ] Paper 1 · saturating Poisson arrivals · data-centre GPU · English-only control head
 
 <details><summary>Engine × drafter support</summary>
 

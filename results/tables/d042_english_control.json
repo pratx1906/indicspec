@@ -1,0 +1,38 @@
+[
+ {
+  "lang": "en",
+  "gemma_over_qwen_plain_96u": 1.35,
+  "after_english_control": 1.0,
+  "tokens_per_word_ratio": 1.02
+ },
+ {
+  "lang": "hi",
+  "gemma_over_qwen_plain_96u": 3.59,
+  "after_english_control": 2.66,
+  "tokens_per_word_ratio": 3.48
+ },
+ {
+  "lang": "ta",
+  "gemma_over_qwen_plain_96u": 3.84,
+  "after_english_control": 2.85,
+  "tokens_per_word_ratio": 4.31
+ },
+ {
+  "lang": "te",
+  "gemma_over_qwen_plain_96u": 4.65,
+  "after_english_control": 3.45,
+  "tokens_per_word_ratio": 4.06
+ },
+ {
+  "lang": "kn",
+  "gemma_over_qwen_plain_96u": 3.54,
+  "after_english_control": 2.63,
+  "tokens_per_word_ratio": 3.72
+ },
+ {
+  "lang": "ml",
+  "gemma_over_qwen_plain_96u": 4.27,
+  "after_english_control": 3.17,
+  "tokens_per_word_ratio": 4.03
+ }
+]

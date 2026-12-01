@@ -1075,3 +1075,9 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   the saturated-throughput ratio is the paper's headline. Poisson rates (0.5-2 req/s) were too low to saturate the GPU;
   at those light loads the same ordering holds (Telugu per-user 42 vs 20 words/s at 2 req/s). A saturating Poisson run
   (4-12 req/s) is left for later.
+- **Outcome (2026-12-01, C109, C110): the prediction held.** Same weights with a 24k-larger Indian vocabulary run at
+  0.987-1.004x the original's tokens/s at 1-96 users, so words/s follow tokens per word: 2.9x (te), 2.0x (hi), 1.04x (en).
+  English as control: after removing Gemma's 1.35x model-efficiency edge, its lead on Indian languages is 2.6-3.5x, vs a
+  tokens-per-word ratio of 3.5-4.3x; the tokenizer explains most of the Gemma/Qwen capacity gap. The two swap runs have no
+  run manifest (the schema rejected a local model path at the end of each block; cells and requests were written first);
+  the sweep now records local models as `local:<path>`.

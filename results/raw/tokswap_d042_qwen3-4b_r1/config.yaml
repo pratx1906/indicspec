@@ -1,0 +1,28 @@
+# EXPLORATORY (D-042): same model, two tokenizers. Qwen3-4B vs its D-037 vocabulary swap (24,000 added Indian
+# word tokens), plain decoding, identical prompt token ids (original Qwen3 ids, valid in both vocabularies),
+# fixed answer length (512 tokens, EOS ignored) so only the per-token cost is compared. Order: original r1,
+# swap r1, swap r2, original r2.
+run_name: tokswap_d042_qwen3-4b_r1
+engine: vllm
+model: qwen3-4b
+split: report
+languages: [en, hi, te]
+tasks: [qa, translation]
+prompt_pool: {max_prompt_tokens: 3840, max_per_cell: 649}
+prompt_offset: 196
+cooldown_max_temp_c: 78
+arms:
+- arm: A0
+concurrency: [1, 8, 32, 64, 96]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 512
+ignore_eos: true
+max_model_len: 6144
+max_prompts_per_cell: 192
+prompts_per_user: 2
+min_prompts_per_cell: 16
+max_num_seqs: 128
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

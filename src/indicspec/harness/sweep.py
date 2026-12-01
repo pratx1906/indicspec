@@ -339,9 +339,8 @@ def run_block(cfg: dict[str, Any], arm_cfg: dict[str, Any], out_root: Path) -> d
         engine_version=engines[engine]["version"],
         engine_launch_cmd=plan.cmd,
         target={
-            "repo": tgt.get("repo"),
-            "revision": tgt.get("revision"),
-            "path": tgt.get("path"),
+            "repo": tgt.get("repo") or f"local:{tgt.get('path')}",
+            "revision": tgt.get("revision") or "local",
             "dtype": tgt["dtype"],
         },
         drafter=(
