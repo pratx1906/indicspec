@@ -1,0 +1,674 @@
+[
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 1,
+  "per_user_ratio": 0.976,
+  "gpu_ratio": 0.974,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 2,
+  "per_user_ratio": 0.981,
+  "gpu_ratio": 0.971,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 4,
+  "per_user_ratio": 1.03,
+  "gpu_ratio": 1.001,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 8,
+  "per_user_ratio": 1.004,
+  "gpu_ratio": 0.988,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 16,
+  "per_user_ratio": 0.901,
+  "gpu_ratio": 0.91,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 32,
+  "per_user_ratio": 0.965,
+  "gpu_ratio": 0.987,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "en",
+  "users": 48,
+  "per_user_ratio": 0.928,
+  "gpu_ratio": 0.923,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 1,
+  "per_user_ratio": 0.998,
+  "gpu_ratio": 0.989,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 2,
+  "per_user_ratio": 1.014,
+  "gpu_ratio": 1.015,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 4,
+  "per_user_ratio": 0.996,
+  "gpu_ratio": 0.998,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 8,
+  "per_user_ratio": 0.931,
+  "gpu_ratio": 0.937,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 16,
+  "per_user_ratio": 1.0,
+  "gpu_ratio": 1.0,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 32,
+  "per_user_ratio": 1.015,
+  "gpu_ratio": 1.015,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "hi",
+  "users": 48,
+  "per_user_ratio": 1.04,
+  "gpu_ratio": 1.044,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 1,
+  "per_user_ratio": 0.953,
+  "gpu_ratio": 0.952,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 2,
+  "per_user_ratio": 0.968,
+  "gpu_ratio": 0.973,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 4,
+  "per_user_ratio": 1.024,
+  "gpu_ratio": 0.994,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 8,
+  "per_user_ratio": 0.928,
+  "gpu_ratio": 0.939,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 16,
+  "per_user_ratio": 1.051,
+  "gpu_ratio": 1.043,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 32,
+  "per_user_ratio": 1.142,
+  "gpu_ratio": 1.118,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A0",
+  "lang": "te",
+  "users": 48,
+  "per_user_ratio": 1.129,
+  "gpu_ratio": 1.107,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 1,
+  "per_user_ratio": 1.021,
+  "gpu_ratio": 1.036,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 2,
+  "per_user_ratio": 0.976,
+  "gpu_ratio": 0.976,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 4,
+  "per_user_ratio": 0.892,
+  "gpu_ratio": 0.93,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 8,
+  "per_user_ratio": 0.876,
+  "gpu_ratio": 0.923,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 16,
+  "per_user_ratio": 0.88,
+  "gpu_ratio": 0.91,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 32,
+  "per_user_ratio": 0.848,
+  "gpu_ratio": 0.889,
+  "flag": true
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "en",
+  "users": 48,
+  "per_user_ratio": 1.023,
+  "gpu_ratio": 1.019,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 1,
+  "per_user_ratio": 1.007,
+  "gpu_ratio": 1.003,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 2,
+  "per_user_ratio": 0.974,
+  "gpu_ratio": 0.996,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 4,
+  "per_user_ratio": 0.924,
+  "gpu_ratio": 0.941,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 8,
+  "per_user_ratio": 0.969,
+  "gpu_ratio": 0.949,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 16,
+  "per_user_ratio": 0.874,
+  "gpu_ratio": 0.904,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 32,
+  "per_user_ratio": 0.951,
+  "gpu_ratio": 0.957,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "hi",
+  "users": 48,
+  "per_user_ratio": 0.852,
+  "gpu_ratio": 0.858,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 1,
+  "per_user_ratio": 1.012,
+  "gpu_ratio": 1.009,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 2,
+  "per_user_ratio": 0.928,
+  "gpu_ratio": 0.942,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 4,
+  "per_user_ratio": 0.948,
+  "gpu_ratio": 0.974,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 8,
+  "per_user_ratio": 0.873,
+  "gpu_ratio": 0.938,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 16,
+  "per_user_ratio": 0.985,
+  "gpu_ratio": 1.006,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 32,
+  "per_user_ratio": 0.868,
+  "gpu_ratio": 0.895,
+  "flag": false
+ },
+ {
+  "system": "gemma-4-e4b|A7",
+  "lang": "te",
+  "users": 48,
+  "per_user_ratio": 0.831,
+  "gpu_ratio": 0.834,
+  "flag": true
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 1,
+  "per_user_ratio": 1.003,
+  "gpu_ratio": 1.003,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 2,
+  "per_user_ratio": 1.059,
+  "gpu_ratio": 1.067,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 4,
+  "per_user_ratio": 1.182,
+  "gpu_ratio": 1.171,
+  "flag": true
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 8,
+  "per_user_ratio": 0.895,
+  "gpu_ratio": 0.973,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 16,
+  "per_user_ratio": 0.919,
+  "gpu_ratio": 0.906,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 32,
+  "per_user_ratio": 1.041,
+  "gpu_ratio": 1.042,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "en",
+  "users": 48,
+  "per_user_ratio": 0.962,
+  "gpu_ratio": 0.969,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 1,
+  "per_user_ratio": 1.036,
+  "gpu_ratio": 1.027,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 2,
+  "per_user_ratio": 0.986,
+  "gpu_ratio": 0.99,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 4,
+  "per_user_ratio": 1.066,
+  "gpu_ratio": 0.995,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 8,
+  "per_user_ratio": 1.005,
+  "gpu_ratio": 0.995,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 16,
+  "per_user_ratio": 1.094,
+  "gpu_ratio": 1.063,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 32,
+  "per_user_ratio": 0.985,
+  "gpu_ratio": 0.949,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "hi",
+  "users": 48,
+  "per_user_ratio": 1.008,
+  "gpu_ratio": 1.006,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 1,
+  "per_user_ratio": 1.006,
+  "gpu_ratio": 0.993,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 2,
+  "per_user_ratio": 1.05,
+  "gpu_ratio": 1.11,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 4,
+  "per_user_ratio": 1.128,
+  "gpu_ratio": 1.112,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 8,
+  "per_user_ratio": 0.994,
+  "gpu_ratio": 1.152,
+  "flag": true
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 16,
+  "per_user_ratio": 0.946,
+  "gpu_ratio": 1.013,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 32,
+  "per_user_ratio": 0.931,
+  "gpu_ratio": 0.929,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A0",
+  "lang": "te",
+  "users": 48,
+  "per_user_ratio": 0.869,
+  "gpu_ratio": 0.905,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 1,
+  "per_user_ratio": 1.004,
+  "gpu_ratio": 0.991,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 2,
+  "per_user_ratio": 1.033,
+  "gpu_ratio": 0.988,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 4,
+  "per_user_ratio": 0.9,
+  "gpu_ratio": 0.956,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 8,
+  "per_user_ratio": 0.804,
+  "gpu_ratio": 0.844,
+  "flag": true
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 16,
+  "per_user_ratio": 1.021,
+  "gpu_ratio": 1.056,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 32,
+  "per_user_ratio": 1.029,
+  "gpu_ratio": 1.022,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "en",
+  "users": 48,
+  "per_user_ratio": 0.964,
+  "gpu_ratio": 0.985,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 1,
+  "per_user_ratio": 1.131,
+  "gpu_ratio": 1.077,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 2,
+  "per_user_ratio": 1.059,
+  "gpu_ratio": 0.901,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 4,
+  "per_user_ratio": 1.015,
+  "gpu_ratio": 0.978,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 8,
+  "per_user_ratio": 1.168,
+  "gpu_ratio": 1.174,
+  "flag": true
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 16,
+  "per_user_ratio": 0.714,
+  "gpu_ratio": 0.853,
+  "flag": true
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 32,
+  "per_user_ratio": 0.943,
+  "gpu_ratio": 0.979,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "hi",
+  "users": 48,
+  "per_user_ratio": 0.925,
+  "gpu_ratio": 0.963,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 1,
+  "per_user_ratio": 1.012,
+  "gpu_ratio": 0.949,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 2,
+  "per_user_ratio": 1.03,
+  "gpu_ratio": 0.968,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 4,
+  "per_user_ratio": 0.758,
+  "gpu_ratio": 0.876,
+  "flag": true
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 8,
+  "per_user_ratio": 0.588,
+  "gpu_ratio": 0.619,
+  "flag": true
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 16,
+  "per_user_ratio": 1.008,
+  "gpu_ratio": 0.926,
+  "flag": false
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 32,
+  "per_user_ratio": 0.739,
+  "gpu_ratio": 0.773,
+  "flag": true
+ },
+ {
+  "system": "qwen3-4b|A7",
+  "lang": "te",
+  "users": 48,
+  "per_user_ratio": 1.002,
+  "gpu_ratio": 0.996,
+  "flag": false
+ }
+]
