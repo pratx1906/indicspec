@@ -5,8 +5,8 @@
   <img alt="IndicSpec: the word Telugu is 2 tokens in English but తెలుగు is 9 tokens for Qwen3" src="docs/assets/banner-light.svg" width="100%">
 </picture>
 
-**Speculative decoding for Indian languages: what breaks, why, and how we fixed it**<br>
-Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; Qwen3 · vLLM · SGLang &nbsp;·&nbsp; one 24 GB laptop GPU
+**Serving Indian languages fast: where speculative decoding breaks, why, and what sets GPU capacity instead**<br>
+Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; Qwen3 · Gemma 4 · vLLM · SGLang &nbsp;·&nbsp; one 24 GB laptop GPU
 
 [![CI](https://github.com/pratx1906/indicspec/actions/workflows/ci.yml/badge.svg)](https://github.com/pratx1906/indicspec/actions/workflows/ci.yml)
 ![Status](https://img.shields.io/badge/status-writing%20paper%201-eda100)
@@ -38,7 +38,8 @@ Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; Qwen3
 - **What it means for a fleet:** with 96 users, one GPU serves **2.4–3.0× more Dravidian words/s** with Gemma 4 than
   with Qwen3-4B + its best drafter (two passes). **Same weights, Indian vocabulary:** Qwen3-4B with 24,000 added Indian
   word tokens runs at the same tokens/s, so **2.9× more Telugu words/s** at every load: the tokenizer, not the model,
-  sets capacity. Per-request routing between models adds 1–4% ([C106–C110](docs/CLAIMS.md)).
+  sets capacity. Under random arrivals at 8 requests/s, Telugu users wait up to **4 s** for a first word on Qwen3-4B +
+  copier vs **0.16 s** on Gemma 4. Per-request routing between models adds 1–4% ([C106–C113](docs/CLAIMS.md)).
 - **Everything is traceable:** pre-registered tests, append-only raw logs, and a [claim ledger](docs/CLAIMS.md) row
   for every number.
 
@@ -63,6 +64,20 @@ Speed-up over plain decoding (higher is better) on Qwen3, greedy decoding, 256-t
 > bar 1.10) and is slower at 8 and 32 users (0.86×, 0.80×; heat-sensitive), so it fails its pass rule; the tuned
 > copier remains the recommended setup. Compare rows within the same evidence type.
 
+**Capacity: many users on one GPU** (exploratory, two passes, answers up to 1,024 tokens). Total words/s one GPU
+produces with 96 users:
+
+| System | Tamil | Telugu | Kannada | Malayalam | Hindi | English | Evidence |
+|---|---|---|---|---|---|---|---|
+| Qwen3-4B, best drafter | 246 | 221 | 206 | 179 | 407 | 1,083 | [C106](docs/CLAIMS.md) |
+| Gemma 4 E4B, best setting | **612** | **653** | **501** | **504** | **1,062** | **1,111** | [C106](docs/CLAIMS.md) |
+| Gemma 4 / Qwen3-4B | 2.5× | 3.0× | 2.4× | 2.8× | 2.6× | 1.0× | |
+| Same Qwen3-4B weights, Indian vocabulary: tokens/s vs original | | 0.99–1.00× | | | 0.99× | 0.99–1.00× | [C109](docs/CLAIMS.md) |
+
+> The last row isolates the tokenizer: adding 24,000 Indian word tokens leaves the model's speed per token unchanged,
+> so words/s rise with the tokens saved (2.9× Telugu, 2.0× Hindi). Our short retraining of the swapped model lost
+> answer quality ([C92](docs/CLAIMS.md)), so this shows the size of the prize, not a ready model.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/confirm-load-dark.svg">
   <img alt="DFlash speed-up at 1, 8 and 32 users. English 2.26, 1.33, 0.73; Hindi 1.82, 1.16, 0.69; Tamil 1.56, 1.00, 0.51; Telugu 1.50, 0.96, 0.53; Kannada 1.30, 0.88, 0.51; Malayalam 1.11, 0.76, 0.40" src="docs/assets/confirm-load-light.svg" width="100%">
@@ -83,7 +98,8 @@ number, **τ, the tokens accepted per step**, and on what drafting and verifying
 **This project asks** whether that works for the languages where generation is most expensive. Indian scripts
 cost 4–7× more tokens per sentence, so they should benefit most, but they also break the assumptions drafters are
 built on. The goals: (1) measure it rigorously in production engines under load, (2) explain it from the
-tokenizer up, and (3) build drafters that close the gap.
+tokenizer up, (3) build drafters that close the gap, and (4) turn the findings into a sizing tool: how many users
+one GPU can serve for a given language mix, and which model to deploy.
 
 For researchers: definitions, estimators, the mechanism, training recipe, algorithms, protocol and threats to
 validity are in the **[technical summary](docs/TECHNICAL.md)**.
@@ -93,17 +109,17 @@ validity are in the **[technical summary](docs/TECHNICAL.md)**.
 | System | What it does | Result | Code |
 |---|---|---|---|
 | **IndicSpec-Bench** | Same content in 6 languages × 4 tasks (chat, QA, summaries, translation); pilot / tuning / report splits; checksummed | Fair cross-language comparison | [`data/`](src/indicspec/data/) |
-| **Measurement harness** | Launches vLLM/SGLang, drives 1–32 concurrent users, logs every request, GPU energy and heat; VRAM guard against silent memory spill | 32,400-request confirmatory sweep, 0 cells lost | [`harness/`](src/indicspec/harness/) |
+| **Measurement harness** | Launches vLLM/SGLang, drives 1–96 concurrent users (closed-loop or random arrivals), logs every request, GPU energy and heat; VRAM guard against silent memory spill | 32,400-request confirmatory sweep, 0 cells lost | [`harness/`](src/indicspec/harness/) |
 | **Tuned copier** | vLLM suffix decoding + adaptive verification (drafts less when the GPU is busy) | 1.37× over the stock copier at 1 user, 2.23× at 8; passes on Qwen3-4B, 8B, Gemma 4 | [`arms.yaml`](configs/arms.yaml) A7 |
 | **Byte-completion drafter** | Finishes half-written letters when there is nothing to copy (vLLM plug-in) | +4–7%: real, but under our 10% bar | [`vllm_bytecomp2.py`](src/indicspec/drafters/vllm_bytecomp2.py) |
 | **`fastserve`** | Measures every safe setting on *your* model and prompts, picks the fastest that is never slower | Picks the right setting on two unseen models | [`fastserve.py`](src/indicspec/fastserve.py) |
 | **Indian training set** | 92,400 licence-clean prompts, leakage-checked against the benchmark; Qwen3's own answers, audited for loops and wrong language | 44,796 Indian-head conversations | [`train_data.py`](src/indicspec/drafters/train_data.py) |
 | **Indian draft head** | EAGLE-3 head for Qwen3-4B trained on Qwen3's own Indian-language answers | **4.3–4.5 tokens per step** on Dravidian (public heads: 1.1–1.25) | [`d035_train.sh`](scripts/d035_train.sh) |
 | **Hybrid drafter** | Per request: copy when the answer repeats the input (10+ token match), else use the head; skips the head on copy steps | 1.097× the tuned copier at 1 user, 0.80–0.86× under load (fails) | [`vllm_hybrid.py`](src/indicspec/drafters/vllm_hybrid.py) |
-| **`speccheck`** | Checks whether an EAGLE-3 head's pruned draft vocabulary can draft a language: token and character-start coverage, oracle ceiling, warning | Public Qwen3-8B heads: 0.0-0.1% of Dravidian character starts, ceiling 1.45-1.74 vs 3.99 | [`speccheck.py`](src/indicspec/tokens/speccheck.py) |
+| **`speccheck`** | Checks whether an EAGLE-3 head's pruned draft vocabulary can draft a language: token and character-start coverage, oracle ceiling, warning | Public Qwen3-8B heads: 0.0–6.2% of Dravidian character starts, ceiling 1.45–1.74 vs 3.99 ([C112](docs/CLAIMS.md)) | [`speccheck.py`](src/indicspec/tokens/speccheck.py) |
 | **`taxcheck`** | Measures any tokenizer's cost per language (GPT-4/4o via tiktoken, any Hugging Face model) on parallel text | Reproduces published GPT-4, GPT-4o and Sarvam figures within 0.1 | [`taxcheck.py`](src/indicspec/tokens/taxcheck.py) |
 | **Drafter governor** | Hybrid whose head runs only when a per-batch-size bandit measures it faster | Fails under load (0.88×/0.80× the copier); diagnostic: carrying a head costs speed even when idle, so the load-aware choice belongs in routing | [`governor.py`](src/indicspec/drafters/governor.py) |
-| **IndicRoute** | OpenAI-compatible router (picks a server per request by script and measured load) + capacity calculator (users per GPU for a language mix and speed target) | Router overhead 0–5% on a live vLLM server; calculator: 2.4× fewer GPUs by picking the right model | [`route/`](src/indicspec/route/) |
+| **IndicRoute** | OpenAI-compatible router (picks a server per request by script and measured load) + capacity calculator (users per GPU for a language mix and speed target) | Router overhead 0–5% on a live vLLM server; calculator: Gemma 4 needs 1.9–3.6× fewer GPUs than Qwen3-4B + copier for a Hindi/English/Telugu mix at 10 words/s per user (ranges over two passes, [C107](docs/CLAIMS.md)) | [`route/`](src/indicspec/route/) |
 | **Vocabulary swap** (research) | Adds 24,000 Indian word tokens to Qwen3-4B and retrains only new rows + adapters | 0.39× tokens per word, but quality drops; our three short recipes (≤3 GPU-hours) did not hold it (no-go) | [`d037_swap.py`](scripts/d037_swap.py) |
 
 **Use today:** on vLLM, the tuned copier
@@ -118,7 +134,7 @@ flowchart LR
   C[YAML config] --> S
   S --> G{VRAM guard}
   G --> E[vLLM 0.34 · SGLang 0.5.23<br/>+ our drafter plug-ins]
-  S --> L[Load generator<br/>1–32 users] --> E
+  S --> L[Load generator<br/>1–96 users · Poisson] --> E
   E -->|per-request acceptance<br/>+ output tokens| R[(Append-only raw logs)]
   T[GPU energy + temperature] --> R
   R --> A[Bootstrap CIs · Holm<br/>pre-registered verdicts] --> F[Tables · figures · claim ledger]
@@ -198,6 +214,7 @@ Checked against prior work on 2026-12-01 (search log and links in [docs/RESEARCH
 | Finding | Status | Closest prior work |
 |---|---|---|
 | A good-tokenizer model without a drafter beats a high-fertility model with its best drafter once many users share the GPU (crossover between 8 and 32 users) | **New**, nothing similar found | Token-tax counts ([arXiv 2611.13058](https://arxiv.org/abs/2611.13058)) measure tokens, not serving |
+| Same weights with a 24,000-token larger Indian vocabulary run at the same tokens/s under 1–96 users, so the tokenizer alone sets 2–3× of capacity | **New** under serving load | Vocabulary extension with modest single-user speed-ups ([In-Place Tokenizer Expansion](https://arxiv.org/pdf/2607.15232), [ZeTT](https://arxiv.org/pdf/2405.07883)) |
 | Speculation refunds the token tax's latency, not its compute | **New** framing | Linear step-cost models ([SmartSpec](https://arxiv.org/html/2406.14066v1)); speculation fading at high batch ([MagicDec](https://arxiv.org/abs/2408.11049)) |
 | Dravidian scripts under 1/8/32 users in production engines; character-start coverage of EAGLE-3 draft vocabularies; copier wins because byte fragments repeat | Partly new | Hindi/Gujarati EAGLE-3 head ([SwitchXDDD](https://huggingface.co/SwitchXDDD/multilingual-eagle3-qwen3-8b)), fertility-aware n-gram drafting for Ukrainian ([DictSpec](https://aclanthology.org/2026.unlp-1.15/)), batch-1 multilingual studies ([arXiv 2605.30580](https://arxiv.org/html/2605.30580v1)) |
 | Load-aware speculation, vocabulary retrofits, token-tax tools, cross-tokenizer drafting | Already known; we use or reproduce them | vLLM adaptive verification, [Nightjar](https://arxiv.org/html/2512.22420v2), [Tejaswi et al. 2024](https://arxiv.org/html/2406.14670v2), [tokentax](https://pypi.org/project/tokentax/), [TokenTiming](https://arxiv.org/abs/2510.15545) |
@@ -219,6 +236,11 @@ make figures   # regenerate the charts
 bash env/install_engines.sh all                           # vLLM and SGLang, separate venvs
 bash scripts/sweep.sh configs/confirm_vllm_4b.yaml        # a full sweep (resumable)
 python -m indicspec.fastserve tune --model <snapshot>     # pick the fastest safe setting
+
+# Capacity curves and IndicRoute
+python -m indicspec.analysis.capacity_curves "capacity_d04[01]_*" --out curves.json
+python -m indicspec.route capacity --curves curves.json --mix hi=0.5,en=0.3,te=0.2 --target 10 --users 1000
+python -m indicspec.route serve --curves curves.json   --backend "gemma=http://localhost:8001,gemma-4-e4b,gemma-4-e4b|A0"   --backend "qwen=http://localhost:8002,qwen3-4b,qwen3-4b|A7"      # OpenAI-compatible router on :8000
 ```
 
 <details><summary>Repository layout</summary>
@@ -229,9 +251,10 @@ src/indicspec/
   harness/     server launcher · VRAM guard · load generator · sweep runner · telemetry · equality checks
   analysis/    token tax · oracle ceiling · per-position acceptance · confirmatory tests · figures
   data/        IndicSpec-Bench builders
-  drafters/    our vLLM plug-ins (copier variants, byte-completion, hybrid) · Indian training set + audit
+  drafters/    our vLLM plug-ins (copier variants, byte-completion, hybrid, governor) · Indian training set + audit
+  route/       IndicRoute: script detection · capacity curves + calculator · OpenAI-compatible router
   fastserve.py one-command tuner
-configs/  results/raw (append-only) · results/tables  docs/ (brief · prereg · decisions · claims · report)
+configs/  results/raw (append-only) · results/tables  docs/ (brief · prereg · decisions · claims · report · paper1)
 scripts/  tests/  env/
 ```
 
@@ -240,24 +263,25 @@ scripts/  tests/  env/
 ## Status
 
 > [!NOTE]
-> **1 December 2026.** The study and the fix experiments are finished. The tuned copier is the recommended setup.
-> The Indian draft head + hybrid (D-035), text-level drafting (D-036) and a vocabulary swap (D-037) were each tested
-> against rules fixed in advance and did not beat it under load; so did a load-aware drafter governor (D-039).
-> Capacity curves and IndicRoute (D-040) turn the findings into a sizing tool: the model's tokenizer sets how many
-> users a GPU holds. **Next:** Paper 1, *speculative decoding cannot
-> pay the token tax at scale* ([plan](docs/RESEARCH_PLAN.md)).
+> **1 December 2026.** The study and the fix experiments are finished. The tuned copier is the recommended drafter.
+> The Indian draft head + hybrid (D-035), text-level drafting (D-036), a vocabulary swap (D-037) and a load-aware
+> drafter governor (D-039) were each tested against rules fixed in advance and did not beat it under load. Capacity
+> curves, IndicRoute and a same-weights vocabulary test (D-040 to D-043) show that the tokenizer sets how many users
+> a GPU holds; under random arrivals the gap shows up as seconds of waiting. **Now:** Paper 1, *Speculation refunds
+> latency, not compute* ([draft](docs/paper1/paper.md), [outline](docs/paper1/OUTLINE.md)).
 
 - [x] Benchmark, token tax, fragmentation, vocabulary ceiling
 - [x] Pre-registered tests on Qwen3-4B and Qwen3-8B (vLLM) · SGLang cross-check · 17-model test
 - [x] Robustness: sampling, long answers, thinking mode, sampler correctness (4B)
 - [x] Fixes: tuned copier, script-aware copier, byte-completion, `fastserve`
-- [x] Indian draft head + hybrid: held-out test, fails under load (D-035)
+- [x] Indian draft head + hybrid: pre-set report-item test, fails under load (D-035)
 - [x] Text-level drafting replay (D-036) · vocabulary swap kill test and probes (D-037): no-go
 - [x] Tokenizer-vs-speculation comparison and cost model on Qwen3-8B (C95, C96)
 - [x] Drafter governor (D-039): fails under load; standing cost of carrying a head
 - [x] Capacity curves 1–48 users + IndicRoute router and calculator (D-040)
 - [x] Second capacity pass, six languages, 1–96 users; light Poisson arrivals (D-041) · same-model tokenizer test (D-042)
-- [ ] Paper 1 · saturating Poisson arrivals · data-centre GPU · English-only control head
+- [x] Saturating Poisson arrivals (D-043) · Paper 1 draft ([docs/paper1](docs/paper1/paper.md))
+- [ ] Paper 1 figures and submission · data-centre GPU · English-only control head
 
 <details><summary>Engine × drafter support</summary>
 
@@ -278,7 +302,10 @@ scripts/  tests/  env/
 
 - One laptop GPU (RTX 5090 Laptop, 24 GB, 175 W) under WSL2: absolute speeds will differ on data-centre GPUs.
 - Pre-registered tests cover Qwen3 only; other models are exploratory.
-- vLLM is the main engine; SGLang is a cross-check. Load is closed-loop, not Poisson.
+- vLLM is the main engine; SGLang is a cross-check. Load is mostly closed-loop; random (Poisson) arrivals are checked
+  exploratorily.
+- Gemma 4 vs Qwen3 changes the whole model, not only the tokenizer; the same-weights vocabulary test and an English
+  control ([C109, C110](docs/CLAIMS.md)) isolate the tokenizer's share (most, not all, of the gap).
 - Greedy, thinking off, 256 tokens in the confirmatory runs; other settings checked exploratorily.
 - "Lossless" up to bf16 near-ties, which plain decoding shows too.
 - Answer quality measured only by automatic proxies; chat prompts are machine-translated and need native review.

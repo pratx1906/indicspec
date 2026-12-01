@@ -13,7 +13,8 @@ repository; every number cites a row of the [claim ledger](CLAIMS.md) and every 
 - **Benchmark (IndicSpec-Bench):** parallel items in en, hi, ta, te, kn, ml; tasks: chat (Aya, machine-translated),
   extractive QA (XQuAD-IN), summarisation, translation (FLORES-IN). Pilot / tuning / report splits, SHA-256
   manifest. Confirmatory analysis reads only `split == "report"`.
-- **Load:** closed-loop concurrency c ∈ {1, 2, 4, 8, 16, 32}; `max_num_seqs = 32` for every arm, baseline
+- **Load:** closed-loop concurrency c ∈ {1, 2, 4, 8, 16, 32}; `max_num_seqs = 32` for every arm in the confirmatory sweeps (64 / 128 in the
+  capacity runs, D-040 / D-041), baseline
   included; prompts pre-tokenised; greedy decoding, 256 new tokens (1,024 in a robustness run).
 
 ## 2. Definitions and estimators
@@ -46,7 +47,8 @@ repository; every number cites a row of the [claim ledger](CLAIMS.md) and every 
   Dravidian reference text for any draft length, because every character boundary terminates the accepted run
   (C39). Measured: τ 1.10–1.25 (H1 confirmed, C64–C67).
 - **Copying wins for the same reason:** fragment sequences of frequent characters recur, so an n-gram/suffix
-  matcher accepts 64–71% of Dravidian positions in every token class (C59).
+  matcher accepts 67.5% of drafted Dravidian continuation-fragment positions, against 21.2% for all English
+  positions (confirmatory, C55).
 
 ## 4. Systems built
 
@@ -84,7 +86,8 @@ decoding at any load (C85).
   online by a vLLM server on the same GPU (FP8 transfer, nothing stored: offline storage would need ~450 GB).
   One epoch, 24,689 steps, 3 h 20 min; stopped at the plateau (training accuracy flat from ~6k steps).
 - **Held-out validation:** full-sequence acceptance 0.78 / 0.63 / 0.53 for draft positions 1 / 2 / 3
-  (conditional 0.78 / 0.81 / 0.83). In vLLM: τ 4.3–4.5 on Dravidian text vs 1.10–1.25 for the public heads.
+  (conditional 0.78 / 0.81 / 0.83). In vLLM: τ 4.3–4.5 on Dravidian tuning items (C86) and 4.15 on the pre-set
+  report-item test (C89), vs 1.10–1.25 for the public heads.
 
 ### 4.5 Copier + head hybrid (D-035, arm A12)
 A vLLM speculator plug-in ([`vllm_hybrid.py`](../src/indicspec/drafters/vllm_hybrid.py)), registered with
@@ -134,9 +137,9 @@ refused because the suffix drafter has no draft distribution.
 | Public EAGLE-3 heads (8B) | confirmatory | 1.10–1.25 | 0.97–1.12 / 0.85–0.96 |
 | DFlash (4B) | confirmatory | 1.46–2.09 | 1.11–1.56 / 0.76–1.00 |
 | n-gram copier (4B) | confirmatory | 3.62–3.81 | 2.97–3.11 / 1.95–2.17 |
-| Tuned copier (4B) | exploratory | — | 3.00 / 2.88 |
-| H-ind head (4B) | exploratory | 4.3–4.5 | 3.02 / 2.09 |
-| Hybrid (4B) | exploratory, held-out test running | — | 3.78 / 2.67 |
+| Tuned copier (4B) | exploratory, report items reused | 5.61 | 3.40 / 2.58 |
+| H-ind head (4B) | exploratory, report items reused | 4.15 | 2.91 / 2.32 |
+| Hybrid (4B) | exploratory, fails its pass rule under load | 6.28 | 3.73 / 2.22 |
 
 Pre-registered verdicts over both models: H1 confirmed, H2 and H3 inconclusive (n-gram confirmed, DFlash
 falsified), H4 confirmed, G1 yes, G2 no.
@@ -145,7 +148,7 @@ falsified), H4 confirmed, G1 yes, G2 no.
 
 - One consumer GPU; ratios between drafters and languages are the result, absolute throughput is not.
 - Thermal state of a laptop is a confounder; controlled by ABBA order and cool-down, not eliminated.
-- Closed-loop load only; Poisson arrivals untested.
+- Mostly closed-loop load; Poisson arrivals checked exploratorily (light load C108; saturating load D-043).
 - Confirmatory evidence is Qwen3-only; Qwen3's tokenizer is unusually expensive for Dravidian scripts, and the
   copier's advantage largely disappears with Indian-friendly tokenizers (17-model test, C60–C63, C72).
 - The head is trained on the target's greedy outputs, which loop in ~20% of Dravidian answers before the audit;

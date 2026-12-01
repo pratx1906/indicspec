@@ -1089,3 +1089,7 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   and + copier, Qwen3-4B + copier, client and engine cap 128 in flight; `poisson_d043_*`, chain `scripts/d043_chain.sh`.
   Measures: per-user words/s (mean, p10), time to first token (median, p90), GPU words/s. Summarised with
   `scripts/poisson_summary.py`.
+- **Outcome (2026-12-01, C113).** Under random arrivals Qwen3-4B + copier saturates on Telugu at ~207 words/s: at 8
+  and 12 req/s users get 3-4 words/s and the 90th-percentile first token takes 4.0-7.4 s, while Gemma 4 E4B + copier
+  gives 21-29 words/s with first tokens within 0.16-0.22 s and is not yet saturated (437 words/s at 12 req/s). On English
+  Qwen3-4B + copier leads at 4 req/s and falls behind Gemma from 8 req/s. Only 125 requests per cell were available.
