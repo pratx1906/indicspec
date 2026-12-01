@@ -1,0 +1,27 @@
+# EXPLORATORY (D-044): capacity across model families: GPU tokens/s at fixed 512-token answers (EOS ignored), plain decoding;
+# Clean rerun of Qwen3-4B: three xfam_d044b cells (en c8, en c64, ta c32) were measured minutes before the 18:25 crash.
+# words/s = tokens/s / the model's tokens per word (scripts/d044_fertility.py).
+run_name: xfam_d044c_qwen3-4b
+engine: vllm
+model: qwen3-4b
+split: report
+languages: [en, hi, ta, te]
+tasks: [qa, translation]
+prompt_pool: {max_prompt_tokens: 800, max_per_cell: 649}
+prompt_offset: 0
+cooldown_max_temp_c: 78
+arms:
+- arm: A0
+concurrency: [1, 8, 32, 64]
+repeats: 1
+load_mode: closed_loop
+max_tokens: 512
+ignore_eos: true
+max_model_len: 4096
+max_prompts_per_cell: 128
+prompts_per_user: 2
+min_prompts_per_cell: 16
+max_num_seqs: 64
+temperature: 0.0
+seed: 1234
+min_enforced_power_w: 140

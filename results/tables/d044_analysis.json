@@ -1,0 +1,1246 @@
+{
+ "cross_family": [
+  {
+   "model": "gemma-4-e4b",
+   "lang": "en",
+   "users": 1,
+   "tok_s": 73.9,
+   "tokens_per_word": 1.234,
+   "words_s": 59.9
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "en",
+   "users": 8,
+   "tok_s": 515.8,
+   "tokens_per_word": 1.234,
+   "words_s": 418.0
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "en",
+   "users": 32,
+   "tok_s": 1741.9,
+   "tokens_per_word": 1.234,
+   "words_s": 1411.6
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "en",
+   "users": 64,
+   "tok_s": 2858.0,
+   "tokens_per_word": 1.234,
+   "words_s": 2316.0
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "hi",
+   "users": 1,
+   "tok_s": 68.4,
+   "tokens_per_word": 1.376,
+   "words_s": 49.7
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "hi",
+   "users": 8,
+   "tok_s": 538.3,
+   "tokens_per_word": 1.376,
+   "words_s": 391.2
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "hi",
+   "users": 32,
+   "tok_s": 1875.2,
+   "tokens_per_word": 1.376,
+   "words_s": 1362.8
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "hi",
+   "users": 64,
+   "tok_s": 2949.3,
+   "tokens_per_word": 1.376,
+   "words_s": 2143.4
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "ta",
+   "users": 1,
+   "tok_s": 73.5,
+   "tokens_per_word": 2.352,
+   "words_s": 31.2
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "ta",
+   "users": 8,
+   "tok_s": 538.2,
+   "tokens_per_word": 2.352,
+   "words_s": 228.8
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "ta",
+   "users": 32,
+   "tok_s": 1829.7,
+   "tokens_per_word": 2.352,
+   "words_s": 777.9
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "ta",
+   "users": 64,
+   "tok_s": 3094.4,
+   "tokens_per_word": 2.352,
+   "words_s": 1315.7
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "te",
+   "users": 1,
+   "tok_s": 72.8,
+   "tokens_per_word": 2.809,
+   "words_s": 25.9
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "te",
+   "users": 8,
+   "tok_s": 543.7,
+   "tokens_per_word": 2.809,
+   "words_s": 193.6
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "te",
+   "users": 32,
+   "tok_s": 1728.1,
+   "tokens_per_word": 2.809,
+   "words_s": 615.2
+  },
+  {
+   "model": "gemma-4-e4b",
+   "lang": "te",
+   "users": 64,
+   "tok_s": 3059.8,
+   "tokens_per_word": 2.809,
+   "words_s": 1089.3
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "en",
+   "users": 1,
+   "tok_s": 53.3,
+   "tokens_per_word": 1.421,
+   "words_s": 37.5
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "en",
+   "users": 8,
+   "tok_s": 330.2,
+   "tokens_per_word": 1.421,
+   "words_s": 232.3
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "en",
+   "users": 32,
+   "tok_s": 486.9,
+   "tokens_per_word": 1.421,
+   "words_s": 342.6
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "en",
+   "users": 64,
+   "tok_s": 548.5,
+   "tokens_per_word": 1.421,
+   "words_s": 386.0
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "hi",
+   "users": 1,
+   "tok_s": 55.8,
+   "tokens_per_word": 1.803,
+   "words_s": 31.0
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "hi",
+   "users": 8,
+   "tok_s": 401.3,
+   "tokens_per_word": 1.803,
+   "words_s": 222.5
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "hi",
+   "users": 32,
+   "tok_s": 915.4,
+   "tokens_per_word": 1.803,
+   "words_s": 507.7
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "hi",
+   "users": 64,
+   "tok_s": 1033.0,
+   "tokens_per_word": 1.803,
+   "words_s": 572.9
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "ta",
+   "users": 1,
+   "tok_s": 56.1,
+   "tokens_per_word": 10.926,
+   "words_s": 5.1
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "ta",
+   "users": 8,
+   "tok_s": 398.5,
+   "tokens_per_word": 10.926,
+   "words_s": 36.5
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "ta",
+   "users": 32,
+   "tok_s": 882.5,
+   "tokens_per_word": 10.926,
+   "words_s": 80.8
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "ta",
+   "users": 64,
+   "tok_s": 942.5,
+   "tokens_per_word": 10.926,
+   "words_s": 86.3
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "te",
+   "users": 1,
+   "tok_s": 55.7,
+   "tokens_per_word": 19.592,
+   "words_s": 2.8
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "te",
+   "users": 8,
+   "tok_s": 399.2,
+   "tokens_per_word": 19.592,
+   "words_s": 20.4
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "te",
+   "users": 32,
+   "tok_s": 864.1,
+   "tokens_per_word": 19.592,
+   "words_s": 44.1
+  },
+  {
+   "model": "openhathi-7b",
+   "lang": "te",
+   "users": 64,
+   "tok_s": 869.4,
+   "tokens_per_word": 19.592,
+   "words_s": 44.4
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "en",
+   "users": 1,
+   "tok_s": 54.0,
+   "tokens_per_word": 1.257,
+   "words_s": 43.0
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "en",
+   "users": 8,
+   "tok_s": 397.7,
+   "tokens_per_word": 1.257,
+   "words_s": 316.4
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "en",
+   "users": 32,
+   "tok_s": 1210.7,
+   "tokens_per_word": 1.257,
+   "words_s": 963.1
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "en",
+   "users": 64,
+   "tok_s": 1807.4,
+   "tokens_per_word": 1.257,
+   "words_s": 1437.9
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "hi",
+   "users": 1,
+   "tok_s": 54.8,
+   "tokens_per_word": 4.781,
+   "words_s": 11.5
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "hi",
+   "users": 8,
+   "tok_s": 436.6,
+   "tokens_per_word": 4.781,
+   "words_s": 91.3
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "hi",
+   "users": 32,
+   "tok_s": 1414.2,
+   "tokens_per_word": 4.781,
+   "words_s": 295.8
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "hi",
+   "users": 64,
+   "tok_s": 2420.6,
+   "tokens_per_word": 4.781,
+   "words_s": 506.3
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "ta",
+   "users": 1,
+   "tok_s": 54.3,
+   "tokens_per_word": 10.144,
+   "words_s": 5.4
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "ta",
+   "users": 8,
+   "tok_s": 433.7,
+   "tokens_per_word": 10.144,
+   "words_s": 42.8
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "ta",
+   "users": 32,
+   "tok_s": 1395.9,
+   "tokens_per_word": 10.144,
+   "words_s": 137.6
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "ta",
+   "users": 64,
+   "tok_s": 2419.3,
+   "tokens_per_word": 10.144,
+   "words_s": 238.5
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "te",
+   "users": 1,
+   "tok_s": 53.3,
+   "tokens_per_word": 11.41,
+   "words_s": 4.7
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "te",
+   "users": 8,
+   "tok_s": 426.9,
+   "tokens_per_word": 11.41,
+   "words_s": 37.4
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "te",
+   "users": 32,
+   "tok_s": 1414.1,
+   "tokens_per_word": 11.41,
+   "words_s": 123.9
+  },
+  {
+   "model": "qwen2.5-7b",
+   "lang": "te",
+   "users": 64,
+   "tok_s": 2361.7,
+   "tokens_per_word": 11.41,
+   "words_s": 207.0
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "en",
+   "users": 1,
+   "tok_s": 86.7,
+   "tokens_per_word": 1.257,
+   "words_s": 69.0
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "en",
+   "users": 8,
+   "tok_s": 585.3,
+   "tokens_per_word": 1.257,
+   "words_s": 465.7
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "en",
+   "users": 32,
+   "tok_s": 1579.0,
+   "tokens_per_word": 1.257,
+   "words_s": 1256.2
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "en",
+   "users": 64,
+   "tok_s": 2242.4,
+   "tokens_per_word": 1.257,
+   "words_s": 1783.9
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "hi",
+   "users": 1,
+   "tok_s": 87.2,
+   "tokens_per_word": 4.781,
+   "words_s": 18.2
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "hi",
+   "users": 8,
+   "tok_s": 653.9,
+   "tokens_per_word": 4.781,
+   "words_s": 136.8
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "hi",
+   "users": 32,
+   "tok_s": 2049.7,
+   "tokens_per_word": 4.781,
+   "words_s": 428.7
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "hi",
+   "users": 64,
+   "tok_s": 3148.0,
+   "tokens_per_word": 4.781,
+   "words_s": 658.4
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "ta",
+   "users": 1,
+   "tok_s": 88.2,
+   "tokens_per_word": 10.144,
+   "words_s": 8.7
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "ta",
+   "users": 8,
+   "tok_s": 649.7,
+   "tokens_per_word": 10.144,
+   "words_s": 64.0
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "ta",
+   "users": 32,
+   "tok_s": 2054.5,
+   "tokens_per_word": 10.144,
+   "words_s": 202.5
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "ta",
+   "users": 64,
+   "tok_s": 3179.2,
+   "tokens_per_word": 10.144,
+   "words_s": 313.4
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "te",
+   "users": 1,
+   "tok_s": 88.0,
+   "tokens_per_word": 11.41,
+   "words_s": 7.7
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "te",
+   "users": 8,
+   "tok_s": 638.3,
+   "tokens_per_word": 11.41,
+   "words_s": 55.9
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "te",
+   "users": 32,
+   "tok_s": 2017.3,
+   "tokens_per_word": 11.41,
+   "words_s": 176.8
+  },
+  {
+   "model": "qwen3-4b",
+   "lang": "te",
+   "users": 64,
+   "tok_s": 3156.9,
+   "tokens_per_word": 11.41,
+   "words_s": 276.7
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "en",
+   "users": 1,
+   "tok_s": 49.3,
+   "tokens_per_word": 1.257,
+   "words_s": 39.2
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "en",
+   "users": 8,
+   "tok_s": 350.3,
+   "tokens_per_word": 1.257,
+   "words_s": 278.7
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "en",
+   "users": 32,
+   "tok_s": 935.7,
+   "tokens_per_word": 1.257,
+   "words_s": 744.4
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "en",
+   "users": 64,
+   "tok_s": 936.0,
+   "tokens_per_word": 1.257,
+   "words_s": 744.7
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "hi",
+   "users": 1,
+   "tok_s": 50.0,
+   "tokens_per_word": 4.781,
+   "words_s": 10.5
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "hi",
+   "users": 8,
+   "tok_s": 384.3,
+   "tokens_per_word": 4.781,
+   "words_s": 80.4
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "hi",
+   "users": 32,
+   "tok_s": 1249.1,
+   "tokens_per_word": 4.781,
+   "words_s": 261.3
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "hi",
+   "users": 64,
+   "tok_s": 1549.0,
+   "tokens_per_word": 4.781,
+   "words_s": 324.0
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "ta",
+   "users": 1,
+   "tok_s": 50.0,
+   "tokens_per_word": 10.144,
+   "words_s": 4.9
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "ta",
+   "users": 8,
+   "tok_s": 383.0,
+   "tokens_per_word": 10.144,
+   "words_s": 37.8
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "ta",
+   "users": 32,
+   "tok_s": 1253.8,
+   "tokens_per_word": 10.144,
+   "words_s": 123.6
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "ta",
+   "users": 64,
+   "tok_s": 1510.0,
+   "tokens_per_word": 10.144,
+   "words_s": 148.9
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "te",
+   "users": 1,
+   "tok_s": 49.9,
+   "tokens_per_word": 11.41,
+   "words_s": 4.4
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "te",
+   "users": 8,
+   "tok_s": 370.1,
+   "tokens_per_word": 11.41,
+   "words_s": 32.4
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "te",
+   "users": 32,
+   "tok_s": 1243.7,
+   "tokens_per_word": 11.41,
+   "words_s": 109.0
+  },
+  {
+   "model": "qwen3-8b",
+   "lang": "te",
+   "users": 64,
+   "tok_s": 1496.1,
+   "tokens_per_word": 11.41,
+   "words_s": 131.1
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "en",
+   "users": 1,
+   "tok_s": 142.0,
+   "tokens_per_word": 1.433,
+   "words_s": 99.1
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "en",
+   "users": 8,
+   "tok_s": 1003.5,
+   "tokens_per_word": 1.433,
+   "words_s": 700.3
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "en",
+   "users": 32,
+   "tok_s": 3177.4,
+   "tokens_per_word": 1.433,
+   "words_s": 2217.3
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "en",
+   "users": 64,
+   "tok_s": 4691.6,
+   "tokens_per_word": 1.433,
+   "words_s": 3274.0
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "hi",
+   "users": 1,
+   "tok_s": 142.7,
+   "tokens_per_word": 1.387,
+   "words_s": 102.9
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "hi",
+   "users": 8,
+   "tok_s": 998.7,
+   "tokens_per_word": 1.387,
+   "words_s": 720.0
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "hi",
+   "users": 32,
+   "tok_s": 3073.2,
+   "tokens_per_word": 1.387,
+   "words_s": 2215.7
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "hi",
+   "users": 64,
+   "tok_s": 4657.5,
+   "tokens_per_word": 1.387,
+   "words_s": 3357.9
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "ta",
+   "users": 1,
+   "tok_s": 142.3,
+   "tokens_per_word": 2.157,
+   "words_s": 66.0
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "ta",
+   "users": 8,
+   "tok_s": 1001.2,
+   "tokens_per_word": 2.157,
+   "words_s": 464.2
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "ta",
+   "users": 32,
+   "tok_s": 3191.6,
+   "tokens_per_word": 2.157,
+   "words_s": 1479.6
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "ta",
+   "users": 64,
+   "tok_s": 4705.2,
+   "tokens_per_word": 2.157,
+   "words_s": 2181.4
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "te",
+   "users": 1,
+   "tok_s": 142.1,
+   "tokens_per_word": 2.107,
+   "words_s": 67.4
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "te",
+   "users": 8,
+   "tok_s": 998.2,
+   "tokens_per_word": 2.107,
+   "words_s": 473.7
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "te",
+   "users": 32,
+   "tok_s": 3099.8,
+   "tokens_per_word": 2.107,
+   "words_s": 1471.2
+  },
+  {
+   "model": "sarvam-1",
+   "lang": "te",
+   "users": 64,
+   "tok_s": 4651.5,
+   "tokens_per_word": 2.107,
+   "words_s": 2207.6
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "en",
+   "users": 1,
+   "tok_s": 55.1,
+   "tokens_per_word": 1.421,
+   "words_s": 38.8
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "en",
+   "users": 8,
+   "tok_s": 375.3,
+   "tokens_per_word": 1.421,
+   "words_s": 264.1
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "en",
+   "users": 32,
+   "tok_s": 687.9,
+   "tokens_per_word": 1.421,
+   "words_s": 484.1
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "en",
+   "users": 64,
+   "tok_s": 705.0,
+   "tokens_per_word": 1.421,
+   "words_s": 496.1
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "hi",
+   "users": 1,
+   "tok_s": 56.5,
+   "tokens_per_word": 5.148,
+   "words_s": 11.0
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "hi",
+   "users": 8,
+   "tok_s": 400.9,
+   "tokens_per_word": 5.148,
+   "words_s": 77.9
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "hi",
+   "users": 32,
+   "tok_s": 913.3,
+   "tokens_per_word": 5.148,
+   "words_s": 177.4
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "hi",
+   "users": 64,
+   "tok_s": 983.5,
+   "tokens_per_word": 5.148,
+   "words_s": 191.0
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "ta",
+   "users": 1,
+   "tok_s": 56.3,
+   "tokens_per_word": 1.795,
+   "words_s": 31.4
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "ta",
+   "users": 8,
+   "tok_s": 400.6,
+   "tokens_per_word": 1.795,
+   "words_s": 223.2
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "ta",
+   "users": 32,
+   "tok_s": 928.8,
+   "tokens_per_word": 1.795,
+   "words_s": 517.4
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "ta",
+   "users": 64,
+   "tok_s": 1069.5,
+   "tokens_per_word": 1.795,
+   "words_s": 595.8
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "te",
+   "users": 1,
+   "tok_s": 55.7,
+   "tokens_per_word": 8.098,
+   "words_s": 6.9
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "te",
+   "users": 8,
+   "tok_s": 408.1,
+   "tokens_per_word": 8.098,
+   "words_s": 50.4
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "te",
+   "users": 32,
+   "tok_s": 896.2,
+   "tokens_per_word": 8.098,
+   "words_s": 110.7
+  },
+  {
+   "model": "tamil-llama-7b",
+   "lang": "te",
+   "users": 64,
+   "tok_s": 1018.4,
+   "tokens_per_word": 8.098,
+   "words_s": 125.8
+  }
+ ],
+ "rank_correlations": [
+  {
+   "lang": "en",
+   "users": 1,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.094,
+   "rho_words_s_vs_params": -0.414
+  },
+  {
+   "lang": "en",
+   "users": 8,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.094,
+   "rho_words_s_vs_params": -0.414
+  },
+  {
+   "lang": "en",
+   "users": 32,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.168,
+   "rho_words_s_vs_params": -0.27
+  },
+  {
+   "lang": "en",
+   "users": 64,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.168,
+   "rho_words_s_vs_params": -0.27
+  },
+  {
+   "lang": "hi",
+   "users": 1,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.852,
+   "rho_words_s_vs_params": -0.523
+  },
+  {
+   "lang": "hi",
+   "users": 8,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.927,
+   "rho_words_s_vs_params": -0.396
+  },
+  {
+   "lang": "hi",
+   "users": 32,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.927,
+   "rho_words_s_vs_params": -0.396
+  },
+  {
+   "lang": "hi",
+   "users": 64,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.852,
+   "rho_words_s_vs_params": -0.45
+  },
+  {
+   "lang": "ta",
+   "users": 1,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.852,
+   "rho_words_s_vs_params": -0.613
+  },
+  {
+   "lang": "ta",
+   "users": 8,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.852,
+   "rho_words_s_vs_params": -0.396
+  },
+  {
+   "lang": "ta",
+   "users": 32,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.852,
+   "rho_words_s_vs_params": -0.396
+  },
+  {
+   "lang": "ta",
+   "users": 64,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.852,
+   "rho_words_s_vs_params": -0.396
+  },
+  {
+   "lang": "te",
+   "users": 1,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.889,
+   "rho_words_s_vs_params": -0.45
+  },
+  {
+   "lang": "te",
+   "users": 8,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.889,
+   "rho_words_s_vs_params": -0.45
+  },
+  {
+   "lang": "te",
+   "users": 32,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.815,
+   "rho_words_s_vs_params": -0.396
+  },
+  {
+   "lang": "te",
+   "users": 64,
+   "n_models": 7,
+   "rho_words_s_vs_inverse_tokens_per_word": 0.741,
+   "rho_words_s_vs_params": -0.27
+  }
+ ],
+ "variance_split": [
+  {
+   "lang": "hi",
+   "users": 1,
+   "var_log_words_s": 0.66,
+   "var_log_tok_s": 0.118,
+   "var_log_tokens_per_word": 0.343,
+   "tokenizer_share": 0.74
+  },
+  {
+   "lang": "hi",
+   "users": 8,
+   "var_log_words_s": 0.636,
+   "var_log_tok_s": 0.105,
+   "var_log_tokens_per_word": 0.343,
+   "tokenizer_share": 0.77
+  },
+  {
+   "lang": "hi",
+   "users": 32,
+   "var_log_words_s": 0.716,
+   "var_log_tok_s": 0.17,
+   "var_log_tokens_per_word": 0.343,
+   "tokenizer_share": 0.67
+  },
+  {
+   "lang": "hi",
+   "users": 64,
+   "var_log_words_s": 0.877,
+   "var_log_tok_s": 0.301,
+   "var_log_tokens_per_word": 0.343,
+   "tokenizer_share": 0.53
+  },
+  {
+   "lang": "ta",
+   "users": 1,
+   "var_log_words_s": 0.991,
+   "var_log_tok_s": 0.119,
+   "var_log_tokens_per_word": 0.632,
+   "tokenizer_share": 0.84
+  },
+  {
+   "lang": "ta",
+   "users": 8,
+   "var_log_words_s": 0.938,
+   "var_log_tok_s": 0.106,
+   "var_log_tokens_per_word": 0.632,
+   "tokenizer_share": 0.86
+  },
+  {
+   "lang": "ta",
+   "users": 32,
+   "var_log_words_s": 1.001,
+   "var_log_tok_s": 0.18,
+   "var_log_tokens_per_word": 0.632,
+   "tokenizer_share": 0.78
+  },
+  {
+   "lang": "ta",
+   "users": 64,
+   "var_log_words_s": 1.158,
+   "var_log_tok_s": 0.314,
+   "var_log_tokens_per_word": 0.632,
+   "tokenizer_share": 0.67
+  },
+  {
+   "lang": "te",
+   "users": 1,
+   "var_log_words_s": 1.08,
+   "var_log_tok_s": 0.121,
+   "var_log_tokens_per_word": 0.576,
+   "tokenizer_share": 0.83
+  },
+  {
+   "lang": "te",
+   "users": 8,
+   "var_log_words_s": 1.05,
+   "var_log_tok_s": 0.107,
+   "var_log_tokens_per_word": 0.576,
+   "tokenizer_share": 0.84
+  },
+  {
+   "lang": "te",
+   "users": 32,
+   "var_log_words_s": 1.213,
+   "var_log_tok_s": 0.177,
+   "var_log_tokens_per_word": 0.576,
+   "tokenizer_share": 0.76
+  },
+  {
+   "lang": "te",
+   "users": 64,
+   "var_log_words_s": 1.542,
+   "var_log_tok_s": 0.337,
+   "var_log_tokens_per_word": 0.576,
+   "tokenizer_share": 0.63
+  }
+ ],
+ "openhathi_swap": [
+  {
+   "lang": "en",
+   "users": 1,
+   "tok_s_ratio": 0.983,
+   "tokens_per_word_ratio": 1.0,
+   "words_s_gain": 0.98,
+   "repeats": [
+    2,
+    2
+   ]
+  },
+  {
+   "lang": "en",
+   "users": 8,
+   "tok_s_ratio": 0.988,
+   "tokens_per_word_ratio": 1.0,
+   "words_s_gain": 0.99,
+   "repeats": [
+    2,
+    2
+   ]
+  },
+  {
+   "lang": "en",
+   "users": 32,
+   "tok_s_ratio": 1.008,
+   "tokens_per_word_ratio": 1.0,
+   "words_s_gain": 1.01,
+   "repeats": [
+    2,
+    2
+   ]
+  },
+  {
+   "lang": "en",
+   "users": 64,
+   "tok_s_ratio": 0.971,
+   "tokens_per_word_ratio": 1.0,
+   "words_s_gain": 0.97,
+   "repeats": [
+    2,
+    2
+   ]
+  },
+  {
+   "lang": "hi",
+   "users": 1,
+   "tok_s_ratio": 0.984,
+   "tokens_per_word_ratio": 0.9,
+   "words_s_gain": 1.09,
+   "repeats": [
+    2,
+    2
+   ]
+  },
+  {
+   "lang": "hi",
+   "users": 8,
+   "tok_s_ratio": 0.99,
+   "tokens_per_word_ratio": 0.9,
+   "words_s_gain": 1.1,
+   "repeats": [
+    2,
+    2
+   ]
+  },
+  {
+   "lang": "hi",
+   "users": 32,
+   "tok_s_ratio": 0.965,
+   "tokens_per_word_ratio": 0.9,
+   "words_s_gain": 1.07,
+   "repeats": [
+    2,
+    2
+   ]
+  },
+  {
+   "lang": "hi",
+   "users": 64,
+   "tok_s_ratio": 0.957,
+   "tokens_per_word_ratio": 0.9,
+   "words_s_gain": 1.06,
+   "repeats": [
+    2,
+    2
+   ]
+  },
+  {
+   "lang": "te",
+   "users": 1,
+   "tok_s_ratio": 0.984,
+   "tokens_per_word_ratio": 0.437,
+   "words_s_gain": 2.25,
+   "repeats": [
+    2,
+    2
+   ]
+  },
+  {
+   "lang": "te",
+   "users": 8,
+   "tok_s_ratio": 0.987,
+   "tokens_per_word_ratio": 0.437,
+   "words_s_gain": 2.26,
+   "repeats": [
+    2,
+    2
+   ]
+  },
+  {
+   "lang": "te",
+   "users": 32,
+   "tok_s_ratio": 0.974,
+   "tokens_per_word_ratio": 0.437,
+   "words_s_gain": 2.23,
+   "repeats": [
+    2,
+    2
+   ]
+  },
+  {
+   "lang": "te",
+   "users": 64,
+   "tok_s_ratio": 0.965,
+   "tokens_per_word_ratio": 0.437,
+   "words_s_gain": 2.21,
+   "repeats": [
+    2,
+    2
+   ]
+  }
+ ]
+}

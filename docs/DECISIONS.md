@@ -1123,3 +1123,10 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   started on top while Windows apps were open. A power or thermal trip cannot be excluded. **All runs paused by the
   owner.** Before resuming: lower the WSL memory cap and enable cache reclaim (`.wslconfig`, owner's OK needed), drop
   Navarasa-7B (fp32 weights, 32 GB) from the model list, and check free memory between models in the chain.
+- **Outcome (2026-12-02, C114, C115): supported.** Across 7 models from 4 families, Indian-language words/s rank with
+  tokens per word (rho 0.74-0.93) and not with size (negative rho); 53-86% of the cross-model spread in log words/s comes
+  from tokens per word. The same-weights test holds in a second family with a 50% larger vocabulary: tokens/s 0.96-1.01x,
+  so 2.2x Telugu words/s. Within one model, Tamil-LLaMA serves 4.7x more Tamil than Telugu words at similar tokens/s. The
+  pre-set rule (ranking follows tokens per word more than parameter count; swap ratio >= 0.9) is met. Qwen3-4B uses a clean
+  rerun; Tamil-LLaMA ran on a retry (its first attempt failed to read its SentencePiece tokenizer; a local copy with a
+  converted tokenizer.json and the same weights was used).

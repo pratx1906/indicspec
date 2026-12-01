@@ -36,6 +36,9 @@ Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; Qwen3
   serves **2.4–3.0× more Dravidian words/s** with Gemma 4 (Indian-friendly tokenizer) than with Qwen3-4B + its best
   drafter. With the *same Qwen3-4B weights* and 24,000 added Indian word tokens, speed per token is unchanged
   (0.99–1.00×), so Telugu output rises **2.9×** at every load.
+- **Not model-specific:** the same holds for a Llama-2 model with a 50% larger vocabulary (**2.2×** Telugu at the
+  same speed per token), and across **7 models from 4 families** Indian-language capacity ranks with tokens per word
+  (ρ 0.74–0.93), not with model size.
 - **In production terms:** under random traffic at 8 requests/s, Telugu users wait up to **4 s** for the first word
   on Qwen3-4B + copier and **0.16 s** on Gemma 4. Pick the model by tokenizer for capacity; use the copier for
   latency at low load. **IndicRoute** sizes the fleet (users per GPU for a language mix).
@@ -227,6 +230,10 @@ flowchart LR
    tokens/s 0.99–1.00× the original at 1–96 users, so words/s rise 2.9× (Telugu), 2.0× (Hindi). Comparing Gemma and
    Qwen with English as control leaves 2.6–3.5× of Gemma's lead, close to its 3.5–4.3× tokens-per-word advantage
    (exploratory, [C109, C110](docs/CLAIMS.md)). The swap itself lost answer quality in our short training (C92).
+   It is not specific to Qwen: OpenHathi-7B (Llama-2) with the same 24,000 words added (+50% vocabulary) runs at
+   0.96–1.01× its tokens/s, so 2.2× Telugu words/s; across 7 models from 4 families, Indian-language words/s rank
+   with tokens per word (ρ 0.74–0.93) and not with size, and Tamil-LLaMA alone serves 4.7× more Tamil than Telugu
+   words at the same token speed ([C114, C115](docs/CLAIMS.md)).
 10. **Holds under other settings:** sampling, 1,024-token answers and SGLang give the same picture. Thinking mode
    differs: Qwen3 reasons in English even when asked in Tamil.
 
@@ -256,7 +263,7 @@ Checked against prior work on 2026-12-01 (search log and links in [docs/RESEARCH
 | Finding | Status | Closest prior work |
 |---|---|---|
 | A good-tokenizer model without a drafter beats a high-fertility model with its best drafter once many users share the GPU (crossover between 8 and 32 users) | **New**, nothing similar found | Token-tax counts ([arXiv 2611.13058](https://arxiv.org/abs/2611.13058)) measure tokens, not serving |
-| Same weights with a 24,000-token larger Indian vocabulary run at the same tokens/s under 1–96 users, so the tokenizer alone sets 2–3× of capacity | **New** under serving load | Vocabulary extension with modest single-user speed-ups ([In-Place Tokenizer Expansion](https://arxiv.org/pdf/2607.15232), [ZeTT](https://arxiv.org/pdf/2405.07883)) |
+| Same weights with a 24,000-token larger Indian vocabulary run at the same tokens/s under 1–96 users, in two model families (Qwen3, Llama-2), so the tokenizer alone sets 2–3× of capacity; across 7 models capacity ranks with tokens per word | **New** under serving load | Vocabulary extension with modest single-user speed-ups ([In-Place Tokenizer Expansion](https://arxiv.org/pdf/2607.15232), [ZeTT](https://arxiv.org/pdf/2405.07883)) |
 | Speculation refunds the token tax's latency, not its compute | **New** framing | Linear step-cost models ([SmartSpec](https://arxiv.org/html/2406.14066v1)); speculation fading at high batch ([MagicDec](https://arxiv.org/abs/2408.11049)) |
 | Dravidian scripts under 1/8/32 users in production engines; character-start coverage of EAGLE-3 draft vocabularies; copier wins because byte fragments repeat | Partly new | Hindi/Gujarati EAGLE-3 head ([SwitchXDDD](https://huggingface.co/SwitchXDDD/multilingual-eagle3-qwen3-8b)), fertility-aware n-gram drafting for Ukrainian ([DictSpec](https://aclanthology.org/2026.unlp-1.15/)), batch-1 multilingual studies ([arXiv 2605.30580](https://arxiv.org/html/2605.30580v1)) |
 | Load-aware speculation, vocabulary retrofits, token-tax tools, cross-tokenizer drafting | Already known; we use or reproduce them | vLLM adaptive verification, [Nightjar](https://arxiv.org/html/2512.22420v2), [Tejaswi et al. 2024](https://arxiv.org/html/2406.14670v2), [tokentax](https://pypi.org/project/tokentax/), [TokenTiming](https://arxiv.org/abs/2510.15545) |
@@ -323,6 +330,7 @@ scripts/  tests/  env/
 - [x] Capacity curves 1–48 users + IndicRoute router and calculator (D-040)
 - [x] Second capacity pass, six languages, 1–96 users; light Poisson arrivals (D-041) · same-model tokenizer test (D-042)
 - [x] Saturating Poisson arrivals (D-043) · Paper 1 draft ([docs/paper1](docs/paper1/paper.md))
+- [x] Cross-family test: 7 models, 4 families; same-weights swap on Llama-2 (D-044)
 - [ ] Paper 1 figures and submission · data-centre GPU · English-only control head
 
 <details><summary>Engine × drafter support</summary>

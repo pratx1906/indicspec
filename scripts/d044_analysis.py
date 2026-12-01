@@ -17,6 +17,7 @@ import argparse
 import collections
 import glob
 import json
+import math
 from pathlib import Path
 
 PARAMS_B = {  # parameters in billions (Gemma 4 E4B: ~4B effective, ~8B with per-layer embeddings)
@@ -75,6 +76,13 @@ def main() -> None:
     tpw = json.loads(Path("results/tables/d044_tokens_per_word.json").read_text(encoding="utf-8"))
 
     xf = tok_per_s("xfam_d044b_*")
+    # Qwen3-4B: three d044b cells ran just before the 18:25 crash; use the clean rerun if present
+    clean = {
+        (r.replace("xfam_d044c_", "xfam_d044b_"), lang, u): v
+        for (r, lang, u), v in tok_per_s("xfam_d044c_*").items()
+    }
+    if clean:
+        xf = {k: v for k, v in xf.items() if k[0] not in {c[0] for c in clean}} | clean
     rows = []
     for (run, lang, users), ts in sorted(xf.items()):
         m = run.removeprefix("xfam_d044b_")
@@ -106,6 +114,32 @@ def main() -> None:
             }
         )
 
+    # variance split across models (Indian languages):
+    # log words/s = log tokens/s - log tokens per word
+    split = []
+    for lang, users in sorted({(r["lang"], r["users"]) for r in rows}):
+        rs = [r for r in rows if r["lang"] == lang and r["users"] == users]
+        if lang == "en" or len(rs) < 4:
+            continue
+        lw = [math.log(r["words_s"]) for r in rs]
+        lt = [math.log(r["tok_s"]) for r in rs]
+        lf = [math.log(r["tokens_per_word"]) for r in rs]
+
+        def var(x: list[float]) -> float:
+            m = sum(x) / len(x)
+            return sum((v - m) ** 2 for v in x) / len(x)
+
+        split.append(
+            {
+                "lang": lang,
+                "users": users,
+                "var_log_words_s": round(var(lw), 3),
+                "var_log_tok_s": round(var(lt), 3),
+                "var_log_tokens_per_word": round(var(lf), 3),
+                "tokenizer_share": round(var(lf) / (var(lf) + var(lt)), 2),
+            }
+        )
+
     sw = tok_per_s("tokswap_d044b_*")
     pooled: dict = collections.defaultdict(lambda: [0.0, 0])
     for (run, lang, users), ts in sw.items():
@@ -130,7 +164,12 @@ def main() -> None:
             }
         )
 
-    out = {"cross_family": rows, "rank_correlations": corr, "openhathi_swap": swap}
+    out = {
+        "cross_family": rows,
+        "rank_correlations": corr,
+        "variance_split": split,
+        "openhathi_swap": swap,
+    }
     a.out.write_text(json.dumps(out, indent=1), encoding="utf-8")
     for r in rows:
         print(
@@ -139,6 +178,8 @@ def main() -> None:
         )
     for c in corr:
         print(c)
+    for s in split:
+        print(s)
     for s in swap:
         print(s)
 

@@ -21,8 +21,10 @@ A fitted step-cost model explains why: speculation refunds latency, not compute.
 sets capacity. At 96 users Gemma 4 E4B serves 2.43–2.95× the Dravidian words per second of Qwen3-4B with its
 best drafter (C106). The same Qwen3-4B weights with an added Indian vocabulary run at the same tokens per
 second, which would mean 2.9× the Telugu words per second if answer quality held (C109); an English control
-attributes most of the cross-model gap to tokens per word (C110). We release a capacity calculator and
-practical guidance.
+attributes most of the cross-model gap to tokens per word (C110). The pattern holds beyond one model pair: a second
+model family keeps its per-token speed with a 50% larger Indian vocabulary (C115), and across seven models from
+four families Indian-language words/s rank with tokens per word (ρ 0.74–0.93), not with size (C114). We release a
+capacity calculator and practical guidance.
 
 ---
 
@@ -448,6 +450,42 @@ ratio of 3.48–4.31× (C110). The remainder is not attributable to the tokenize
 assumes the model-efficiency part is the same for every language (C110). With that caveat, the tokenizer
 explains most of the Gemma/Qwen capacity gap, not all of it.
 
+### 6.4 Beyond one model pair
+
+Both checks above rest on Qwen3-4B and Gemma 4 E4B. Two further tests ask whether the effect is specific to them
+(D-044, design and pass rule fixed before data).
+
+**Same weights, second family.** We added the same 24,000 Indian word tokens to OpenHathi-7B, a Llama-2-architecture
+model with a 48,064-token vocabulary and full multi-head attention, without training: a 50% larger vocabulary,
+against 16% for Qwen3-4B. With identical prompt ids and fixed 512-token answers, its GPU tokens/s stayed at
+0.957–1.008× the original's at 1–64 users across two ABBA repeats, so Telugu words/s rise 2.21–2.26× (C115).
+Even a 50% larger output layer does not measurably change the per-token cost of a 7B model.
+
+**Seven models, four families.** We measured GPU tokens/s at fixed 512-token answers for Qwen3-4B, Qwen3-8B,
+Qwen2.5-7B, Gemma 4 E4B, two Llama-2 derivatives (OpenHathi-7B, Tamil-LLaMA-7B) and Sarvam-1 (2.5B), and converted to
+words/s with each tokenizer's tokens per word (C114).
+
+**Table 7.** Words/s one GPU produces at 64 users, fixed 512-token answers, and tokens per word (FLORES). Exploratory (C114).
+
+| Model (family) | Telugu words/s | tokens/word | Tamil words/s | tokens/word |
+|---|---|---|---|---|
+| Sarvam-1 (Sarvam, 2.5B) | 2,208 | 2.11 | 2,181 | 2.16 |
+| Gemma 4 E4B (Gemma) | 1,089 | 2.81 | 1,316 | 2.35 |
+| Qwen3-4B (Qwen) | 277 | 11.41 | 313 | 10.14 |
+| Qwen2.5-7B (Qwen) | 207 | 11.41 | 239 | 10.14 |
+| Qwen3-8B (Qwen) | 131 | 11.41 | 149 | 10.14 |
+| Tamil-LLaMA-7B (Llama-2) | 126 | 8.10 | 596 | 1.79 |
+| OpenHathi-7B (Llama-2) | 44 | 19.59 | 86 | 10.93 |
+
+Across models, Indian-language words/s rank with the inverse of tokens per word (Spearman ρ 0.74–0.93 at every
+load for Hindi, Tamil and Telugu) and not with parameter count (ρ −0.27 to −0.61) (C114). Writing log words/s as
+log tokens/s minus log tokens per word, 53–86% of the cross-model variance comes from the tokens-per-word term
+(C114); the split ignores their covariance, since the fastest model here (Sarvam-1) also has the best tokenizer.
+The cleanest case is inside one model: Tamil-LLaMA, whose vocabulary was extended for Tamil only, serves 596 Tamil
+and 126 Telugu words/s at 64 users at nearly the same tokens/s, because it needs 1.79 tokens per Tamil word and
+8.10 per Telugu word (C114). Under load, how many words a GPU serves in a language follows how the model's tokenizer
+splits that language, across families and sizes.
+
 ---
 
 ## 7. Capacity: users per GPU
@@ -471,7 +509,7 @@ from 33 to 13 words/s between 8 and 16 users (Gemma + copier: 45 to 28) (C103).
 
 **Saturated throughput.** Gemma 4 E4B's total words/s levels off by about 48 users.
 
-**Table 7.** Gemma 4 E4B total GPU words/s (best setting, pooled passes) at 48 and 96 users, and the ratio of
+**Table 8.** Gemma 4 E4B total GPU words/s (best setting, pooled passes) at 48 and 96 users, and the ratio of
 Gemma best to Qwen3-4B best GPU words/s at 96 users. Exploratory (C106).
 
 | | en | hi | ta | te | kn | ml |
@@ -493,7 +531,7 @@ IndicRoute's calculator (D-040) interpolates the curves to find, for a language 
 users and a guaranteed per-user speed at the 10th percentile, how many GPUs each serving choice needs. Separate
 GPU pools per language are assumed; mixed pools are approximated as additive (C104).
 
-**Table 8.** GPUs needed for 1,000 simultaneous users, mix Hindi 50% / English 30% / Telugu 20%, 10th-percentile
+**Table 9.** GPUs needed for 1,000 simultaneous users, mix Hindi 50% / English 30% / Telugu 20%, 10th-percentile
 per-user target. All on Qwen3-4B + copier vs best Gemma 4 E4B setting. Exploratory (C107).
 
 | Target | Pass 1 | Pass 2 | Pooled |
@@ -503,7 +541,7 @@ per-user target. All on Qwen3-4B + copier vs best Gemma 4 E4B setting. Explorato
 
 The GPU counts move a lot between passes when a system's per-user speed sits near the target: Qwen3-4B + copier
 needs 58 GPUs at 15 words/s from pass 1 and 239 from pass 2, because its per-user speed falls off near that target
-(C107). We therefore present calculator outputs as ranges and use the saturated-throughput ratio (Table 7) as the
+(C107). We therefore present calculator outputs as ranges and use the saturated-throughput ratio (Table 8) as the
 comparison that does not depend on where a target falls. For a Dravidian-only mix at 10 words/s, the pooled
 curves give 115 GPUs on Qwen3-4B + copier against 23 on Gemma 4 E4B (C107).
 
@@ -525,7 +563,7 @@ Closed-loop load holds the number of users fixed. Production traffic arrives at 
 load: the GPU produced at most about 110–155 of its roughly 600 (Telugu) or 1,000 (English) saturated words/s
 (C108).
 
-**Table 9.** Poisson arrivals at 0.5 / 1 / 2 requests/s, per-user words/s (mean; 10th percentile in brackets).
+**Table 10.** Poisson arrivals at 0.5 / 1 / 2 requests/s, per-user words/s (mean; 10th percentile in brackets).
 Exploratory, light load (C108).
 
 | System | Telugu | English |
@@ -627,7 +665,8 @@ a single-GPU budget. It did produce the model used in Section 6.2.
 - **Model comparison.** Gemma 4 E4B and Qwen3-4B differ in architecture, training and tokenizer at once. The
   same-weights vocabulary test (C109) and the English control (C110) isolate the tokenizer; the cross-model copier
   test (C72) supports the direction. The English control assumes the model-efficiency part is the same across
-  languages (C110).
+  languages (C110). The seven-model comparison (C114) is one pass, mixes sizes and attention layouts, and its
+  variance split ignores the covariance between fast models and good tokenizers.
 - **The swap lost quality.** The same-weights result measures step cost, which does not depend on answer
   quality; the words/s gain it implies requires a swap that keeps quality, which ours does not (C92, C109).
 - **Calculator sensitivity.** GPU counts depend strongly on where a system's per-user speed falls relative to the
