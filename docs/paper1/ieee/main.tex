@@ -569,7 +569,14 @@ low-resource languages and that n-gram drafters beat small neural drafters, at o
 languages. Sandler et al.~\cite{sandler} report language-dependent speed-up gaps, including lower gains on Telugu.
 SPEED-Bench~\cite{speedbench} notes that pruned draft vocabularies miss multilingual tokens. A public Hindi/Gujarati
 EAGLE-3 head~\cite{switchx} rebuilds the draft vocabulary for Indian scripts; we show that this does not transfer to
-Dravidian scripts. The closest work is phrase-level speculative decoding on a frozen Qwen3-4B
+Dravidian scripts. AdaSpec~\cite{adaspec} is the most direct fix for the vocabulary problem: it trains
+language-specific drafters on data the target generates itself and builds a compact draft vocabulary per language,
+reporting up to 2.3\x{} over EAGLE-2 on Multi-SpecBench (English, German, French, Spanish, Chinese, Japanese,
+Vietnamese). Its training-free sibling UniSpec~\cite{unispec} uses the same benchmark with Hugging Face Transformers
+at batch size 1, and reports the speed-up falling from 2.10\x{} to 1.73\x{} as the batch grows from 1 to 5. Our
+trained Indian-language head follows the same recipe (self-generated data, language-matched draft vocabulary) and
+reaches $\tau = 4.15$, so the per-language drafter works; what our data add is that under 8--96 concurrent users in
+vLLM it still loses to a copier, for languages these benchmarks do not cover. The closest work is phrase-level speculative decoding on a frozen Qwen3-4B
 target~\cite{phrasesd}. It reports Telugu, Kannada and Hindi speed-ups at batch one with Hugging Face
 \texttt{generate()}, and contrasts Qwen3 and Gemma tokenizer fertility. It does not measure concurrency or a serving
 engine, and does not run the lower-fertility model as the alternative. Our results suggest that its batch-one gains
