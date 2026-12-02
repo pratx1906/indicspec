@@ -43,7 +43,7 @@ Tamil · Telugu · Kannada · Malayalam · Hindi · English &nbsp;·&nbsp; Qwen3
   on Qwen3-4B + copier and **0.16 s** on Gemma 4. Pick the model by tokenizer for capacity; use the copier for
   latency at low load. **IndicRoute** sizes the fleet (users per GPU for a language mix).
 - **Traceable:** pre-registered tests, append-only raw logs, and a [claim ledger](docs/CLAIMS.md) row for every
-  number. Paper draft: [docs/paper1](docs/paper1/paper.md).
+  number. A paper is in preparation.
 
 ## Main results
 
@@ -233,7 +233,7 @@ flowchart LR
    even rises with load. With 32 users, Gemma 4 E4B (3 tokens per Telugu word) without a drafter is 1.9–2.6×
    faster per user on Dravidian text than Qwen3-4B (11 tokens per word) with its best drafter (2.4–3.8× with the
    copier on both); with one user the drafter wins. Same session, fresh prompts, two repeats; Gemma's
-   translations also score higher (exploratory, [C96, C99, C100](docs/CLAIMS.md), [research plan](docs/RESEARCH_PLAN.md)).
+   translations also score higher (exploratory, [C96, C99, C100](docs/CLAIMS.md)).
 8. **Capacity, not speed, is where the tokenizer pays.** With 96 users one GPU produces 2.4–3.0× (Dravidian) and
    2.6× (Hindi) more words/s with Gemma 4 E4B than with Qwen3-4B + its best drafter, and about the same on English;
    two passes agree (median 0.99). Under random arrivals Qwen3-4B + copier saturates on Telugu at ~207 words/s and
@@ -271,7 +271,7 @@ Everything else (load curves, energy, task breakdown, thinking mode, 17-model te
 
 ## What's new here
 
-Checked against prior work on 2026-12-01 (search log and links in [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md)):
+Checked against prior work (arXiv and conference proceedings, 2026-12-01 to 12-02):
 
 | Finding | Status | Closest prior work |
 |---|---|---|
@@ -330,9 +330,7 @@ scripts/  tests/  env/
 > The Indian draft head + hybrid (D-035), text-level drafting (D-036), a vocabulary swap (D-037) and a load-aware
 > drafter governor (D-039) were each tested against rules fixed in advance and did not beat it under load. Capacity
 > curves, IndicRoute and a same-weights vocabulary test (D-040 to D-043) show that the tokenizer sets how many users
-> a GPU holds; under random arrivals the gap shows up as seconds of waiting. **Now:** Paper 1, *Under Load, the
-> Tokenizer Beats the Drafter* ([PDF](docs/paper1/ieee/main.pdf), [LaTeX](docs/paper1/ieee/main.tex), [long version](docs/paper1/paper.md),
-> [go/no-go review](docs/paper1/GO_NO_GO_2026-12-02.md)).
+> a GPU holds; under random arrivals the gap shows up as seconds of waiting. **Now:** writing the paper (not yet public).
 
 > [!IMPORTANT]
 > **Data-centre results: pending.** Every number here comes from one laptop GPU (RTX 5090 Laptop, 24 GB). The core
@@ -350,7 +348,7 @@ scripts/  tests/  env/
 - [x] Drafter governor (D-039): fails under load; standing cost of carrying a head
 - [x] Capacity curves 1–48 users + IndicRoute router and calculator (D-040)
 - [x] Second capacity pass, six languages, 1–96 users; light Poisson arrivals (D-041) · same-model tokenizer test (D-042)
-- [x] Saturating Poisson arrivals (D-043) · Paper 1 draft ([docs/paper1](docs/paper1/paper.md))
+- [x] Saturating Poisson arrivals (D-043) · Paper 1 draft (in preparation)
 - [x] Cross-family test: 7 models, 4 families; same-weights swap on Llama-2 (D-044)
 - [x] Second pass of the 7-model test: measurements reproduce, ranking holds, intervals wide (D-045)
 - [ ] Data-centre GPU rerun ([guide](docs/DATACENTER.md)) · Paper 1 rewrite and submission · English-only control head
@@ -386,7 +384,7 @@ scripts/  tests/  env/
 
 **Related work:** phrase-level drafting for Indic text ([arXiv 2611.12464](https://arxiv.org/abs/2611.12464)) ·
 DictSpec ([UNLP 2026](https://aclanthology.org/2026.unlp-1.15/)) · DFlash ([arXiv 2602.06036](https://arxiv.org/abs/2602.06036)) ·
-SPEED-Bench ([arXiv 2604.09557](https://arxiv.org/abs/2604.09557)). Search log: [NOVELTY_LOG](docs/NOVELTY_LOG.md).
+SPEED-Bench ([arXiv 2604.09557](https://arxiv.org/abs/2604.09557)).
 
 **Licence:** code [Apache-2.0](LICENSE); benchmark sources keep their own licences (this repo ships builders and
 checksums, not their text). Cite via [`CITATION.cff`](CITATION.cff).
