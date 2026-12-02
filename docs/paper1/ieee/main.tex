@@ -257,6 +257,7 @@ the prompt's script), and the copier's Dravidian/English contrast falls by \x0.6
   tick label style={font=\footnotesize},
   label style={font=\footnotesize},
   enlarge x limits=0.12,
+  xticklabel style={text height=1.5ex, text depth=0.25ex},
 ]
 \addplot[fill=blue!60!black, draw=none] coordinates {(en,1.26) (hi,4.78) (ta,10.14) (te,11.41) (kn,11.85) (ml,13.43)};
 \addplot[fill=orange!85!black, draw=none] coordinates {(en,1.23) (hi,1.38) (ta,2.35) (te,2.81) (kn,3.18) (ml,3.33)};
@@ -304,7 +305,7 @@ with a CI above 1. At 8 and 32 users its CI could not lie entirely below 1.
 tokens, ABBA order. Dravidian speed-up over plain decoding, and $\tau$ at one user. Exploratory.}
 \label{tab:hybrid}
 % C89
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lcccc}
 \toprule
 System & 1 user & 8 users & 32 users & $\tau$, 1 user \\
@@ -403,11 +404,11 @@ This saturated-throughput ratio is the most stable number in the capacity study.
   tick label style={font=\footnotesize},
   label style={font=\footnotesize},
 ]
-\addplot[thick, dashed, mark=square, mark size=1.8pt, orange!85!black] coordinates {
+\addplot[thick, dashed, mark=square, mark options={solid}, mark size=1.8pt, orange!85!black] coordinates {
   (1,23.23) (2,42.26) (4,75.24) (8,120.14) (16,257.38) (32,406.03) (48,610.48) (64,505.5) (96,652.49)};
 \addplot[thick, mark=square*, mark size=1.8pt, orange!85!black] coordinates {
   (1,38.69) (2,65.95) (4,104.27) (8,146.75) (16,293.02) (32,424.69) (48,565.81) (64,497.83) (96,523.27)};
-\addplot[thick, dashed, mark=o, mark size=1.8pt, blue!70!black] coordinates {
+\addplot[thick, dashed, mark=o, mark options={solid}, mark size=1.8pt, blue!70!black] coordinates {
   (1,7.56) (2,14.64) (4,25.07) (8,41.94) (16,63.48) (32,99.27) (48,120.69) (64,132.85) (96,140.42)};
 \addplot[thick, mark=*, mark size=1.8pt, blue!70!black] coordinates {
   (1,30.81) (2,47.66) (4,99.2) (8,105.66) (16,137.66) (32,192.71) (48,209.73) (64,199.44) (96,220.88)};
@@ -512,12 +513,12 @@ may be limited by KV-cache memory. Sarvam-1, the fastest, is a base model that d
 \addplot[only marks, mark=triangle*, mark size=2.8pt, orange!85!black] coordinates {
   (2.157,2181) (2.352,1316) (10.144,313) (10.144,239) (10.144,149) (1.795,596) (10.926,86)};
 \legend{Telugu, Tamil}
-\node[font=\scriptsize, anchor=west] at (axis cs:2.25,2500) {Sarvam-1};
+\node[font=\scriptsize, anchor=west] at (axis cs:2.45,2200) {Sarvam-1};
 \node[font=\scriptsize, anchor=west] at (axis cs:2.95,1000) {Gemma 4 E4B};
-\node[font=\scriptsize, anchor=south] at (axis cs:1.795,680) {Tamil-LLaMA (ta)};
+\node[font=\scriptsize, anchor=west] at (axis cs:1.95,596) {Tamil-LLaMA (ta)};
 \node[font=\scriptsize, anchor=west] at (axis cs:11.6,86) {OpenHathi (ta)};
 \node[font=\scriptsize, anchor=east] at (axis cs:7.8,126) {Tamil-LLaMA (te)};
-\node[font=\scriptsize, anchor=west] at (axis cs:12.2,200) {Qwen family};
+\node[font=\scriptsize, anchor=south] at (axis cs:10.8,370) {Qwen family};
 \node[font=\scriptsize, anchor=east] at (axis cs:18.5,44) {OpenHathi (te)};
 \end{axis}
 \end{tikzpicture}
