@@ -575,7 +575,10 @@ reporting up to 2.3\x{} over EAGLE-2 on Multi-SpecBench (English, German, French
 Vietnamese). Its training-free sibling UniSpec~\cite{unispec} uses the same benchmark with Hugging Face Transformers
 at batch size 1, and reports the speed-up falling from 2.10\x{} to 1.73\x{} as the batch grows from 1 to 5. Our
 trained Indian-language head follows the same recipe (self-generated data, language-matched draft vocabulary) and
-reaches $\tau = 4.15$, so the per-language drafter works; what our data add is that under 8--96 concurrent users in
+reaches $\tau = 4.15$; its draft vocabulary covers 100\% of Dravidian character-start tokens, with an oracle ceiling
+of 3.98--3.99 tokens per step at $k=3$, equal to the full vocabulary, against 0--6.2\% and 1.45--1.74 for the public
+heads. % C118
+So the per-language drafter works; what our data add is that under 8--96 concurrent users in
 vLLM it still loses to a copier, for languages these benchmarks do not cover. The closest work is phrase-level speculative decoding on a frozen Qwen3-4B
 target~\cite{phrasesd}. It reports Telugu, Kannada and Hindi speed-ups at batch one with Hugging Face
 \texttt{generate()}, and contrasts Qwen3 and Gemma tokenizer fertility. It does not measure concurrency or a serving

@@ -1,0 +1,7 @@
+{
+ "_source": "python -m indicspec.tokens.speccheck --target <Qwen3-4B snapshot> --drafter <head dir> --k 3 5 (FLORES-200 devtest, 220 parallel sentences per language; run 2026-12-02, offline)",
+ "hind_ours_qwen3-4b": {"draft_vocab": 32000, "char_start_coverage": {"en": 0.600, "hi": 1.0, "ta": 1.0, "te": 1.0, "kn": 1.0, "ml": 1.0}, "ceiling_k3": {"en": 3.72, "hi": 3.98, "ta": 3.99, "te": 3.98, "kn": 3.99, "ml": 3.99}, "token_coverage": {"en": 0.963, "hi": 1.0, "ta": 1.0, "te": 0.999, "kn": 1.0, "ml": 1.0}},
+ "redhat_qwen3-8b_eagle3": {"draft_vocab": 32000, "char_start_coverage": {"en": 0.500, "hi": 0.716, "ta": 0.0, "te": 0.0, "kn": 0.001, "ml": 0.001}, "ceiling_k3": {"en": 3.55, "hi": 2.90, "ta": 1.45, "te": 1.63, "kn": 1.52, "ml": 1.66}, "token_coverage": {"en": 0.933, "hi": 0.799, "ta": 0.315, "te": 0.387, "kn": 0.347, "ml": 0.399}},
+ "switchx_qwen3-8b_eagle3_hi_gu": {"draft_vocab": 32000, "char_start_coverage": {"en": 0.800, "hi": 1.0, "ta": 0.062, "te": 0.0, "kn": 0.001, "ml": 0.001}, "ceiling_k3": {"en": 3.82, "hi": 3.98, "ta": 1.62, "te": 1.74, "kn": 1.60, "ml": 1.74}, "token_coverage": {"en": 0.982, "hi": 1.0, "ta": 0.386, "te": 0.427, "kn": 0.380, "ml": 0.428}},
+ "full_vocab_ceiling_k3": {"en": 3.93, "hi": 3.98, "ta": 3.99, "te": 3.99, "kn": 3.99, "ml": 3.99}
+}

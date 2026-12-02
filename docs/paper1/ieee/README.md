@@ -173,3 +173,5 @@ These come from committed result tables but are not written in any CLAIMS row te
 4. Fig. 1 Gemma 4 and Sarvam-1 tokens per word: source file of C91 only.
 
 Superseded rows (C95, C97, C104) are not used.
+
+| Our head covers 100% of Dravidian character starts, ceiling 3.98–3.99 vs public heads 0–6.2% / 1.45–1.74 (related work, AdaSpec paragraph) | C118 |
