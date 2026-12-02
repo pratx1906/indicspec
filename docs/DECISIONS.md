@@ -1140,3 +1140,8 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   two-pass range; Spearman rho per pass and on pooled values, plus a bootstrap over models (resample the 7 models
   with replacement, 2,000 draws) for a 95% interval on rho; the variance split per pass. Qwen3-4B pass 1 = the clean
   rerun (xfam_d044c).
+- **Outcome (2026-12-02, C116).** Measurements reproduce (median pass ratio 1.01; 3/112 cells > 15%, Qwen3-8B at 64
+  users) and the model ranking is identical in both passes, but with 7 models the bootstrap intervals on rho are wide and
+  reach zero for Telugu at 32-64 users. Paper wording: capacity ranks with tokens per word in both passes across 7 models;
+  the sample of models is too small for a firm statistical claim; the same-weights swaps (C109, C115) carry the causal
+  argument. No RAM incidents (watchdogs never tripped).

@@ -478,7 +478,11 @@ words/s with each tokenizer's tokens per word (C114).
 | OpenHathi-7B (Llama-2) | 44 | 19.59 | 86 | 10.93 |
 
 Across models, Indian-language words/s rank with the inverse of tokens per word (Spearman ρ 0.74–0.93 at every
-load for Hindi, Tamil and Telugu) and not with parameter count (ρ −0.27 to −0.61) (C114). Writing log words/s as
+load for Hindi, Tamil and Telugu) and not with parameter count (ρ −0.27 to −0.61) (C114). A second pass with the
+model order reversed reproduces the measurements (median pass ratio 1.01) and the ranking (C116), but with only seven
+models a bootstrap over models gives wide intervals (lower bounds −0.12 to 0.64; for Telugu at 32–64 users the
+interval reaches zero) (C116). The ranking is therefore consistent rather than statistically established; the
+causal argument rests on the same-weights swaps (C109, C115). Writing log words/s as
 log tokens/s minus log tokens per word, 53–86% of the cross-model variance comes from the tokens-per-word term
 (C114); the split ignores their covariance, since the fastest model here (Sarvam-1) also has the best tokenizer.
 The cleanest case is inside one model: Tamil-LLaMA, whose vocabulary was extended for Tamil only, serves 596 Tamil
