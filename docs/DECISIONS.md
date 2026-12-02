@@ -1130,3 +1130,13 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   pre-set rule (ranking follows tokens per word more than parameter count; swap ratio >= 0.9) is met. Qwen3-4B uses a clean
   rerun; Tamil-LLaMA ran on a retry (its first attempt failed to read its SentencePiece tokenizer; a local copy with a
   converted tokenizer.json and the same weights was used).
+
+## D-045: second pass of the cross-family test, for intervals (2026-12-02)
+- **Why.** C114 is one pass (review panel: no intervals, ties among the three Qwen models). Owner approved a second
+  pass before deciding on the paper rewrite.
+- **Run (exploratory, set before data).** The seven D-044 models with identical settings (`xfam_d044r2_*`), model
+  order reversed (Sarvam-1 first, Qwen3-4B last) so heat drift is visible; RAM safeguards as after the D-044 incident.
+- **Analysis.** Per (model, language, users): pass-2 / pass-1 GPU tokens/s (flag > 15%); pooled words/s with the
+  two-pass range; Spearman rho per pass and on pooled values, plus a bootstrap over models (resample the 7 models
+  with replacement, 2,000 draws) for a 95% interval on rho; the variance split per pass. Qwen3-4B pass 1 = the clean
+  rerun (xfam_d044c).
