@@ -297,6 +297,7 @@ make figures   # regenerate the charts
 # GPU, Linux or WSL2
 bash env/install_engines.sh all                           # vLLM and SGLang, separate venvs
 bash scripts/sweep.sh configs/confirm_vllm_4b.yaml        # a full sweep (resumable)
+bash scripts/datacenter_run.sh h100                      # paper's core experiments on another GPU
 python -m indicspec.fastserve tune --model <snapshot>     # pick the fastest safe setting
 
 # Capacity curves and IndicRoute
@@ -329,8 +330,15 @@ scripts/  tests/  env/
 > The Indian draft head + hybrid (D-035), text-level drafting (D-036), a vocabulary swap (D-037) and a load-aware
 > drafter governor (D-039) were each tested against rules fixed in advance and did not beat it under load. Capacity
 > curves, IndicRoute and a same-weights vocabulary test (D-040 to D-043) show that the tokenizer sets how many users
-> a GPU holds; under random arrivals the gap shows up as seconds of waiting. **Now:** Paper 1, *Speculation refunds
-> latency, not compute* ([draft](docs/paper1/paper.md), [outline](docs/paper1/OUTLINE.md)).
+> a GPU holds; under random arrivals the gap shows up as seconds of waiting. **Now:** Paper 1, *Under Load, the
+> Tokenizer Beats the Drafter* ([IEEE draft](docs/paper1/ieee/main.tex), [long version](docs/paper1/paper.md),
+> [go/no-go review](docs/paper1/GO_NO_GO_2026-12-02.md)).
+
+> [!IMPORTANT]
+> **Data-centre results: pending.** Every number here comes from one laptop GPU (RTX 5090 Laptop, 24 GB). The core
+> experiments (capacity, same-weights swaps, 7-model test, random arrivals) rerun on a data-centre GPU with one
+> command, `bash scripts/datacenter_run.sh <tag>` ([guide](docs/DATACENTER.md)); results will be added here and in
+> the paper when available.
 
 - [x] Benchmark, token tax, fragmentation, vocabulary ceiling
 - [x] Pre-registered tests on Qwen3-4B and Qwen3-8B (vLLM) · SGLang cross-check · 17-model test
@@ -344,7 +352,8 @@ scripts/  tests/  env/
 - [x] Second capacity pass, six languages, 1–96 users; light Poisson arrivals (D-041) · same-model tokenizer test (D-042)
 - [x] Saturating Poisson arrivals (D-043) · Paper 1 draft ([docs/paper1](docs/paper1/paper.md))
 - [x] Cross-family test: 7 models, 4 families; same-weights swap on Llama-2 (D-044)
-- [ ] Paper 1 figures and submission · data-centre GPU · English-only control head
+- [x] Second pass of the 7-model test: measurements reproduce, ranking holds, intervals wide (D-045)
+- [ ] Data-centre GPU rerun ([guide](docs/DATACENTER.md)) · Paper 1 rewrite and submission · English-only control head
 
 <details><summary>Engine × drafter support</summary>
 

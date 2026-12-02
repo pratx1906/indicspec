@@ -14,6 +14,8 @@ targets:
   # revision 94259494...: snapshot lacks README.md and ships only a SentencePiece tokenizer, which the CPU venv
   # cannot read; served from a local folder linking the same weights plus a converted tokenizer.json (D-044)
   tamil-llama-7b: {path: ~/.cache/indicspec/d044/tamil_llama_fast, dtype: bfloat16, retokenize: true}
+  # Untrained Qwen3-4B swap built by scripts/build_swap.py (data-centre reruns; same per-token cost as the trained swap)
+  qwen3-4b-swap0: {path: ~/.cache/indicspec/swap/qwen3-4b, dtype: bfloat16}
   # D-044: OpenHathi-7B (Llama-2) + the same 24,000 Indian word tokens as D-037, no training; original prompt ids
   openhathi-7b-swap: {path: ~/.cache/indicspec/d044/openhathi_swap, dtype: bfloat16, retokenize: true, retokenize_with: openhathi-7b}
   # D-034 generality target (exploratory), not used before

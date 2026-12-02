@@ -1,172 +1,162 @@
-% References for main.tex. Only works cited in docs/paper1/paper.md (Section 11 / References),
-% README "What's new here" or docs/RESEARCH_PLAN.md, plus arXiv 2601.11580 added on the coordinator's instruction.
-% Fields that could not be confirmed from those sources (often authors) are omitted rather than guessed.
-% Verify each entry against its URL before submission.
+% References for main.tex (rewrite of 2026-12-02).
+% Titles and authors of arXiv entries were checked on each arXiv abstract page on 2026-12-02 unless README.md lists
+% the entry as unverified. Fields that could not be confirmed are omitted rather than guessed.
+
+@inproceedings{petrov2023,
+  author    = {Aleksandar Petrov and Emanuele La Malfa and Philip H. S. Torr and Adel Bibi},
+  title     = {Language Model Tokenizers Introduce Unfairness Between Languages},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023},
+  note      = {arXiv:2305.15425}
+}
+
+@misc{ahia2023,
+  author       = {Orevaoghene Ahia and Sachin Kumar and Hila Gonen and Jungo Kasai and David R. Mortensen and Noah A. Smith and Yulia Tsvetkov},
+  title        = {Do All Languages Cost the Same? {Tokenization} in the Era of Commercial Language Models},
+  howpublished = {arXiv preprint arXiv:2305.13707},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2305.13707}
+}
 
 @misc{tokentax2026,
-  title        = {Indic Token Tax},
+  author       = {Johin Johny Arimbur and Ankur Ashit Ghosh and Shervin Sam},
+  title        = {The {Indic} Token Tax in 2026: Measuring Tokenizer Disparity and Its Cost for the Languages of {India}},
   howpublished = {arXiv preprint arXiv:2611.13058},
   year         = {2026},
   url          = {https://arxiv.org/abs/2611.13058}
 }
 
+@misc{modular,
+  author       = {Franck Signe and Hippolyte Pilchen and Fran{\c{c}}ois Yvon and {\'E}douard Grave},
+  title        = {To Each Language Its Tokenizer: Modular Tokenizers for Efficient Multilingual {LLMs}},
+  howpublished = {arXiv preprint arXiv:2609.15528},
+  year         = {2026},
+  url          = {https://arxiv.org/abs/2609.15528}
+}
+
+@inproceedings{leviathan2023,
+  author    = {Yaniv Leviathan and Matan Kalman and Yossi Matias},
+  title     = {Fast Inference from Transformers via Speculative Decoding},
+  booktitle = {Proceedings of the International Conference on Machine Learning (ICML)},
+  year      = {2023},
+  note      = {arXiv:2211.17192}
+}
+
+@misc{eagle3,
+  author       = {Yuhui Li and Fangyun Wei and Chao Zhang and Hongyang Zhang},
+  title        = {{EAGLE-3}: Scaling up Inference Acceleration of Large Language Models via Training-Time Test},
+  howpublished = {arXiv preprint arXiv:2503.01840},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2503.01840}
+}
+
+@misc{suffixdecoding,
+  author       = {Gabriele Oliaro and Zhihao Jia and Daniel Campos and Aurick Qiao},
+  title        = {{SuffixDecoding}: Extreme Speculative Decoding for Emerging {AI} Applications},
+  howpublished = {arXiv preprint arXiv:2411.04975},
+  year         = {2024},
+  url          = {https://arxiv.org/abs/2411.04975}
+}
+
+@misc{dflash,
+  author       = {Jian Chen and Yesheng Liang and Zhijian Liu},
+  title        = {{DFlash}: Block Diffusion for Flash Speculative Decoding},
+  howpublished = {arXiv preprint arXiv:2602.06036},
+  year         = {2026},
+  url          = {https://arxiv.org/abs/2602.06036}
+}
+
+@inproceedings{illusion,
+  author    = {Xiaoxuan Liu and Jiaxiang Yu and Jongseok Park and Ion Stoica and Alvin Cheung},
+  title     = {Speculative Decoding: Performance or Illusion?},
+  booktitle = {Proceedings of Machine Learning and Systems (MLSys)},
+  year      = {2026},
+  note      = {arXiv:2601.11580}
+}
+
+@misc{smartspec,
+  author       = {Xiaoxuan Liu and Jongseok Park and Langxiang Hu and Woosuk Kwon and Zhuohan Li and Chen Zhang and Kuntai Du and Xiangxi Mo and Kaichao You and Alvin Cheung and Zhijie Deng and Ion Stoica and Hao Zhang},
+  title        = {{TurboSpec}: Closed-loop Speculation Control System for Optimizing {LLM} Serving Goodput},
+  howpublished = {arXiv preprint arXiv:2406.14066 (earlier versions titled SmartSpec)},
+  year         = {2024},
+  url          = {https://arxiv.org/abs/2406.14066}
+}
+
+@misc{nightjar,
+  author       = {Rui Li and Zhaoning Zhang and Libo Zhang and Huaimin Wang and Xiang Fu and Zhiquan Lai},
+  title        = {Nightjar: Dynamic Adaptive Speculative Decoding for Large Language Models Serving},
+  howpublished = {arXiv preprint arXiv:2512.22420},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2512.22420}
+}
+
+@misc{paudel,
+  author       = {Nirajan Paudel and Michael Ginn and Luc De Nardi and Alexis Palmer},
+  title        = {Speculative Decoding and the Curse of Multilinguality},
+  howpublished = {arXiv preprint arXiv:2605.30580},
+  year         = {2026},
+  url          = {https://arxiv.org/abs/2605.30580}
+}
+
+@misc{sandler,
+  author       = {Jameson Sandler and Ahmet {\"U}st{\"u}n and Marco Romanelli and Sara Hooker and Ferdinando Fioretto},
+  title        = {The Disparate Impacts of Speculative Decoding},
+  howpublished = {arXiv preprint arXiv:2510.02128},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2510.02128}
+}
+
+@misc{speedbench,
+  author       = {Talor Abramovich and Maor Ashkenazi and Izzy Putterman and Benjamin Chislett and Tiyasa Mitra and Bita Darvish Rouhani and Ran Zilberstein and Yonatan Geifman},
+  title        = {{SPEED-Bench}: A Unified and Diverse Benchmark for Speculative Decoding},
+  howpublished = {arXiv preprint arXiv:2604.09557},
+  year         = {2026},
+  url          = {https://arxiv.org/abs/2604.09557}
+}
+
 @misc{phrasesd,
+  author       = {Madhusudhana Naidu},
   title        = {Phrase-Level Speculative Decoding on a Frozen Target},
   howpublished = {arXiv preprint arXiv:2611.12464},
   year         = {2026},
   url          = {https://arxiv.org/abs/2611.12464}
 }
 
-@misc{speedbench,
-  title        = {{SPEED-Bench}},
-  howpublished = {arXiv preprint arXiv:2604.09557},
-  year         = {2026},
-  url          = {https://arxiv.org/abs/2604.09557}
-}
-
-@misc{dflash,
-  title        = {{DFlash}},
-  howpublished = {arXiv preprint arXiv:2602.06036},
-  year         = {2026},
-  url          = {https://arxiv.org/abs/2602.06036}
-}
-
-@misc{illusion,
-  author       = {Xiaoxuan Liu and Jiaxiang Yu and Jongseok Park and Ion Stoica and Alvin Cheung},
-  title        = {Speculative Decoding: Performance or Illusion?},
-  howpublished = {arXiv preprint arXiv:2601.11580},
-  year         = {2025},
-  url          = {https://arxiv.org/abs/2601.11580}
-}
-
-@misc{tokenizersfail,
-  title        = {When Tokenizers Fail},
-  howpublished = {arXiv preprint arXiv:2608.27658},
-  year         = {2026},
-  url          = {https://arxiv.org/abs/2608.27658}
-}
-
-@misc{tokentaxpkg,
-  title        = {tokentax},
-  howpublished = {Python package on PyPI},
-  url          = {https://pypi.org/project/tokentax/}
-}
-
-@misc{hydra,
-  title        = {Hydra: Sequentially-Dependent Draft Heads for {Medusa} Decoding},
-  howpublished = {arXiv preprint arXiv:2402.05109},
-  year         = {2024},
-  url          = {https://arxiv.org/abs/2402.05109}
-}
-
-@misc{magicdec,
-  title        = {{MagicDec}: Breaking the Latency-Throughput Tradeoff for Long Context Generation with Speculative Decoding},
-  howpublished = {arXiv preprint arXiv:2408.11049},
-  year         = {2024},
-  url          = {https://arxiv.org/abs/2408.11049}
-}
-
-@misc{smartspec,
-  title        = {Optimizing Speculative Decoding for Serving Large Language Models Using Goodput ({SmartSpec})},
-  howpublished = {arXiv preprint arXiv:2406.14066},
-  year         = {2024},
-  url          = {https://arxiv.org/abs/2406.14066}
-}
-
-@misc{nightjar,
-  title        = {Nightjar},
-  howpublished = {arXiv preprint arXiv:2512.22420},
-  year         = {2025},
-  url          = {https://arxiv.org/abs/2512.22420}
-}
-
-@misc{dspark,
-  title        = {{DSpark}},
-  howpublished = {arXiv preprint arXiv:2607.05147},
-  year         = {2026},
-  url          = {https://arxiv.org/abs/2607.05147}
-}
-
-@misc{sssd,
-  title        = {{SSSD}},
-  howpublished = {arXiv preprint arXiv:2411.05894},
-  year         = {2024},
-  url          = {https://arxiv.org/abs/2411.05894}
-}
-
-@misc{paudel,
-  author       = {Paudel and others},
-  title        = {The Curse of Multilinguality in Speculative Decoding},
-  howpublished = {arXiv preprint arXiv:2605.30580},
-  year         = {2026},
-  url          = {https://arxiv.org/abs/2605.30580}
-}
-
-@misc{unispec,
-  title        = {{UniSpec}},
-  howpublished = {Proceedings of ACL 2026 (Long Papers)},
-  year         = {2026},
-  url          = {https://aclanthology.org/2026.acl-long.285/}
-}
-
-@misc{dictspec,
-  title        = {{DictSpec}},
-  howpublished = {Proceedings of the UNLP 2026 Workshop},
-  year         = {2026},
-  url          = {https://aclanthology.org/2026.unlp-1.15/}
-}
-
 @misc{switchx,
-  title        = {multilingual-eagle3-qwen3-8b: {EAGLE-3} draft head for {Qwen3-8B}},
+  author       = {{SwitchXDDD}},
+  title        = {Multilingual {EAGLE-3} Draft Head for {Qwen3-8B} ({Hindi}/{Gujarati}/{English}), research preview},
   howpublished = {Hugging Face model repository SwitchXDDD/multilingual-eagle3-qwen3-8b},
   url          = {https://huggingface.co/SwitchXDDD/multilingual-eagle3-qwen3-8b}
 }
 
-@misc{sarvamhead,
-  title        = {eagle3-sarvam-30b: {EAGLE-3} draft head for {Sarvam-30B}},
-  howpublished = {Hugging Face model repository sulabhkatiyar/eagle3-sarvam-30b},
-  url          = {https://huggingface.co/sulabhkatiyar/eagle3-sarvam-30b}
-}
-
-@misc{tokentiming,
-  title        = {{TokenTiming}},
-  howpublished = {arXiv preprint arXiv:2510.15545},
-  year         = {2025},
-  url          = {https://arxiv.org/abs/2510.15545}
-}
-
-@misc{zett,
-  title        = {Zero-Shot Tokenizer Transfer},
-  howpublished = {arXiv preprint arXiv:2405.07883},
-  year         = {2024},
-  url          = {https://arxiv.org/abs/2405.07883}
-}
-
 @misc{inplace,
-  title        = {In-Place Tokenizer Expansion},
+  author       = {Jimmy T. H. Smith and Tarek Dakhran and Alberto Cabrera and Simon S. Lee and Paul Pak and Aditya Tadimeti and Tim Seyde and Maxime Labonne and Alexander Amini and Mathias Lechner},
+  title        = {In-Place Tokenizer Expansion for Pre-trained {LLMs}},
   howpublished = {arXiv preprint arXiv:2607.15232},
   year         = {2026},
   url          = {https://arxiv.org/abs/2607.15232}
 }
 
-@misc{tejaswi,
-  author       = {Tejaswi and others},
-  title        = {Language-Specific Vocabulary Extension},
-  howpublished = {arXiv preprint arXiv:2406.14670},
-  year         = {2024},
-  url          = {https://arxiv.org/abs/2406.14670}
+@misc{lifecycle,
+  author       = {Rima Mittal and Ankit Gubrani and Satyanarayana Kakollu},
+  title        = {Lifecycle-Optimal Tokenization: Vocabulary Size as a Deployment-Regime-Dependent Infrastructure Parameter},
+  howpublished = {arXiv preprint arXiv:2608.11361},
+  year         = {2026},
+  url          = {https://arxiv.org/abs/2608.11361}
 }
 
-@misc{nepali,
-  title        = {Merge-Based Vocabulary Extension for {Nepali}},
-  howpublished = {arXiv preprint arXiv:2610.33016},
-  year         = {2026},
-  url          = {https://arxiv.org/abs/2610.33016}
+@inproceedings{tejaswi,
+  author    = {Atula Tejaswi and Nilesh Gupta and Eunsol Choi},
+  title     = {Exploring Design Choices for Building Language-Specific {LLMs}},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2024},
+  year      = {2024},
+  note      = {arXiv:2406.14670}
 }
 
-@misc{brahmic,
-  title        = {{BrahmicTokenizer-131K}},
-  howpublished = {arXiv preprint arXiv:2605.29379},
-  year         = {2026},
-  url          = {https://arxiv.org/abs/2605.29379}
+@inproceedings{zett,
+  author    = {Benjamin Minixhofer and Edoardo Maria Ponti and Ivan Vuli{\'c}},
+  title     = {Zero-Shot Tokenizer Transfer},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2024},
+  note      = {arXiv:2405.07883}
 }

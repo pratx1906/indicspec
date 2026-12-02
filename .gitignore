@@ -36,3 +36,4 @@ Thumbs.db
 INDICSPEC_CLAUDE_CODE_PROMPT.md
 # Generated drafter-training prompts and answers (D-035); rebuilt by indicspec.drafters.train_data
 data/train/
+configs/generated/

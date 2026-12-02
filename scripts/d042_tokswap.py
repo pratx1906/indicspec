@@ -22,11 +22,14 @@ FERTILITY_RATIO = {"te": 0.34, "kn": 0.38, "ml": 0.44, "ta": 0.45, "hi": 0.50, "
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument(
+        "--prefix", default="", help="run-name prefix, e.g. h100__ (data-centre reruns)"
+    )
     a = ap.parse_args()
     toks: dict = collections.defaultdict(float)
     wall: dict = collections.defaultdict(float)
     per_rep: dict = collections.defaultdict(dict)
-    for f in glob.glob("results/raw/tokswap_d042_*/*/cells.jsonl"):
+    for f in glob.glob(f"results/raw/{a.prefix}tokswap_d042_*/*/cells.jsonl"):
         run = Path(f).parent.parent.name
         model = "swap" if "-swap_" in run else "orig"
         rep = run.rsplit("_", 1)[-1]

@@ -72,20 +72,24 @@ def tok_per_s(pattern: str) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument(
+        "--prefix", default="", help="run-name prefix, e.g. h100__ (data-centre reruns)"
+    )
     a = ap.parse_args()
+    px = a.prefix
     tpw = json.loads(Path("results/tables/d044_tokens_per_word.json").read_text(encoding="utf-8"))
 
-    xf = tok_per_s("xfam_d044b_*")
+    xf = tok_per_s(f"{px}xfam_d044b_*")
     # Qwen3-4B: three d044b cells ran just before the 18:25 crash; use the clean rerun if present
     clean = {
         (r.replace("xfam_d044c_", "xfam_d044b_"), lang, u): v
-        for (r, lang, u), v in tok_per_s("xfam_d044c_*").items()
+        for (r, lang, u), v in tok_per_s(f"{px}xfam_d044c_*").items()
     }
     if clean:
         xf = {k: v for k, v in xf.items() if k[0] not in {c[0] for c in clean}} | clean
     rows = []
     for (run, lang, users), ts in sorted(xf.items()):
-        m = run.removeprefix("xfam_d044b_")
+        m = run.removeprefix(f"{px}xfam_d044b_")
         rows.append(
             {
                 "model": m,
@@ -140,7 +144,7 @@ def main() -> None:
             }
         )
 
-    sw = tok_per_s("tokswap_d044b_*")
+    sw = tok_per_s(f"{px}tokswap_d044b_*")
     pooled: dict = collections.defaultdict(lambda: [0.0, 0])
     for (run, lang, users), ts in sw.items():
         which = "swap" if "-swap_" in run else "orig"
