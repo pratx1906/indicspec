@@ -331,7 +331,7 @@ scripts/  tests/  env/
 > drafter governor (D-039) were each tested against rules fixed in advance and did not beat it under load. Capacity
 > curves, IndicRoute and a same-weights vocabulary test (D-040 to D-043) show that the tokenizer sets how many users
 > a GPU holds; under random arrivals the gap shows up as seconds of waiting. **Now:** Paper 1, *Under Load, the
-> Tokenizer Beats the Drafter* ([IEEE draft](docs/paper1/ieee/main.tex), [long version](docs/paper1/paper.md),
+> Tokenizer Beats the Drafter* ([PDF](docs/paper1/ieee/main.pdf), [LaTeX](docs/paper1/ieee/main.tex), [long version](docs/paper1/paper.md),
 > [go/no-go review](docs/paper1/GO_NO_GO_2026-12-02.md)).
 
 > [!IMPORTANT]
