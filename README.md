@@ -281,9 +281,16 @@ Checked against prior work (arXiv and conference proceedings, 2026-12-01 to 12-0
 | Dravidian scripts under 1/8/32 users in production engines; character-start coverage of EAGLE-3 draft vocabularies; copier wins because byte fragments repeat | Partly new | Hindi/Gujarati EAGLE-3 head ([SwitchXDDD](https://huggingface.co/SwitchXDDD/multilingual-eagle3-qwen3-8b)), fertility-aware n-gram drafting for Ukrainian ([DictSpec](https://aclanthology.org/2026.unlp-1.15/)), batch-1 multilingual studies ([arXiv 2605.30580](https://arxiv.org/html/2605.30580v1)) |
 | Load-aware speculation, vocabulary retrofits, token-tax tools, cross-tokenizer drafting | Already known; we use or reproduce them | vLLM adaptive verification, [Nightjar](https://arxiv.org/html/2512.22420v2), [Tejaswi et al. 2024](https://arxiv.org/html/2406.14670v2), [tokentax](https://pypi.org/project/tokentax/), [TokenTiming](https://arxiv.org/abs/2510.15545) |
 
-**Upstream drafts** (not posted yet): a vLLM feature request for adaptive verification on sm_120, a docs section
-on suffix decoding for high-fertility scripts, and an EAGLE-3 draft-vocabulary coverage check with a working
-tool (`python -m indicspec.tokens.speccheck`) — see [docs/upstream](docs/upstream/README.md).
+**Upstream contributions (vLLM):**
+
+| What | Link | Status |
+|---|---|---|
+| Docs: suffix decoding for languages whose text costs many tokens | [PR #71532](https://github.com/vllm-project/vllm/pull/71532) (closes [#71514](https://github.com/vllm-project/vllm/issues/71514)) | In review |
+| Feature: warn when an EAGLE-3 draft vocabulary cannot draft the served language | [Issue #71515](https://github.com/vllm-project/vllm/issues/71515) | In vLLM's backlog; independently reproduced and extended to Chinese, Japanese, Korean, Thai, Arabic, Hebrew and Russian by other contributors; training-side fix taken up for Speculators |
+| Draft-language metadata that the coverage check will read | [RFC #72243](https://github.com/vllm-project/vllm/issues/72243) (by another contributor, building on #71515) | Open |
+| Standing cost of a loaded EAGLE-3 head under load (0.91–0.93× of target-only even with drafting off) | [Comment on PR #72106](https://github.com/vllm-project/vllm/pull/72106) | Discussion |
+
+The adaptive-verification startup failure on sm_120 was already reported upstream ([#62094](https://github.com/vllm-project/vllm/issues/62094), fix in [#62154](https://github.com/vllm-project/vllm/pull/62154)). Drafts: [docs/upstream](docs/upstream/README.md).
 
 ## Reproduce
 
