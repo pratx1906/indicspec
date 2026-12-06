@@ -3,7 +3,7 @@
 Compares tokenizers on *parallel* text (the same content in every language) and reports, per
 language, tokens relative to English (ratio of sums, bootstrap 95% CI) and tokens per word.
 
-Default text: the 220 FLORES-200 devtest sentences per language in IndicSpec-Bench
+Default text: the 220 FLORES-200 devtest passages per language in IndicSpec-Bench
 (``data/bench/translation.jsonl``, field ``reference_text``). Your own text: line-aligned files,
 one sentence per line, with ``--text en=en.txt --text ta=ta.txt ...`` (English is the reference).
 

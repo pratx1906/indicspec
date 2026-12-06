@@ -1,4 +1,4 @@
-"""D-044: tokens per word of each model's tokenizer on the parallel FLORES sentences of the bench.
+"""D-044: tokens per word of each model's tokenizer on the parallel FLORES passages of the bench.
 
 Uses each model's full Hugging Face tokenizer (some ship only a SentencePiece model), so the same
 counting applies to every model, including the two vocabulary swaps. Run in the vLLM venv:

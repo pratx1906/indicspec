@@ -14,7 +14,8 @@ head can never draft through them, whatever its training. Per language, on paral
     python -m indicspec.tokens.speccheck --target /path/to/target --drafter /path/to/eagle3_head
         [--text ta=my_tamil.txt ...] [--k 3 5]
 
-Default text: IndicSpec-Bench parallel FLORES sentences (``data/bench/translation.jsonl``).
+Default text: IndicSpec-Bench parallel FLORES passages (``data/bench/translation.jsonl``; 220 per
+language, Belebele groupings of about 4 devtest sentences, so ceilings are per passage).
 """
 
 from __future__ import annotations

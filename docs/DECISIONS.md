@@ -1145,3 +1145,5 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   reach zero for Telugu at 32-64 users. Paper wording: capacity ranks with tokens per word in both passes across 7 models;
   the sample of models is too small for a firm statistical claim; the same-weights swaps (C109, C115) carry the causal
   argument. No RAM incidents (watchdogs never tripped).
+
+- **Correction (2026-12-06).** The 220 FLORES-derived items per language used by taxcheck, speccheck and the tokens-per-word measurements are IndicGenBench passages (Belebele groupings of about 4 devtest sentences, median 74 English words), not single sentences, as several notes and claim rows said (fixed in C91, C118, docstrings). Found by an external contributor on vLLM issue #71515, who reproduced our ceilings exactly after grouping their devtest sentences the same way. Ratios such as ceiling / full-vocabulary ceiling do not depend on the text unit; absolute ceilings do.

@@ -21,7 +21,7 @@ will serve.
 ## Reference implementation
 
 `python -m indicspec.tokens.speccheck --target <Qwen3-8B dir> --drafter <EAGLE-3 head dir>` (repo
-github.com/pratx1906/indicspec). Output on FLORES sentences, k=3:
+github.com/pratx1906/indicspec). Output on the 220 FLORES-200 devtest passages per language (about 4 sentences each), k=3:
 
 | head | lang | token coverage | char-start coverage | ceiling (full vocab 3.99) |
 |---|---|---|---|---|
