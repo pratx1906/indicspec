@@ -1,0 +1,1459 @@
+{
+ "k": 3,
+ "text": "data/bench FLORES passages (220 per language)",
+ "pruned": [
+  {
+   "head": "RedHatAI/Qwen3-8B-speculator.eagle3",
+   "target": "Qwen/Qwen3-8B",
+   "draft_vocab": 32000,
+   "target_vocab": 151669,
+   "d2t_sha1": "e4a0628234",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9330344367070496,
+     "char_start_coverage": 0.5,
+     "ceiling": 3.5517141895810114,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.902701469742244,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.7987480605639078,
+     "char_start_coverage": 0.7159123557786817,
+     "ceiling": 2.8976763947678608,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.7274722663672893,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.31505759906111985,
+     "char_start_coverage": 5.8924046903541334e-05,
+     "ceiling": 1.4536878573975354,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.3645704645696681,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.38741195028420683,
+     "char_start_coverage": 0.00021375641269238076,
+     "ceiling": 1.6253071555859944,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.4074172098035782,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.34721707246735056,
+     "char_start_coverage": 0.0005867115371842274,
+     "ceiling": 1.5244172443894362,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.38216442800382167,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.3992785576371132,
+     "char_start_coverage": 0.0011631487119838529,
+     "ceiling": 1.6571503559147278,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.41541498526750825,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "RedHatAI/Qwen3-14B-speculator.eagle3",
+   "target": "Qwen/Qwen3-14B",
+   "draft_vocab": 32000,
+   "target_vocab": 151669,
+   "d2t_sha1": "f123aebeb4",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.934560717351903,
+     "char_start_coverage": 0.55,
+     "ceiling": 3.5568432283226277,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.9040050630392509,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.8319726071371248,
+     "char_start_coverage": 0.7713326579062769,
+     "ceiling": 3.086729083097791,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.7749346358335738,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.4384323172426573,
+     "char_start_coverage": 0.14322078840374758,
+     "ceiling": 1.763685326138724,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.4423147482680427,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.4245084174168457,
+     "char_start_coverage": 0.00020188105643169295,
+     "ceiling": 1.7279030080029778,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.4331350046126933,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.5049162993174858,
+     "char_start_coverage": 0.2059578896096708,
+     "ceiling": 1.9448329602807441,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.4875607243122973,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.4259771434535302,
+     "char_start_coverage": 0.001151745293238913,
+     "ceiling": 1.7329741515095969,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.4344225187828255,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "RedHatAI/Qwen3-32B-speculator.eagle3",
+   "target": "Qwen/Qwen3-32B",
+   "draft_vocab": 32000,
+   "target_vocab": 151669,
+   "d2t_sha1": "f123aebeb4",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.934560717351903,
+     "char_start_coverage": 0.55,
+     "ceiling": 3.5568432283226277,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.9040050630392509,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.8319726071371248,
+     "char_start_coverage": 0.7713326579062769,
+     "ceiling": 3.086729083097791,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.7749346358335738,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.4384323172426573,
+     "char_start_coverage": 0.14322078840374758,
+     "ceiling": 1.763685326138724,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.4423147482680427,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.4245084174168457,
+     "char_start_coverage": 0.00020188105643169295,
+     "ceiling": 1.7279030080029778,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.4331350046126933,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.5049162993174858,
+     "char_start_coverage": 0.2059578896096708,
+     "ceiling": 1.9448329602807441,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.4875607243122973,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.4259771434535302,
+     "char_start_coverage": 0.001151745293238913,
+     "ceiling": 1.7329741515095969,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.4344225187828255,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "RedHatAI/Qwen3-30B-A3B-Instruct-2507-speculator.eagle3",
+   "target": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "draft_vocab": 64000,
+   "target_vocab": 151669,
+   "d2t_sha1": "7f7eebf068",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9957073356863493,
+     "char_start_coverage": 0.85,
+     "ceiling": 3.9110394023719066,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.9940273423739183,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.9833716762078005,
+     "char_start_coverage": 0.976546551541637,
+     "ceiling": 3.8797590827787136,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.9740277202811036,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.34479909818091975,
+     "char_start_coverage": 1.1784809380708268e-05,
+     "ceiling": 1.5190601355106985,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.3809651821016423,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.42863553536946886,
+     "char_start_coverage": 0.002196940908227247,
+     "ceiling": 1.7401022248805473,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.43619299330422534,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.3824276631099026,
+     "char_start_coverage": 0.004383731485376492,
+     "ceiling": 1.6097663705114653,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.40356106339685366,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.429636539164014,
+     "char_start_coverage": 0.003979793141983967,
+     "ceiling": 1.7442971038879191,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.4372609601340504,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "RedHatAI/Qwen3-235B-A22B-Instruct-2507-speculator.eagle3",
+   "target": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+   "draft_vocab": 64000,
+   "target_vocab": 151669,
+   "d2t_sha1": "7f7eebf068",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9957073356863493,
+     "char_start_coverage": 0.85,
+     "ceiling": 3.9110394023719066,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.9940273423739183,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.9833716762078005,
+     "char_start_coverage": 0.976546551541637,
+     "ceiling": 3.8797590827787136,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.9740277202811036,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.34479909818091975,
+     "char_start_coverage": 1.1784809380708268e-05,
+     "ceiling": 1.5190601355106985,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.3809651821016423,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.42863553536946886,
+     "char_start_coverage": 0.002196940908227247,
+     "ceiling": 1.7401022248805473,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.43619299330422534,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.3824276631099026,
+     "char_start_coverage": 0.004383731485376492,
+     "ceiling": 1.6097663705114653,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.40356106339685366,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.429636539164014,
+     "char_start_coverage": 0.003979793141983967,
+     "ceiling": 1.7442971038879191,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.4372609601340504,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "AngelSlim/Qwen3-1.7B_eagle3",
+   "target": "Qwen/Qwen3-1.7B",
+   "draft_vocab": 32000,
+   "target_vocab": 151669,
+   "d2t_sha1": "21d758aea9",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9365162644281217,
+     "char_start_coverage": 0.55,
+     "ceiling": 3.569398358606027,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.9071960671445015,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.7586752982718956,
+     "char_start_coverage": 0.6633500173897264,
+     "ceiling": 2.7352033520252457,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.6866828142252297,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.34459835078291484,
+     "char_start_coverage": 1.1784809380708268e-05,
+     "ceiling": 1.5187556050697284,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.38088880889416515,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.42691533628872147,
+     "char_start_coverage": 0.00020188105643169295,
+     "ceiling": 1.7351543397467173,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.4349527024775189,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.3799214490723575,
+     "char_start_coverage": 0.0005867115371842274,
+     "ceiling": 1.603738291024164,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.40204985145163014,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.427927516568387,
+     "char_start_coverage": 0.001151745293238913,
+     "ceiling": 1.7388191788145257,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.4358877521112913,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "AngelSlim/Qwen3-4B_eagle3",
+   "target": "Qwen/Qwen3-4B",
+   "draft_vocab": 32000,
+   "target_vocab": 151669,
+   "d2t_sha1": "23849946f9",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9586473337784985,
+     "char_start_coverage": 0.5,
+     "ceiling": 3.7010846173268463,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.940665364770098,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.7764378577925205,
+     "char_start_coverage": 0.6884365879844551,
+     "ceiling": 2.8217270148411697,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.7084048965104539,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.344582908675376,
+     "char_start_coverage": 1.1784809380708268e-05,
+     "ceiling": 1.5187509758621267,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.38088764793491425,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.42688813946531046,
+     "char_start_coverage": 3.562606878206346e-05,
+     "ceiling": 1.7353566944384395,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.43500342691050303,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.3799420480918442,
+     "char_start_coverage": 0.0005977815661877034,
+     "ceiling": 1.603833780510055,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.4020737902288188,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.4279340395553932,
+     "char_start_coverage": 0.001151745293238913,
+     "ceiling": 1.7388388432149628,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.4358926815895301,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "AngelSlim/Qwen3-8B_eagle3",
+   "target": "Qwen/Qwen3-8B",
+   "draft_vocab": 32000,
+   "target_vocab": 151669,
+   "d2t_sha1": "21d758aea9",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9365162644281217,
+     "char_start_coverage": 0.55,
+     "ceiling": 3.569398358606027,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.9071960671445015,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.7586752982718956,
+     "char_start_coverage": 0.6633500173897264,
+     "ceiling": 2.7352033520252457,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.6866828142252297,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.34459835078291484,
+     "char_start_coverage": 1.1784809380708268e-05,
+     "ceiling": 1.5187556050697284,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.38088880889416515,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.42691533628872147,
+     "char_start_coverage": 0.00020188105643169295,
+     "ceiling": 1.7351543397467173,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.4349527024775189,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.3799214490723575,
+     "char_start_coverage": 0.0005867115371842274,
+     "ceiling": 1.603738291024164,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.40204985145163014,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.427927516568387,
+     "char_start_coverage": 0.001151745293238913,
+     "ceiling": 1.7388191788145257,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.4358877521112913,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "Tengyunw/qwen3_8b_eagle3",
+   "target": "Qwen/Qwen3-8B",
+   "draft_vocab": 32000,
+   "target_vocab": 151669,
+   "d2t_sha1": "38521e8af8",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9669941810550415,
+     "char_start_coverage": 0.5,
+     "ceiling": 3.7462325632303584,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.9521401386250717,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.49621743084907177,
+     "char_start_coverage": 0.2925254419258744,
+     "ceiling": 1.8117167086891788,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.454838111828284,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.3444979770839124,
+     "char_start_coverage": 1.1784809380708268e-05,
+     "ceiling": 1.5185001418684374,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.3808247412626573,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.4268813402594577,
+     "char_start_coverage": 3.562606878206346e-05,
+     "ceiling": 1.7351573951931114,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.4349534683890208,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.3798596520138975,
+     "char_start_coverage": 0.0005977815661877034,
+     "ceiling": 1.6036580398532718,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.40202973285028687,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.4278818556593435,
+     "char_start_coverage": 0.001151745293238913,
+     "ceiling": 1.7386421300293455,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.43584336946476515,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "naver-ai/EAGLE3-Qwen3-8B",
+   "target": "Qwen/Qwen3-8B",
+   "draft_vocab": 32000,
+   "target_vocab": 151669,
+   "d2t_sha1": "aa9bdcd35b",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9546885433559096,
+     "char_start_coverage": 0.55,
+     "ceiling": 3.676379726085644,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.9343863849753058,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.9128885559895137,
+     "char_start_coverage": 0.8772285312485824,
+     "ceiling": 3.474558265681601,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.8723005718390745,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.8950168318972174,
+     "char_start_coverage": 0.8400801367037888,
+     "ceiling": 3.439731789684916,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.8626505409527897,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.9154722728385325,
+     "char_start_coverage": 0.853279973399202,
+     "ceiling": 3.5256049365319515,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.8837665675530032,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.37994891443167306,
+     "char_start_coverage": 0.0006088515951911794,
+     "ceiling": 1.603789018824341,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.40206256867902307,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.7882834107394459,
+     "char_start_coverage": 0.6310880001824547,
+     "ceiling": 2.9164192704453513,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.7310889225843273,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "Zjcxy-SmartAI/Eagle3-Qwen3-8B-zh",
+   "target": "Qwen/Qwen3-8B",
+   "draft_vocab": 32000,
+   "target_vocab": 151669,
+   "d2t_sha1": "2b3f405111",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.8996470476008777,
+     "char_start_coverage": 0.45,
+     "ceiling": 3.378207706299623,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.8586031698488075,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.4712963458348938,
+     "char_start_coverage": 0.25714112897128427,
+     "ceiling": 1.8013746788494382,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.45224170737817393,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.3446060718366843,
+     "char_start_coverage": 1.1784809380708268e-05,
+     "ceiling": 1.5187763766035036,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.3808940181883611,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.42669776170143325,
+     "char_start_coverage": 2.3750712521375642e-05,
+     "ceiling": 1.7343956213325007,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.43476251384868997,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.3799214490723575,
+     "char_start_coverage": 0.0005867115371842274,
+     "ceiling": 1.603719826454415,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.40204522246848107,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.42796665449042426,
+     "char_start_coverage": 0.001151745293238913,
+     "ceiling": 1.7388852830466974,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.4359043231415154,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "samal92/Qwen3-8B-eagle3-multilingual-redhat-vocab",
+   "target": "Qwen/Qwen3-8B",
+   "draft_vocab": 32000,
+   "target_vocab": 151669,
+   "d2t_sha1": "e4a0628234",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9330344367070496,
+     "char_start_coverage": 0.5,
+     "ceiling": 3.5517141895810114,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.902701469742244,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.7987480605639078,
+     "char_start_coverage": 0.7159123557786817,
+     "ceiling": 2.8976763947678608,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.7274722663672893,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.31505759906111985,
+     "char_start_coverage": 5.8924046903541334e-05,
+     "ceiling": 1.4536878573975354,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.3645704645696681,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.38741195028420683,
+     "char_start_coverage": 0.00021375641269238076,
+     "ceiling": 1.6253071555859944,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.4074172098035782,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.34721707246735056,
+     "char_start_coverage": 0.0005867115371842274,
+     "ceiling": 1.5244172443894362,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.38216442800382167,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.3992785576371132,
+     "char_start_coverage": 0.0011631487119838529,
+     "ceiling": 1.6571503559147278,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.41541498526750825,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "samal92/Qwen3-8B-eagle3-multilingual-language-vocab",
+   "target": "Qwen/Qwen3-8B",
+   "draft_vocab": 32000,
+   "target_vocab": 151669,
+   "d2t_sha1": "0692a092c9",
+   "declared_languages": [
+    "en",
+    "zh-Hans",
+    "ja",
+    "ko",
+    "hi",
+    "ta",
+    "th",
+    "ar",
+    "he",
+    "ru"
+   ],
+   "results": {
+    "en": {
+     "token_coverage": 0.8788514738147477,
+     "char_start_coverage": 0.55,
+     "ceiling": 3.26034670510865,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.8286476910795727,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.9996896902252421,
+     "char_start_coverage": 0.9999697569974747,
+     "ceiling": 3.9815030083329264,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.9995709052432593,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.999575342042682,
+     "char_start_coverage": 0.9999528607624771,
+     "ceiling": 3.9842942552229834,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.9992213942058655,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.4265073839375561,
+     "char_start_coverage": 3.562606878206346e-05,
+     "ceiling": 1.7342473270485967,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.43472534078686575,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.37981158763509526,
+     "char_start_coverage": 0.0005977815661877034,
+     "ceiling": 1.6035571883825623,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.40200444984803874,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.4278688096853311,
+     "char_start_coverage": 0.001151745293238913,
+     "ceiling": 1.7386155107772914,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.4358366965420817,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "thoughtworks/Qwen2.5-7B-Instruct-Eagle3",
+   "target": "Qwen/Qwen2.5-7B-Instruct",
+   "draft_vocab": 32000,
+   "target_vocab": 151665,
+   "d2t_sha1": "4537f1bd4e",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9536392254125727,
+     "char_start_coverage": 0.6,
+     "ceiling": 3.664179424299484,
+     "full_vocab_ceiling": 3.9345390570762695,
+     "ceiling_ratio": 0.9312855638602586,
+     "tokens_per_unit": 95.3,
+     "single_byte_share": 0.13917771630258513
+    },
+    "hi": {
+     "token_coverage": 0.26353860146594615,
+     "char_start_coverage": 4.5364503787936066e-05,
+     "ceiling": 1.3516195160094393,
+     "full_vocab_ceiling": 3.983212183795979,
+     "ceiling_ratio": 0.33932902733827086,
+     "tokens_per_unit": 424.79545454545456,
+     "single_byte_share": 0.2872184473810925
+    },
+    "ta": {
+     "token_coverage": 0.28588745792025694,
+     "char_start_coverage": 1.1784809380708268e-05,
+     "ceiling": 1.394347539458021,
+     "full_vocab_ceiling": 3.9873988670844205,
+     "ceiling_ratio": 0.34968850268986645,
+     "tokens_per_unit": 588.709090909091,
+     "single_byte_share": 0.3428147873621792
+    },
+    "te": {
+     "token_coverage": 0.3586785063504583,
+     "char_start_coverage": 0.0002493824814744442,
+     "ceiling": 1.552139943175285,
+     "full_vocab_ceiling": 3.9892943068594935,
+     "ceiling_ratio": 0.3890763187129158,
+     "tokens_per_unit": 668.5272727272727,
+     "single_byte_share": 0.4241208626832386
+    },
+    "kn": {
+     "token_coverage": 0.28445872643128856,
+     "char_start_coverage": 0.0005977815661877034,
+     "ceiling": 1.3921153779830289,
+     "full_vocab_ceiling": 3.9889040755362815,
+     "ceiling_ratio": 0.3489969554597194,
+     "tokens_per_unit": 661.9909090909091,
+     "single_byte_share": 0.37794394320163693
+    },
+    "ml": {
+     "token_coverage": 0.4357159630538016,
+     "char_start_coverage": 0.12458234978846658,
+     "ceiling": 1.68496710390045,
+     "full_vocab_ceiling": 3.9891443849759023,
+     "ceiling_ratio": 0.4223880966170214,
+     "tokens_per_unit": 696.8363636363637,
+     "single_byte_share": 0.42617283306371656
+    }
+   }
+  },
+  {
+   "head": "RedHatAI/gemma-4-31B-it-speculator.eagle3",
+   "target": "google/gemma-4-31B-it",
+   "draft_vocab": 32000,
+   "target_vocab": 262144,
+   "d2t_sha1": "a709fc6939",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9368773992905389,
+     "char_start_coverage": 0.2,
+     "ceiling": 3.5505976812287376,
+     "full_vocab_ceiling": 3.928181089382866,
+     "ceiling_ratio": 0.9038783091811462,
+     "tokens_per_unit": 93.5409090909091,
+     "single_byte_share": 0.15647018805578503
+    },
+    "hi": {
+     "token_coverage": 0.10189282659625896,
+     "char_start_coverage": 4.1921690282552195e-05,
+     "ceiling": 1.0976557083812966,
+     "full_vocab_ceiling": 3.9412403474372684,
+     "ceiling_ratio": 0.27850514346201455,
+     "tokens_per_unit": 122.23181818181818,
+     "single_byte_share": 0.09505038860585326
+    },
+    "ta": {
+     "token_coverage": 0.10604849453770317,
+     "char_start_coverage": 0.0,
+     "ceiling": 1.1004748352133564,
+     "full_vocab_ceiling": 3.94865606984494,
+     "ceiling_ratio": 0.2786960463884035,
+     "tokens_per_unit": 136.47272727272727,
+     "single_byte_share": 0.099253930189182
+    },
+    "te": {
+     "token_coverage": 0.09066055451231636,
+     "char_start_coverage": 3.073046310807904e-05,
+     "ceiling": 1.0873427706021428,
+     "full_vocab_ceiling": 3.952368106417249,
+     "ceiling_ratio": 0.2751117156412335,
+     "tokens_per_unit": 164.6,
+     "single_byte_share": 0.09278692146249862
+    },
+    "kn": {
+     "token_coverage": 0.07811700930755855,
+     "char_start_coverage": 0.0014697318432655778,
+     "ceiling": 1.0717222326342055,
+     "full_vocab_ceiling": 3.9628788076640205,
+     "ceiling_ratio": 0.27044032498837595,
+     "tokens_per_unit": 177.76363636363635,
+     "single_byte_share": 0.07154546384371484
+    },
+    "ml": {
+     "token_coverage": 0.08191422264269946,
+     "char_start_coverage": 0.00017181146555180117,
+     "ceiling": 1.0751760554744951,
+     "full_vocab_ceiling": 3.957245153827977,
+     "ceiling_ratio": 0.2716981166644278,
+     "tokens_per_unit": 172.96363636363637,
+     "single_byte_share": 0.07749921160517187
+    }
+   }
+  },
+  {
+   "head": "RedHatAI/gemma-4-26B-A4B-it-speculator.eagle3",
+   "target": "google/gemma-4-26B-A4B-it",
+   "draft_vocab": 32000,
+   "target_vocab": 262144,
+   "d2t_sha1": "a709fc6939",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9368773992905389,
+     "char_start_coverage": 0.2,
+     "ceiling": 3.5505976812287376,
+     "full_vocab_ceiling": 3.928181089382866,
+     "ceiling_ratio": 0.9038783091811462,
+     "tokens_per_unit": 93.5409090909091,
+     "single_byte_share": 0.15647018805578503
+    },
+    "hi": {
+     "token_coverage": 0.10189282659625896,
+     "char_start_coverage": 4.1921690282552195e-05,
+     "ceiling": 1.0976557083812966,
+     "full_vocab_ceiling": 3.9412403474372684,
+     "ceiling_ratio": 0.27850514346201455,
+     "tokens_per_unit": 122.23181818181818,
+     "single_byte_share": 0.09505038860585326
+    },
+    "ta": {
+     "token_coverage": 0.10604849453770317,
+     "char_start_coverage": 0.0,
+     "ceiling": 1.1004748352133564,
+     "full_vocab_ceiling": 3.94865606984494,
+     "ceiling_ratio": 0.2786960463884035,
+     "tokens_per_unit": 136.47272727272727,
+     "single_byte_share": 0.099253930189182
+    },
+    "te": {
+     "token_coverage": 0.09066055451231636,
+     "char_start_coverage": 3.073046310807904e-05,
+     "ceiling": 1.0873427706021428,
+     "full_vocab_ceiling": 3.952368106417249,
+     "ceiling_ratio": 0.2751117156412335,
+     "tokens_per_unit": 164.6,
+     "single_byte_share": 0.09278692146249862
+    },
+    "kn": {
+     "token_coverage": 0.07811700930755855,
+     "char_start_coverage": 0.0014697318432655778,
+     "ceiling": 1.0717222326342055,
+     "full_vocab_ceiling": 3.9628788076640205,
+     "ceiling_ratio": 0.27044032498837595,
+     "tokens_per_unit": 177.76363636363635,
+     "single_byte_share": 0.07154546384371484
+    },
+    "ml": {
+     "token_coverage": 0.08191422264269946,
+     "char_start_coverage": 0.00017181146555180117,
+     "ceiling": 1.0751760554744951,
+     "full_vocab_ceiling": 3.957245153827977,
+     "ceiling_ratio": 0.2716981166644278,
+     "tokens_per_unit": 172.96363636363637,
+     "single_byte_share": 0.07749921160517187
+    }
+   }
+  },
+  {
+   "head": "RedHatAI/gpt-oss-20b-speculator.eagle3",
+   "target": "openai/gpt-oss-20b",
+   "draft_vocab": 64000,
+   "target_vocab": 200019,
+   "d2t_sha1": "7728d4cf53",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9897048730267674,
+     "char_start_coverage": 0.6,
+     "ceiling": 3.8671179479864346,
+     "full_vocab_ceiling": 3.935010527373145,
+     "ceiling_ratio": 0.9827465317019031,
+     "tokens_per_unit": 92.71818181818182,
+     "single_byte_share": 0.11354054319050888
+    },
+    "hi": {
+     "token_coverage": 0.15414933216553536,
+     "char_start_coverage": 0.07774744027303754,
+     "ceiling": 1.1670788221199868,
+     "full_vocab_ceiling": 3.9495951581149003,
+     "ceiling_ratio": 0.29549327852554413,
+     "tokens_per_unit": 145.31363636363636,
+     "single_byte_share": 0.06109043135537552
+    },
+    "ta": {
+     "token_coverage": 0.07787048073102901,
+     "char_start_coverage": 2.6949819436209777e-05,
+     "ceiling": 1.0746313737576607,
+     "full_vocab_ceiling": 3.961808422542282,
+     "ceiling_ratio": 0.2712476877082493,
+     "tokens_per_unit": 183.05454545454546,
+     "single_byte_share": 0.0660756853396901
+    },
+    "te": {
+     "token_coverage": 0.0943580265927409,
+     "char_start_coverage": 0.0005400642392200336,
+     "ceiling": 1.095413533562535,
+     "full_vocab_ceiling": 3.9581777608945248,
+     "ceiling_ratio": 0.27674692743333945,
+     "tokens_per_unit": 177.0818181818182,
+     "single_byte_share": 0.07613327172852816
+    },
+    "kn": {
+     "token_coverage": 0.07336627672448567,
+     "char_start_coverage": 0.0014953372665234767,
+     "ceiling": 1.0691072131741497,
+     "full_vocab_ceiling": 3.9602731420336883,
+     "ceiling_ratio": 0.2699579485634012,
+     "tokens_per_unit": 180.29090909090908,
+     "single_byte_share": 0.059928398547801534
+    },
+    "ml": {
+     "token_coverage": 0.07771603851859302,
+     "char_start_coverage": 0.0018791873195707826,
+     "ceiling": 1.073579484430759,
+     "full_vocab_ceiling": 3.959217725399144,
+     "ceiling_ratio": 0.2711594963680678,
+     "tokens_per_unit": 180.78636363636363,
+     "single_byte_share": 0.0656475498453725
+    }
+   }
+  },
+  {
+   "head": "RedHatAI/Llama-3.1-8B-Instruct-speculator.eagle3",
+   "target": "unsloth/Llama-3.1-8B-Instruct",
+   "draft_vocab": 32000,
+   "target_vocab": 128256,
+   "d2t_sha1": "d63d915723",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9541266608476384,
+     "char_start_coverage": 0.55,
+     "ceiling": 3.6669638034092875,
+     "full_vocab_ceiling": 3.9361356513480223,
+     "ceiling_ratio": 0.9316152003433747,
+     "tokens_per_unit": 93.73636363636363,
+     "single_byte_share": 0.11371350984385607
+    },
+    "hi": {
+     "token_coverage": 0.026373247529303607,
+     "char_start_coverage": 1.9692792437967703e-05,
+     "ceiling": 1.0254340163924025,
+     "full_vocab_ceiling": 3.9710298956317756,
+     "ceiling_ratio": 0.2582287324304467,
+     "tokens_per_unit": 237.3272727272727,
+     "single_byte_share": 0.018175898260936182
+    },
+    "ta": {
+     "token_coverage": 0.3477491100400088,
+     "char_start_coverage": 1.1784809380708268e-05,
+     "ceiling": 1.5292967572270033,
+     "full_vocab_ceiling": 3.991339069307827,
+     "ceiling_ratio": 0.3831538064472714,
+     "tokens_per_unit": 721.4318181818181,
+     "single_byte_share": 0.4623003496833948
+    },
+    "te": {
+     "token_coverage": 0.41616205263557426,
+     "char_start_coverage": 0.00021375895115607966,
+     "ceiling": 1.7061567286792754,
+     "full_vocab_ceiling": 3.9908900083895116,
+     "ceiling_ratio": 0.4275128417702947,
+     "tokens_per_unit": 778.4227272727272,
+     "single_byte_share": 0.5040787606640468
+    },
+    "kn": {
+     "token_coverage": 0.41240652468622907,
+     "char_start_coverage": 0.0005977881837202351,
+     "ceiling": 1.696144952263722,
+     "full_vocab_ceiling": 3.9919049505013384,
+     "ceiling_ratio": 0.42489612686061207,
+     "tokens_per_unit": 831.5272727272727,
+     "single_byte_share": 0.5035039576682556
+    },
+    "ml": {
+     "token_coverage": 0.675179182540195,
+     "char_start_coverage": 0.5287309135278757,
+     "ceiling": 2.528893158857203,
+     "full_vocab_ceiling": 3.9913970528153446,
+     "ceiling_ratio": 0.6335859663656965,
+     "tokens_per_unit": 844.7454545454545,
+     "single_byte_share": 0.5254191687652009
+    }
+   }
+  },
+  {
+   "head": "yuhuili/EAGLE3-LLaMA3.1-Instruct-8B",
+   "target": "unsloth/Llama-3.1-8B-Instruct",
+   "draft_vocab": 32000,
+   "target_vocab": 128256,
+   "d2t_sha1": "8c9c3ecd64",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9645524197459024,
+     "char_start_coverage": 0.5,
+     "ceiling": 3.734527688170035,
+     "full_vocab_ceiling": 3.9361356513480223,
+     "ceiling_ratio": 0.948780229891482,
+     "tokens_per_unit": 93.73636363636363,
+     "single_byte_share": 0.11371350984385607
+    },
+    "hi": {
+     "token_coverage": 0.2387573737838045,
+     "char_start_coverage": 0.21994879873966128,
+     "ceiling": 1.3086912443830023,
+     "full_vocab_ceiling": 3.9710298956317756,
+     "ceiling_ratio": 0.3295596554995954,
+     "tokens_per_unit": 237.3272727272727,
+     "single_byte_share": 0.018175898260936182
+    },
+    "ta": {
+     "token_coverage": 0.13274737737453926,
+     "char_start_coverage": 1.1784809380708268e-05,
+     "ceiling": 1.151829239296465,
+     "full_vocab_ceiling": 3.991339069307827,
+     "ceiling_ratio": 0.2885821573400462,
+     "tokens_per_unit": 721.4318181818181,
+     "single_byte_share": 0.4623003496833948
+    },
+    "te": {
+     "token_coverage": 0.49634166992695017,
+     "char_start_coverage": 0.6225254432529362,
+     "ceiling": 1.9082186354064135,
+     "full_vocab_ceiling": 3.9908900083895116,
+     "ceiling_ratio": 0.47814362996600307,
+     "tokens_per_unit": 778.4227272727272,
+     "single_byte_share": 0.5040787606640468
+    },
+    "kn": {
+     "token_coverage": 0.1682555647876853,
+     "char_start_coverage": 1.1070151550374725e-05,
+     "ceiling": 1.1999457075787203,
+     "full_vocab_ceiling": 3.9919049505013384,
+     "ceiling_ratio": 0.300594759258489,
+     "tokens_per_unit": 831.5272727272727,
+     "single_byte_share": 0.5035039576682556
+    },
+    "ml": {
+     "token_coverage": 0.12273734960504509,
+     "char_start_coverage": 0.0,
+     "ceiling": 1.1380741422833192,
+     "full_vocab_ceiling": 3.9913970528153446,
+     "ceiling_ratio": 0.28513177897963693,
+     "tokens_per_unit": 844.7454545454545,
+     "single_byte_share": 0.5254191687652009
+    }
+   }
+  },
+  {
+   "head": "lmsys/SGLang-EAGLE3-Llama-3.1-8B-Instruct-SpecForge",
+   "target": "unsloth/Llama-3.1-8B-Instruct",
+   "draft_vocab": 32000,
+   "target_vocab": 128256,
+   "d2t_sha1": "63fc2ac0f0",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.9545145960624576,
+     "char_start_coverage": 0.55,
+     "ceiling": 3.676543943405552,
+     "full_vocab_ceiling": 3.9361356513480223,
+     "ceiling_ratio": 0.9340490951185672,
+     "tokens_per_unit": 93.73636363636363,
+     "single_byte_share": 0.11371350984385607
+    },
+    "hi": {
+     "token_coverage": 0.4359917260399908,
+     "char_start_coverage": 0.4206774320598661,
+     "ceiling": 1.6966788456030588,
+     "full_vocab_ceiling": 3.9710298956317756,
+     "ceiling_ratio": 0.4272641833972201,
+     "tokens_per_unit": 237.3272727272727,
+     "single_byte_share": 0.018175898260936182
+    },
+    "ta": {
+     "token_coverage": 0.996937907570173,
+     "char_start_coverage": 0.9946496965411584,
+     "ceiling": 3.9731269855775695,
+     "full_vocab_ceiling": 3.991339069307827,
+     "ceiling_ratio": 0.995437099325812,
+     "tokens_per_unit": 721.4318181818181,
+     "single_byte_share": 0.4623003496833948
+    },
+    "te": {
+     "token_coverage": 0.999351836172213,
+     "char_start_coverage": 0.9997981165461304,
+     "ceiling": 3.9865702458067775,
+     "full_vocab_ceiling": 3.9908900083895116,
+     "ceiling_ratio": 0.9989175941773256,
+     "tokens_per_unit": 778.4227272727272,
+     "single_byte_share": 0.5040787606640468
+    },
+    "kn": {
+     "token_coverage": 0.9998633401845454,
+     "char_start_coverage": 0.9999889298484497,
+     "ceiling": 3.990808586347224,
+     "full_vocab_ceiling": 3.9919049505013384,
+     "ceiling_ratio": 0.9997253531414928,
+     "tokens_per_unit": 831.5272727272727,
+     "single_byte_share": 0.5035039576682556
+    },
+    "ml": {
+     "token_coverage": 0.9994134865801425,
+     "char_start_coverage": 0.999988596581255,
+     "ceiling": 3.988050643080049,
+     "full_vocab_ceiling": 3.9913970528153446,
+     "ceiling_ratio": 0.9991615943763512,
+     "tokens_per_unit": 844.7454545454545,
+     "single_byte_share": 0.5254191687652009
+    }
+   }
+  },
+  {
+   "head": "gabmerlo/salamandra-7b-eagle3-alia",
+   "target": "BSC-LT/salamandra-7b-instruct-2606",
+   "draft_vocab": 32000,
+   "target_vocab": 256000,
+   "d2t_sha1": "4527f71d2d",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.7525563277411359,
+     "char_start_coverage": 0.6818181818181818,
+     "ceiling": 2.7260130410557504,
+     "full_vocab_ceiling": 3.9311994540344712,
+     "ceiling_ratio": 0.6934303570525087,
+     "tokens_per_unit": 102.68636363636364,
+     "single_byte_share": 0.1460758709220486
+    },
+    "hi": {
+     "token_coverage": 0.9999457214970011,
+     "char_start_coverage": 0.9999872877046679,
+     "ceiling": 3.9934508303126033,
+     "full_vocab_ceiling": 3.993879941290812,
+     "ceiling_ratio": 0.9998925578674079,
+     "tokens_per_unit": 1172.4045454545455,
+     "single_byte_share": 0.9991470520957317
+    },
+    "ta": {
+     "token_coverage": 0.9998884599416273,
+     "char_start_coverage": 0.9999609340664707,
+     "ceiling": 3.9946016353211156,
+     "full_vocab_ceiling": 3.995354102397055,
+     "ceiling_ratio": 0.9998116644841347,
+     "tokens_per_unit": 1467.0636363636363,
+     "single_byte_share": 0.9991665478971601
+    },
+    "te": {
+     "token_coverage": 0.9995937262385759,
+     "char_start_coverage": 0.9998218696560897,
+     "ceiling": 3.9917719007317674,
+     "full_vocab_ceiling": 3.9944151059615725,
+     "ceiling_ratio": 0.9993382747762344,
+     "tokens_per_unit": 1219.509090909091,
+     "single_byte_share": 0.9980879042237562
+    },
+    "kn": {
+     "token_coverage": 0.999912550720582,
+     "char_start_coverage": 1.0,
+     "ceiling": 3.9933366637687433,
+     "full_vocab_ceiling": 3.994035459401952,
+     "ceiling_ratio": 0.9998250402029948,
+     "tokens_per_unit": 1299.4545454545455,
+     "single_byte_share": 0.999108017349937
+    },
+    "ml": {
+     "token_coverage": 0.9999586977725391,
+     "char_start_coverage": 1.0,
+     "ceiling": 3.994530486872015,
+     "full_vocab_ceiling": 3.995003129659017,
+     "ceiling_ratio": 0.9998816915102036,
+     "tokens_per_unit": 1430.6954545454546,
+     "single_byte_share": 0.9994281230043875
+    }
+   }
+  },
+  {
+   "head": "llm-jp/llm-jp-4.1-8b-thinking-eagle3",
+   "target": "llm-jp/llm-jp-4.1-8b-thinking",
+   "draft_vocab": 48000,
+   "target_vocab": 196608,
+   "d2t_sha1": "0a1c804fb5",
+   "declared_languages": null,
+   "results": {
+    "en": {
+     "token_coverage": 0.936261304598807,
+     "char_start_coverage": 0.95,
+     "ceiling": 3.5655509699100745,
+     "full_vocab_ceiling": 3.9277689635221695,
+     "ceiling_ratio": 0.9077802190057326,
+     "tokens_per_unit": 94.49090909090908,
+     "single_byte_share": 0.1657206080431018
+    },
+    "hi": {
+     "token_coverage": 0.9928173782401548,
+     "char_start_coverage": 0.9912240420429613,
+     "ceiling": 3.941084552947598,
+     "full_vocab_ceiling": 3.9849026920262376,
+     "ceiling_ratio": 0.9890039625895208,
+     "tokens_per_unit": 441.7227272727273,
+     "single_byte_share": 0.18841519258275966
+    },
+    "ta": {
+     "token_coverage": 0.9848856900931414,
+     "char_start_coverage": 0.9832700139660713,
+     "ceiling": 3.9002030505808714,
+     "full_vocab_ceiling": 3.986472049308459,
+     "ceiling_ratio": 0.9783595626256673,
+     "tokens_per_unit": 536.8181818181819,
+     "single_byte_share": 0.13137171888230315
+    },
+    "te": {
+     "token_coverage": 0.9802653661618654,
+     "char_start_coverage": 0.9802275318259548,
+     "ceiling": 3.863767604562719,
+     "full_vocab_ceiling": 3.9853219374027384,
+     "ceiling_ratio": 0.969499494708516,
+     "tokens_per_unit": 460.42727272727274,
+     "single_byte_share": 0.17105652852093906
+    },
+    "kn": {
+     "token_coverage": 0.3640199048031155,
+     "char_start_coverage": 0.2714592512232382,
+     "ceiling": 1.5630073116398713,
+     "full_vocab_ceiling": 3.9858222523023006,
+     "ceiling_ratio": 0.392141749606883,
+     "tokens_per_unit": 504.2181818181818,
+     "single_byte_share": 0.2091717149862974
+    },
+    "ml": {
+     "token_coverage": 0.9455575614945678,
+     "char_start_coverage": 0.9401961860474399,
+     "ceiling": 3.68429892292363,
+     "full_vocab_ceiling": 3.9875252976799143,
+     "ceiling_ratio": 0.9239562505264325,
+     "tokens_per_unit": 563.9818181818182,
+     "single_byte_share": 0.2301653825074954
+    }
+   }
+  }
+ ],
+ "full_vocabulary": [
+  {
+   "head": "nvidia/gpt-oss-120b-Eagle3-short-context",
+   "d2t": "none"
+  },
+  {
+   "head": "nvidia/Llama-3.3-70B-Instruct-Eagle3",
+   "d2t": "none"
+  },
+  {
+   "head": "nvidia/Qwen3-235B-A22B-Eagle3",
+   "d2t": "none"
+  },
+  {
+   "head": "Inferact/MiniMax-M3-EAGLE3",
+   "d2t": "none"
+  },
+  {
+   "head": "skt/A.X-K2-EAGLE3",
+   "d2t": "none"
+  },
+  {
+   "head": "deepseek-ai/eagle3_qwen3_8b_ttt7",
+   "d2t": "none"
+  },
+  {
+   "head": "deepseek-ai/eagle3_gemma4_12b_ttt7",
+   "d2t": "none"
+  },
+  {
+   "head": "sulabhkatiyar/eagle3-sarvam-30b",
+   "d2t": "identity"
+  }
+ ]
+}

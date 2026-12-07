@@ -1147,3 +1147,27 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   argument. No RAM incidents (watchdogs never tripped).
 
 - **Correction (2026-12-06).** The 220 FLORES-derived items per language used by taxcheck, speccheck and the tokens-per-word measurements are IndicGenBench passages (Belebele groupings of about 4 devtest sentences, median 74 English words), not single sentences, as several notes and claim rows said (fixed in C91, C118, docstrings). Found by an external contributor on vLLM issue #71515, who reproduced our ceilings exactly after grouping their devtest sentences the same way. Ratios such as ceiling / full-vocabulary ceiling do not depend on the text unit; absolute ceilings do.
+
+## D-046: survey of public EAGLE-3 heads on Indian languages (2026-12-07)
+- **Why.** C118 and vLLM #71515 covered three heads. The question from the thread: is the missing coverage a few heads
+  or most of them?
+- **Method (exploratory; no pass rule; recorded after the run, which needed no GPU).**
+  - 277 EAGLE-3 repositories found on the Hugging Face Hub; 30 popular or language-specific ones probed.
+  - Each head's `d2t` read with HTTP range reads (safetensors header and d2t bytes, or the d2t storage inside a
+    `pytorch_model.bin` zip). No head weights downloaded; only target tokenizers.
+  - Coverage, oracle-ceiling ratio and token cost computed with vLLM's `draft_coverage` module (our PR
+    vllm-project/vllm#72257, commit a254920) on the 220 data/bench FLORES passages per language, k=3.
+  - Script: `scripts/d046_head_survey.py`. Output: `results/tables/d046_head_survey.json`.
+- **Outcome (C119-C121).**
+  - 22 pruned heads (17 distinct vocabularies) and 8 full-vocabulary heads.
+  - 11 of the 17 vocabularies are below a 0.5 ratio on all four Dravidian languages.
+  - The RedHat Gemma 4 heads are at 0.27-0.28 on every Indian language.
+  - Heads trained on a language cover it. Kannada is the language most often left out.
+  - Byte-split text reaches a ratio of 1.0 while costing many tokens, so the vLLM tool now also reports token cost.
+  - Posted on vLLM #71515 (comment 7495425822). A training-side fix that builds per-language draft vocabularies was
+    later opened by another contributor (vllm-project/speculators#1494).
+- **Limits.**
+  - Oracle ceilings only, not measured acceptance.
+  - For heads without a declared verifier, the target was taken from the repository name.
+  - The Llama 3.1 tokenizer came from an ungated copy (`unsloth/Llama-3.1-8B-Instruct`, same 128,256-token
+    vocabulary).
