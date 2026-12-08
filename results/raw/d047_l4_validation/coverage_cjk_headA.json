@@ -1,0 +1,98 @@
+{
+  "k": 3,
+  "declared_languages": null,
+  "results": {
+    "en": {
+      "token_coverage": 0.9328409543463307,
+      "char_start_coverage": 0.6071428571428571,
+      "ceiling": 3.40954261900854,
+      "full_vocab_ceiling": 3.78140586667704,
+      "ceiling_ratio": 0.9016600542815364,
+      "tokens_per_unit": 27.293478260869566,
+      "single_byte_share": 0.13924188117736505,
+      "flags": []
+    },
+    "zh-Hans": {
+      "token_coverage": 0.2600707479064395,
+      "char_start_coverage": 0.08733624454148471,
+      "ceiling": 1.264862371773105,
+      "full_vocab_ceiling": 3.769936588346016,
+      "ceiling_ratio": 0.335512903766914,
+      "tokens_per_unit": 27.375494071146246,
+      "single_byte_share": 0.06955674270863413,
+      "flags": [
+        "WARN: the draft vocabulary cannot draft this language"
+      ]
+    },
+    "zh-Hant": {
+      "token_coverage": 0.23436117780866927,
+      "char_start_coverage": 0.08483957115764214,
+      "ceiling": 1.2355515595000173,
+      "full_vocab_ceiling": 3.7921191391340323,
+      "ceiling_ratio": 0.32582087064441956,
+      "tokens_per_unit": 31.276679841897234,
+      "single_byte_share": 0.07399216479211425,
+      "flags": [
+        "WARN: the draft vocabulary cannot draft this language"
+      ]
+    },
+    "ja": {
+      "token_coverage": 0.1854528559997935,
+      "char_start_coverage": 0.0479320987654321,
+      "ceiling": 1.1851215419770564,
+      "full_vocab_ceiling": 3.835197656722035,
+      "ceiling_ratio": 0.30901185494308697,
+      "tokens_per_unit": 38.283596837944664,
+      "single_byte_share": 0.06922540846088325,
+      "flags": [
+        "WARN: the draft vocabulary cannot draft this language"
+      ]
+    },
+    "ko": {
+      "token_coverage": 0.5007774322523323,
+      "char_start_coverage": 0.39543726235741444,
+      "ceiling": 1.814751129161959,
+      "full_vocab_ceiling": 3.8601460657004916,
+      "ceiling_ratio": 0.4701249896440487,
+      "tokens_per_unit": 44.48616600790514,
+      "single_byte_share": 0.16075077743225233,
+      "flags": [
+        "WARN: the draft vocabulary cannot draft this language"
+      ]
+    },
+    "th": {
+      "token_coverage": 0.05656092541338443,
+      "char_start_coverage": 0.00025622861621474975,
+      "ceiling": 1.0509934473386526,
+      "full_vocab_ceiling": 3.9025328501242202,
+      "ceiling_ratio": 0.269310595887796,
+      "tokens_per_unit": 69.6195652173913,
+      "single_byte_share": 0.04676744021006316,
+      "flags": [
+        "WARN: the draft vocabulary cannot draft this language"
+      ]
+    },
+    "hi": {
+      "token_coverage": 0.7947168635681667,
+      "char_start_coverage": 0.7110284605433377,
+      "ceiling": 2.8409558910426975,
+      "full_vocab_ceiling": 3.945656182515391,
+      "ceiling_ratio": 0.7200211472129746,
+      "tokens_per_unit": 120.52667984189723,
+      "single_byte_share": 0.28395628540742623,
+      "flags": []
+    },
+    "ta": {
+      "token_coverage": 0.31272063875660433,
+      "char_start_coverage": 8.105771309172131e-05,
+      "ceiling": 1.4413541659133684,
+      "full_vocab_ceiling": 3.959554928789694,
+      "ceiling_ratio": 0.36401923747372866,
+      "tokens_per_unit": 166.82608695652175,
+      "single_byte_share": 0.33937498519202974,
+      "flags": [
+        "WARN: the draft vocabulary cannot draft this language"
+      ]
+    }
+  }
+}

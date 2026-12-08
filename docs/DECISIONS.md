@@ -1171,3 +1171,33 @@ Short entries: decision · alternatives · reason · evidence. Newest last.
   - For heads without a declared verifier, the target was taken from the repository name.
   - The Llama 3.1 tokenizer came from an ungated copy (`unsloth/Llama-3.1-8B-Instruct`, same 128,256-token
     vocabulary).
+
+## D-047: coverage check vs independent L4 measurements; vLLM acceptance counters (2026-12-08)
+- **Why.**
+  - On vLLM #71515 another contributor (ahlag) measured samstealth's two Qwen3-8B EAGLE-3 heads on one L4 (vLLM 0.34,
+    K=3, 1 and 16 clients, 7 languages). Head A has RedHat's `d2t`; head B has per-language shares and declares its
+    languages.
+  - They asked whether `draft-coverage` flags zh-Hant for B (not declared, but sharing tokens with zh-Hans).
+  - Their A ja τ (1.24) was above our oracle ceiling (1.19).
+- **Method (exploratory; recorded after the runs; owner approved the GPU runs and the downloads).**
+  - Ran `vllm bench draft-coverage` (PR #72257, a254920) for A and B on FLORES-200 devtest (1,012 sentences per
+    language; FLORES tarball downloaded to WSL `~/.cache/indicspec/flores200`, not committed).
+  - Compared its flags with their throughput. A run counts as flagged if its ratio is < 0.5 or its language is
+    undeclared.
+  - Ran head A (2 GB download) on Qwen3-8B BF16 here (RTX 5090, vLLM 0.34) with their prompts and settings:
+    500 prompts per language (en, zh-Hans, zh-Hant, ja, th), plus ja/zh-Hans with `ignore_eos` (200 each). Kept
+    vLLM's counter deltas and the output token ids. Computed the oracle on the same tokens.
+  - A minimal repro with public models only (Qwen3-4B with a Qwen3-0.6B `draft_model`).
+  - Scripts: `scripts/d047_spec_run.py`, `scripts/d047_analysis.py`, `scripts/d047_repro_counter.py`.
+  - Data: `results/raw/d047_l4_validation/`. Table: `results/tables/d047_analysis.json`.
+- **Outcome (C122-C124).**
+  - zh-Hant on B: ratio 0.69, no low-ratio warning, flagged only as "not a declared language".
+  - Against the L4 at 16 clients: all 10 slowdowns flagged, 0 missed, 1 false alarm (A ko, ratio 0.47, 1.10x).
+    At 1 client: 8 of 8 flagged, 3 false alarms.
+  - The τ above the ceiling comes from vLLM's counters, not the ceiling. `Scheduler.update_from_output` records
+    `num_accepted` before the output is cut at a stop (EOS or `max_tokens`), so drafts accepted past the stop are
+    counted but never returned.
+  - On the returned tokens, the oracle bounds τ in every language.
+  - Posted on #71515: comments 7502399639 and 7502679087. The owner chose not to open a separate issue.
+- **Limits.** One GPU type per side. Greedy outputs differ across GPUs, so the L4 comparison uses the counter
+  pattern, not identical text. 21 runs are too few to tune the 0.5 threshold.

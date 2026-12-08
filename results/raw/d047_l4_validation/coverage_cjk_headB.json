@@ -1,0 +1,99 @@
+{
+  "k": 3,
+  "declared_languages": [
+    "en",
+    "zh-Hans",
+    "ja",
+    "ko",
+    "hi",
+    "ta",
+    "th",
+    "ar",
+    "he",
+    "ru"
+  ],
+  "results": {
+    "en": {
+      "token_coverage": 0.8788240831251584,
+      "char_start_coverage": 0.6428571428571429,
+      "ceiling": 3.165518913489893,
+      "full_vocab_ceiling": 3.78140586667704,
+      "ceiling_ratio": 0.8371275195253332,
+      "tokens_per_unit": 27.293478260869566,
+      "single_byte_share": 0.13924188117736505,
+      "flags": []
+    },
+    "zh-Hans": {
+      "token_coverage": 0.8724010973144672,
+      "char_start_coverage": 0.8458745116065273,
+      "ceiling": 3.1031896214108627,
+      "full_vocab_ceiling": 3.769936588346016,
+      "ceiling_ratio": 0.8231410658215673,
+      "tokens_per_unit": 27.375494071146246,
+      "single_byte_share": 0.06955674270863413,
+      "flags": []
+    },
+    "zh-Hant": {
+      "token_coverage": 0.7543915076456464,
+      "char_start_coverage": 0.7046870766729884,
+      "ceiling": 2.632941824858883,
+      "full_vocab_ceiling": 3.7921191391340323,
+      "ceiling_ratio": 0.6943193840318375,
+      "tokens_per_unit": 31.276679841897234,
+      "single_byte_share": 0.07399216479211425,
+      "flags": [
+        "not a declared language of the draft"
+      ]
+    },
+    "ja": {
+      "token_coverage": 0.96334821774256,
+      "char_start_coverage": 0.9574382716049382,
+      "ceiling": 3.619708133191314,
+      "full_vocab_ceiling": 3.835197656722035,
+      "ceiling_ratio": 0.9438126681285832,
+      "tokens_per_unit": 38.283596837944664,
+      "single_byte_share": 0.06922540846088325,
+      "flags": []
+    },
+    "ko": {
+      "token_coverage": 0.9791203909373611,
+      "char_start_coverage": 0.9827392838580846,
+      "ceiling": 3.7382852034740814,
+      "full_vocab_ceiling": 3.8601460657004916,
+      "ceiling_ratio": 0.9684310230358352,
+      "tokens_per_unit": 44.48616600790514,
+      "single_byte_share": 0.16075077743225233,
+      "flags": []
+    },
+    "th": {
+      "token_coverage": 0.9950748704847066,
+      "char_start_coverage": 0.9971664129500957,
+      "ceiling": 3.872069028350729,
+      "full_vocab_ceiling": 3.9025328501242202,
+      "ceiling_ratio": 0.9921938333529924,
+      "tokens_per_unit": 69.6195652173913,
+      "single_byte_share": 0.04676744021006316,
+      "flags": []
+    },
+    "hi": {
+      "token_coverage": 0.9996392644273733,
+      "char_start_coverage": 0.9999768989096285,
+      "ceiling": 3.9441384041249234,
+      "full_vocab_ceiling": 3.945656182515391,
+      "ceiling_ratio": 0.999615329283582,
+      "tokens_per_unit": 120.52667984189723,
+      "single_byte_share": 0.28395628540742623,
+      "flags": []
+    },
+    "ta": {
+      "token_coverage": 0.998910133390196,
+      "char_start_coverage": 0.9999549679371713,
+      "ceiling": 3.95218690220159,
+      "full_vocab_ceiling": 3.959554928789694,
+      "ceiling_ratio": 0.998139178084251,
+      "tokens_per_unit": 166.82608695652175,
+      "single_byte_share": 0.33937498519202974,
+      "flags": []
+    }
+  }
+}

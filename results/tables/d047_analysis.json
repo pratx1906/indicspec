@@ -1,0 +1,541 @@
+{
+ "flags_vs_l4": {
+  "16_clients": {
+   "counts": {
+    "flagged_slower": 10,
+    "flagged_faster": 1,
+    "unflagged_slower": 0,
+    "unflagged_faster": 10
+   },
+   "cells": [
+    {
+     "head": "redhat",
+     "lang": "en",
+     "ratio": 0.902,
+     "undeclared": false,
+     "speedup": 1.653,
+     "tau": 2.25,
+     "ceiling_ref_text": 3.41
+    },
+    {
+     "head": "redhat",
+     "lang": "zh-Hans",
+     "ratio": 0.336,
+     "undeclared": false,
+     "speedup": 0.9,
+     "tau": 1.17,
+     "ceiling_ref_text": 1.265
+    },
+    {
+     "head": "redhat",
+     "lang": "zh-Hant",
+     "ratio": 0.326,
+     "undeclared": false,
+     "speedup": 0.894,
+     "tau": 1.17,
+     "ceiling_ref_text": 1.236
+    },
+    {
+     "head": "redhat",
+     "lang": "ja",
+     "ratio": 0.309,
+     "undeclared": false,
+     "speedup": 0.837,
+     "tau": 1.11,
+     "ceiling_ref_text": 1.185
+    },
+    {
+     "head": "redhat",
+     "lang": "ko",
+     "ratio": 0.47,
+     "undeclared": false,
+     "speedup": 0.897,
+     "tau": 1.16,
+     "ceiling_ref_text": 1.815
+    },
+    {
+     "head": "redhat",
+     "lang": "hi",
+     "ratio": 0.72,
+     "undeclared": false,
+     "speedup": 1.094,
+     "tau": 1.4,
+     "ceiling_ref_text": 2.841
+    },
+    {
+     "head": "redhat",
+     "lang": "th",
+     "ratio": 0.269,
+     "undeclared": false,
+     "speedup": 0.819,
+     "tau": 1.04,
+     "ceiling_ref_text": 1.051
+    },
+    {
+     "head": "headA",
+     "lang": "en",
+     "ratio": 0.902,
+     "undeclared": false,
+     "speedup": 1.179,
+     "tau": 1.59,
+     "ceiling_ref_text": 3.41
+    },
+    {
+     "head": "headA",
+     "lang": "zh-Hans",
+     "ratio": 0.336,
+     "undeclared": false,
+     "speedup": 0.929,
+     "tau": 1.22,
+     "ceiling_ref_text": 1.265
+    },
+    {
+     "head": "headA",
+     "lang": "zh-Hant",
+     "ratio": 0.326,
+     "undeclared": false,
+     "speedup": 0.9,
+     "tau": 1.18,
+     "ceiling_ref_text": 1.236
+    },
+    {
+     "head": "headA",
+     "lang": "ja",
+     "ratio": 0.309,
+     "undeclared": false,
+     "speedup": 0.924,
+     "tau": 1.24,
+     "ceiling_ref_text": 1.185
+    },
+    {
+     "head": "headA",
+     "lang": "ko",
+     "ratio": 0.47,
+     "undeclared": false,
+     "speedup": 1.096,
+     "tau": 1.5,
+     "ceiling_ref_text": 1.815
+    },
+    {
+     "head": "headA",
+     "lang": "hi",
+     "ratio": 0.72,
+     "undeclared": false,
+     "speedup": 1.831,
+     "tau": 2.61,
+     "ceiling_ref_text": 2.841
+    },
+    {
+     "head": "headA",
+     "lang": "th",
+     "ratio": 0.269,
+     "undeclared": false,
+     "speedup": 0.834,
+     "tau": 1.04,
+     "ceiling_ref_text": 1.051
+    },
+    {
+     "head": "headB",
+     "lang": "en",
+     "ratio": 0.837,
+     "undeclared": false,
+     "speedup": 1.152,
+     "tau": 1.57,
+     "ceiling_ref_text": 3.166
+    },
+    {
+     "head": "headB",
+     "lang": "zh-Hans",
+     "ratio": 0.823,
+     "undeclared": false,
+     "speedup": 1.079,
+     "tau": 1.41,
+     "ceiling_ref_text": 3.103
+    },
+    {
+     "head": "headB",
+     "lang": "zh-Hant",
+     "ratio": 0.694,
+     "undeclared": true,
+     "speedup": 0.955,
+     "tau": 1.23,
+     "ceiling_ref_text": 2.633
+    },
+    {
+     "head": "headB",
+     "lang": "ja",
+     "ratio": 0.944,
+     "undeclared": false,
+     "speedup": 1.354,
+     "tau": 1.85,
+     "ceiling_ref_text": 3.62
+    },
+    {
+     "head": "headB",
+     "lang": "ko",
+     "ratio": 0.968,
+     "undeclared": false,
+     "speedup": 1.318,
+     "tau": 1.87,
+     "ceiling_ref_text": 3.738
+    },
+    {
+     "head": "headB",
+     "lang": "hi",
+     "ratio": 1.0,
+     "undeclared": false,
+     "speedup": 2.268,
+     "tau": 3.46,
+     "ceiling_ref_text": 3.944
+    },
+    {
+     "head": "headB",
+     "lang": "th",
+     "ratio": 0.992,
+     "undeclared": false,
+     "speedup": 1.933,
+     "tau": 2.72,
+     "ceiling_ref_text": 3.872
+    }
+   ]
+  },
+  "1_clients": {
+   "counts": {
+    "flagged_slower": 8,
+    "flagged_faster": 3,
+    "unflagged_slower": 0,
+    "unflagged_faster": 10
+   },
+   "cells": [
+    {
+     "head": "redhat",
+     "lang": "en",
+     "ratio": 0.902,
+     "undeclared": false,
+     "speedup": 1.848,
+     "tau": 2.3,
+     "ceiling_ref_text": 3.41
+    },
+    {
+     "head": "redhat",
+     "lang": "zh-Hans",
+     "ratio": 0.336,
+     "undeclared": false,
+     "speedup": 0.963,
+     "tau": 1.18,
+     "ceiling_ref_text": 1.265
+    },
+    {
+     "head": "redhat",
+     "lang": "zh-Hant",
+     "ratio": 0.326,
+     "undeclared": false,
+     "speedup": 0.963,
+     "tau": 1.18,
+     "ceiling_ref_text": 1.236
+    },
+    {
+     "head": "redhat",
+     "lang": "ja",
+     "ratio": 0.309,
+     "undeclared": false,
+     "speedup": 0.902,
+     "tau": 1.11,
+     "ceiling_ref_text": 1.185
+    },
+    {
+     "head": "redhat",
+     "lang": "ko",
+     "ratio": 0.47,
+     "undeclared": false,
+     "speedup": 0.964,
+     "tau": 1.17,
+     "ceiling_ref_text": 1.815
+    },
+    {
+     "head": "redhat",
+     "lang": "hi",
+     "ratio": 0.72,
+     "undeclared": false,
+     "speedup": 1.158,
+     "tau": 1.39,
+     "ceiling_ref_text": 2.841
+    },
+    {
+     "head": "redhat",
+     "lang": "th",
+     "ratio": 0.269,
+     "undeclared": false,
+     "speedup": 0.88,
+     "tau": 1.05,
+     "ceiling_ref_text": 1.051
+    },
+    {
+     "head": "headA",
+     "lang": "en",
+     "ratio": 0.902,
+     "undeclared": false,
+     "speedup": 1.315,
+     "tau": 1.62,
+     "ceiling_ref_text": 3.41
+    },
+    {
+     "head": "headA",
+     "lang": "zh-Hans",
+     "ratio": 0.336,
+     "undeclared": false,
+     "speedup": 0.994,
+     "tau": 1.22,
+     "ceiling_ref_text": 1.265
+    },
+    {
+     "head": "headA",
+     "lang": "zh-Hant",
+     "ratio": 0.326,
+     "undeclared": false,
+     "speedup": 0.97,
+     "tau": 1.19,
+     "ceiling_ref_text": 1.236
+    },
+    {
+     "head": "headA",
+     "lang": "ja",
+     "ratio": 0.309,
+     "undeclared": false,
+     "speedup": 1.006,
+     "tau": 1.24,
+     "ceiling_ref_text": 1.185
+    },
+    {
+     "head": "headA",
+     "lang": "ko",
+     "ratio": 0.47,
+     "undeclared": false,
+     "speedup": 1.218,
+     "tau": 1.49,
+     "ceiling_ref_text": 1.815
+    },
+    {
+     "head": "headA",
+     "lang": "hi",
+     "ratio": 0.72,
+     "undeclared": false,
+     "speedup": 2.115,
+     "tau": 2.61,
+     "ceiling_ref_text": 2.841
+    },
+    {
+     "head": "headA",
+     "lang": "th",
+     "ratio": 0.269,
+     "undeclared": false,
+     "speedup": 0.88,
+     "tau": 1.05,
+     "ceiling_ref_text": 1.051
+    },
+    {
+     "head": "headB",
+     "lang": "en",
+     "ratio": 0.837,
+     "undeclared": false,
+     "speedup": 1.303,
+     "tau": 1.6,
+     "ceiling_ref_text": 3.166
+    },
+    {
+     "head": "headB",
+     "lang": "zh-Hans",
+     "ratio": 0.823,
+     "undeclared": false,
+     "speedup": 1.152,
+     "tau": 1.42,
+     "ceiling_ref_text": 3.103
+    },
+    {
+     "head": "headB",
+     "lang": "zh-Hant",
+     "ratio": 0.694,
+     "undeclared": true,
+     "speedup": 1.024,
+     "tau": 1.26,
+     "ceiling_ref_text": 2.633
+    },
+    {
+     "head": "headB",
+     "lang": "ja",
+     "ratio": 0.944,
+     "undeclared": false,
+     "speedup": 1.534,
+     "tau": 1.91,
+     "ceiling_ref_text": 3.62
+    },
+    {
+     "head": "headB",
+     "lang": "ko",
+     "ratio": 0.968,
+     "undeclared": false,
+     "speedup": 1.588,
+     "tau": 1.94,
+     "ceiling_ref_text": 3.738
+    },
+    {
+     "head": "headB",
+     "lang": "hi",
+     "ratio": 1.0,
+     "undeclared": false,
+     "speedup": 2.752,
+     "tau": 3.46,
+     "ceiling_ref_text": 3.944
+    },
+    {
+     "head": "headB",
+     "lang": "th",
+     "ratio": 0.992,
+     "undeclared": false,
+     "speedup": 2.247,
+     "tau": 2.79,
+     "ceiling_ref_text": 3.872
+    }
+   ]
+  }
+ },
+ "counter_audit": {
+  "headA_spec_run_500.json": {
+   "en": {
+    "requests": 500,
+    "ended_on_eos": 485,
+    "tau_reported": 1.59,
+    "tau_on_returned_tokens": 1.561,
+    "oracle_tau_same_tokens": 3.634,
+    "per_pos_reported": [
+     0.4063,
+     0.136,
+     0.0479
+    ],
+    "per_pos_oracle_same_tokens": [
+     0.937,
+     0.8773,
+     0.8201
+    ],
+    "excess_tokens": 819,
+    "excess_per_request": 1.64
+   },
+   "zh-Hans": {
+    "requests": 500,
+    "ended_on_eos": 496,
+    "tau_reported": 1.224,
+    "tau_on_returned_tokens": 1.195,
+    "oracle_tau_same_tokens": 1.27,
+    "per_pos_reported": [
+     0.1844,
+     0.023,
+     0.0165
+    ],
+    "per_pos_oracle_same_tokens": [
+     0.2458,
+     0.0179,
+     0.0064
+    ],
+    "excess_tokens": 967,
+    "excess_per_request": 1.93
+   },
+   "zh-Hant": {
+    "requests": 500,
+    "ended_on_eos": 494,
+    "tau_reported": 1.181,
+    "tau_on_returned_tokens": 1.151,
+    "oracle_tau_same_tokens": 1.24,
+    "per_pos_reported": [
+     0.1457,
+     0.0206,
+     0.0146
+    ],
+    "per_pos_oracle_same_tokens": [
+     0.2183,
+     0.0174,
+     0.0041
+    ],
+    "excess_tokens": 947,
+    "excess_per_request": 1.89
+   },
+   "ja": {
+    "requests": 500,
+    "ended_on_eos": 500,
+    "tau_reported": 1.251,
+    "tau_on_returned_tokens": 1.213,
+    "oracle_tau_same_tokens": 1.229,
+    "per_pos_reported": [
+     0.2088,
+     0.0232,
+     0.0186
+    ],
+    "per_pos_oracle_same_tokens": [
+     0.2196,
+     0.0077,
+     0.0014
+    ],
+    "excess_tokens": 898,
+    "excess_per_request": 1.8
+   },
+   "th": {
+    "requests": 500,
+    "ended_on_eos": 99,
+    "tau_reported": 1.041,
+    "tau_on_returned_tokens": 1.039,
+    "oracle_tau_same_tokens": 1.043,
+    "per_pos_reported": [
+     0.0327,
+     0.0059,
+     0.0025
+    ],
+    "per_pos_oracle_same_tokens": [
+     0.0322,
+     0.0064,
+     0.0044
+    ],
+    "excess_tokens": 135,
+    "excess_per_request": 0.27
+   }
+  },
+  "headA_spec_run_ignoreeos_200.json": {
+   "ja": {
+    "requests": 200,
+    "ended_on_eos": 3,
+    "tau_reported": 1.268,
+    "tau_on_returned_tokens": 1.265,
+    "oracle_tau_same_tokens": 1.294,
+    "per_pos_reported": [
+     0.2169,
+     0.0332,
+     0.0176
+    ],
+    "per_pos_oracle_same_tokens": [
+     0.2269,
+     0.0419,
+     0.0256
+    ],
+    "excess_tokens": 59,
+    "excess_per_request": 0.29
+   },
+   "zh-Hans": {
+    "requests": 200,
+    "ended_on_eos": 3,
+    "tau_reported": 1.247,
+    "tau_on_returned_tokens": 1.245,
+    "oracle_tau_same_tokens": 1.322,
+    "per_pos_reported": [
+     0.1989,
+     0.0291,
+     0.0194
+    ],
+    "per_pos_oracle_same_tokens": [
+     0.2594,
+     0.0385,
+     0.0239
+    ],
+    "excess_tokens": 53,
+    "excess_per_request": 0.27
+   }
+  }
+ }
+}

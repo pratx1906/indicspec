@@ -289,6 +289,8 @@ Checked against prior work (arXiv and conference proceedings, 2026-12-01 to 12-0
 | Feature: warn when an EAGLE-3 draft vocabulary cannot draft the served language | [Issue #71515](https://github.com/vllm-project/vllm/issues/71515) | In vLLM's backlog; independently reproduced and extended to Chinese, Japanese, Korean, Thai, Arabic, Hebrew and Russian by other contributors; a training-side fix is proposed in [speculators#1494](https://github.com/vllm-project/speculators/pull/1494) |
 | `vllm bench draft-coverage`: per-language coverage, ceiling ratio and token cost of a head's draft vocabulary (part 1 of #71515) | [PR #72257](https://github.com/vllm-project/vllm/pull/72257) | Draft, awaiting maintainer review |
 | Survey of public EAGLE-3 heads on Indian languages (D-046) | [Comment on #71515](https://github.com/vllm-project/vllm/issues/71515#issuecomment-7495425822) | Posted |
+| Coverage check validated against independent L4 measurements: flagged all 10 measured slowdowns (D-047) | [Comment on #71515](https://github.com/vllm-project/vllm/issues/71515#issuecomment-7502399639) | Posted |
+| vLLM's spec-decode acceptance counters count drafts accepted after a request stops; minimal repro and cause (D-047) | [Comment on #71515](https://github.com/vllm-project/vllm/issues/71515#issuecomment-7502679087) | Posted |
 | Draft-language metadata that the coverage check will read | [RFC #72243](https://github.com/vllm-project/vllm/issues/72243) (by another contributor, building on #71515) | Open |
 | Standing cost of a loaded EAGLE-3 head under load (0.91–0.93× of target-only even with drafting off) | [Comment on PR #72106](https://github.com/vllm-project/vllm/pull/72106) | Discussion |
 
@@ -361,6 +363,7 @@ scripts/  tests/  env/
 - [x] Cross-family test: 7 models, 4 families; same-weights swap on Llama-2 (D-044)
 - [x] Second pass of the 7-model test: measurements reproduce, ranking holds, intervals wide (D-045)
 - [x] Survey of 30 public EAGLE-3 heads on Indian languages, CPU only (D-046)
+- [x] Coverage check vs independent L4 measurements; vLLM acceptance-counter overcount found (D-047)
 - [ ] Data-centre GPU rerun ([guide](docs/DATACENTER.md)) · Paper 1 rewrite and submission · English-only control head
 
 <details><summary>Engine × drafter support</summary>
